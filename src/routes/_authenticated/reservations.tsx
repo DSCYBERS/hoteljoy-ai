@@ -1,0 +1,122 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { listReservations, upsertReservation, listGuests, listRooms } from "@/lib/hotel.functions";
+import { PageHeader } from "@/components/page-header";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Plus } from "lucide-react";
+
+export const Route = createFileRoute("/_authenticated/reservations")({
+  component: ReservationsPage,
+});
+
+const STATUSES = ["pending", "confirmed", "checked_in", "checked_out", "cancelled", "no_show"] as const;
+const S_CLASS: Record<string, string> = {
+  pending: "bg-warning/20 text-warning-foreground",
+  confirmed: "bg-primary/10 text-primary",
+  checked_in: "bg-success/15 text-success",
+  checked_out: "bg-muted text-muted-foreground",
+  cancelled: "bg-destructive/15 text-destructive",
+  no_show: "bg-destructive/10 text-destructive",
+};
+
+function ReservationsPage() {
+  const load = useServerFn(listReservations);
+  const guests = useServerFn(listGuests);
+  const rooms = useServerFn(listRooms);
+  const save = useServerFn(upsertReservation);
+  const qc = useQueryClient();
+  const { data } = useQuery({ queryKey: ["reservations"], queryFn: () => load() });
+  const { data: guestList } = useQuery({ queryKey: ["guests"], queryFn: () => guests() });
+  const { data: roomList } = useQuery({ queryKey: ["rooms"], queryFn: () => rooms() });
+  const [open, setOpen] = useState(false);
+
+  const mut = useMutation({
+    mutationFn: (d: any) => save({ data: d }),
+    onSuccess: () => { toast.success("Reservation saved"); setOpen(false); qc.invalidateQueries({ queryKey: ["reservations"] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  return (
+    <div>
+      <PageHeader title="Reservations" description="Bookings across your rooms."
+        actions={
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild><Button><Plus className="mr-2 h-4 w-4" /> New booking</Button></DialogTrigger>
+            <ResForm guests={guestList ?? []} rooms={roomList ?? []} onSubmit={(d) => mut.mutate(d)} loading={mut.isPending} />
+          </Dialog>
+        }
+      />
+      <div className="rounded-xl border bg-card overflow-x-auto">
+        <Table>
+          <TableHeader><TableRow>
+            <TableHead>Guest</TableHead><TableHead>Room</TableHead>
+            <TableHead>Check-in</TableHead><TableHead>Check-out</TableHead>
+            <TableHead>Total</TableHead><TableHead>Status</TableHead>
+          </TableRow></TableHeader>
+          <TableBody>
+            {(data ?? []).map((r: any) => (
+              <TableRow key={r.id}>
+                <TableCell className="font-medium">{r.guests?.full_name ?? "—"}</TableCell>
+                <TableCell>{r.rooms?.number ?? "—"}</TableCell>
+                <TableCell>{r.check_in}</TableCell>
+                <TableCell>{r.check_out}</TableCell>
+                <TableCell>${Number(r.total).toFixed(2)}</TableCell>
+                <TableCell><Badge className={S_CLASS[r.status]}>{r.status.replace("_", " ")}</Badge></TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}
+
+function ResForm({ guests, rooms, onSubmit, loading }:
+  { guests: any[]; rooms: any[]; onSubmit: (d: any) => void; loading: boolean }) {
+  const [guest_id, setG] = useState<string | undefined>();
+  const [room_id, setR] = useState<string | undefined>();
+  const [check_in, setIn] = useState("");
+  const [check_out, setOut] = useState("");
+  const [total, setTotal] = useState("0");
+  const [status, setStatus] = useState<(typeof STATUSES)[number]>("pending");
+  return (
+    <DialogContent>
+      <DialogHeader><DialogTitle>New booking</DialogTitle></DialogHeader>
+      <form onSubmit={(e) => { e.preventDefault(); if (!guest_id) return toast.error("Pick a guest"); onSubmit({ guest_id, room_id: room_id ?? null, check_in, check_out, total: Number(total), status }); }} className="space-y-3">
+        <div><Label>Guest</Label>
+          <Select value={guest_id} onValueChange={setG}>
+            <SelectTrigger><SelectValue placeholder="Select guest" /></SelectTrigger>
+            <SelectContent>{guests.map((g) => <SelectItem key={g.id} value={g.id}>{g.full_name}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+        <div><Label>Room</Label>
+          <Select value={room_id} onValueChange={setR}>
+            <SelectTrigger><SelectValue placeholder="Select room" /></SelectTrigger>
+            <SelectContent>{rooms.map((r) => <SelectItem key={r.id} value={r.id}>#{r.number} · {r.room_types?.name}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label>Check-in</Label><Input type="date" value={check_in} onChange={(e) => setIn(e.target.value)} required /></div>
+          <div><Label>Check-out</Label><Input type="date" value={check_out} onChange={(e) => setOut(e.target.value)} required /></div>
+        </div>
+        <div><Label>Total</Label><Input type="number" step="0.01" min="0" value={total} onChange={(e) => setTotal(e.target.value)} /></div>
+        <div><Label>Status</Label>
+          <Select value={status} onValueChange={(v) => setStatus(v as any)}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s} className="capitalize">{s.replace("_", " ")}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+        <DialogFooter><Button type="submit" disabled={loading}>{loading ? "Saving…" : "Save"}</Button></DialogFooter>
+      </form>
+    </DialogContent>
+  );
+}
