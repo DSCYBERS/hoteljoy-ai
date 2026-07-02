@@ -27,7 +27,7 @@ function Landing() {
       <main>
         <section className="mx-auto max-w-6xl px-6 py-24 text-center">
           <p className="mb-4 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
-            Built for owners, managers, receptionists & staff
+            Built for owners, managers, front desk, housekeeping, F&B, accounting & maintenance
           </p>
           <h1 className="mx-auto max-w-3xl text-5xl font-bold leading-tight md:text-6xl">
             The calm operating system for modern hotels.
@@ -42,7 +42,7 @@ function Landing() {
 
         <section className="mx-auto grid max-w-6xl gap-6 px-6 pb-24 md:grid-cols-3">
           {[
-            { icon: Users, title: "Staff & roles", body: "Owner, manager, receptionist, staff — with granular permissions." },
+            { icon: Users, title: "Staff & roles", body: "8 built-in roles from Super Admin to Maintenance, with granular permissions." },
             { icon: CalendarCheck, title: "Reservations", body: "Track bookings across your rooms with clear statuses." },
             { icon: ShieldCheck, title: "Audit logs", body: "Every sensitive action is logged and searchable." },
           ].map(({ icon: Icon, title, body }) => (
