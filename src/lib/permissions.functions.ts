@@ -2,6 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { writeAudit } from "./audit.server";
+import { ROLES, type Role } from "./roles";
+
+const roleSchema = z.enum(ROLES as unknown as [Role, ...Role[]]);
 
 export const listPermissionMatrix = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -17,15 +20,15 @@ export const setRolePermission = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z.object({
-      role: z.enum(["owner", "manager", "receptionist", "staff"]),
+      role: roleSchema,
       permissionId: z.string().uuid(),
       enabled: z.boolean(),
     }).parse(d),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { data: ok } = await supabase.rpc("has_role", { _user_id: userId, _role: "owner" as never });
-    if (!ok) throw new Error("Only owners can change permissions.");
+    const { data: ok } = await supabase.rpc("has_role", { _user_id: userId, _role: "super_admin" });
+    if (!ok) throw new Error("Only super admins can change permissions.");
     if (data.enabled) {
       await supabase.from("role_permissions").insert({ role: data.role, permission_id: data.permissionId });
     } else {

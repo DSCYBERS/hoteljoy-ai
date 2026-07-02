@@ -2,16 +2,16 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { writeAudit } from "./audit.server";
+import { ROLES, ROLE_RANK, type Role } from "./roles";
 
-const ROLES = ["owner", "manager", "receptionist", "staff"] as const;
-type Role = (typeof ROLES)[number];
-const rank: Record<Role, number> = { owner: 4, manager: 3, receptionist: 2, staff: 1 };
+const roleSchema = z.enum(ROLES as unknown as [Role, ...Role[]]);
+const DEFAULT_INVITE_ROLE: Role = "housekeeping";
 
-async function requireMinRole(supabase: any, userId: string, min: Role) {
+async function requireMinRole(supabase: any, userId: string, minRank: number) {
   const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
   const roles = (data ?? []).map((r: any) => r.role as Role);
-  const max = roles.reduce((m: number, r: Role) => Math.max(m, rank[r] ?? 0), 0);
-  if (max < rank[min]) throw new Error("Forbidden");
+  const max = roles.reduce((m: number, r: Role) => Math.max(m, ROLE_RANK[r] ?? 0), 0);
+  if (max < minRank) throw new Error("Forbidden");
   return { roles, maxRank: max };
 }
 
@@ -39,14 +39,14 @@ export const inviteStaff = createServerFn({ method: "POST" })
     z.object({
       email: z.string().email().max(255),
       fullName: z.string().trim().min(1).max(100),
-      role: z.enum(ROLES),
+      role: roleSchema,
       department: z.string().max(80).optional(),
     }).parse(d),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { maxRank } = await requireMinRole(supabase, userId, "manager");
-    if (rank[data.role] >= maxRank && data.role !== "staff") {
+    const { maxRank } = await requireMinRole(supabase, userId, ROLE_RANK.general_manager);
+    if (ROLE_RANK[data.role] >= maxRank) {
       throw new Error("Cannot grant a role equal to or above your own.");
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -61,14 +61,13 @@ export const inviteStaff = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     const newId = created.user!.id;
 
-    // Trigger already inserted default staff role + profile. Adjust to requested role.
     await supabaseAdmin.from("profiles").update({
       full_name: data.fullName,
       department: data.department ?? null,
     }).eq("id", newId);
 
-    if (data.role !== "staff") {
-      await supabaseAdmin.from("user_roles").delete().eq("user_id", newId).eq("role", "staff");
+    if (data.role !== DEFAULT_INVITE_ROLE) {
+      await supabaseAdmin.from("user_roles").delete().eq("user_id", newId).eq("role", DEFAULT_INVITE_ROLE);
       await supabaseAdmin.from("user_roles").insert({ user_id: newId, role: data.role, assigned_by: userId });
     }
 
@@ -89,7 +88,7 @@ export const updateStaff = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    await requireMinRole(supabase, userId, "manager");
+    await requireMinRole(supabase, userId, ROLE_RANK.general_manager);
     const patch: any = {};
     if (data.fullName !== undefined) patch.full_name = data.fullName;
     if (data.phone !== undefined) patch.phone = data.phone;
@@ -103,15 +102,12 @@ export const updateStaff = createServerFn({ method: "POST" })
 
 export const assignRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ userId: z.string().uuid(), role: z.enum(ROLES) }).parse(d))
+  .inputValidator((d) => z.object({ userId: z.string().uuid(), role: roleSchema }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { maxRank } = await requireMinRole(supabase, userId, "manager");
-    if (rank[data.role] >= maxRank && data.role !== "owner") {
-      // ok — owners can grant owner
-    }
-    if (rank[data.role] > maxRank || (rank[data.role] === maxRank && data.role !== "owner")) {
-      throw new Error("Cannot grant a role above your own.");
+    const { maxRank } = await requireMinRole(supabase, userId, ROLE_RANK.general_manager);
+    if (ROLE_RANK[data.role] >= maxRank) {
+      throw new Error("Cannot grant a role equal to or above your own.");
     }
     const { error } = await supabase
       .from("user_roles")
@@ -122,13 +118,13 @@ export const assignRole = createServerFn({ method: "POST" })
 
 export const revokeRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ userId: z.string().uuid(), role: z.enum(ROLES) }).parse(d))
+  .inputValidator((d) => z.object({ userId: z.string().uuid(), role: roleSchema }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    await requireMinRole(supabase, userId, "manager");
-    if (data.role === "owner") {
-      const { count } = await supabase.from("user_roles").select("*", { count: "exact", head: true }).eq("role", "owner");
-      if ((count ?? 0) <= 1) throw new Error("Cannot remove the last owner.");
+    await requireMinRole(supabase, userId, ROLE_RANK.general_manager);
+    if (data.role === "super_admin") {
+      const { count } = await supabase.from("user_roles").select("*", { count: "exact", head: true }).eq("role", "super_admin");
+      if ((count ?? 0) <= 1) throw new Error("Cannot remove the last super admin.");
     }
     const { error } = await supabase.from("user_roles").delete().eq("user_id", data.userId).eq("role", data.role);
     if (error) throw error;

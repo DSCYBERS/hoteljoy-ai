@@ -6,12 +6,11 @@ import { PageHeader } from "@/components/page-header";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
+import { ROLES, roleLabel } from "@/lib/roles";
 
 export const Route = createFileRoute("/_authenticated/staff/roles")({
   component: RolesPage,
 });
-
-const ROLES = ["owner", "manager", "receptionist", "staff"] as const;
 
 function RolesPage() {
   const load = useServerFn(listPermissionMatrix);
@@ -30,13 +29,13 @@ function RolesPage() {
 
   return (
     <div>
-      <PageHeader title="Roles & Permissions" description="Owners can toggle fine-grained permissions per role." />
+      <PageHeader title="Roles & Permissions" description="Super admins toggle fine-grained permissions per role. Super admin & hotel owner always have full access." />
       <div className="rounded-xl border bg-card overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead className="min-w-[240px]">Permission</TableHead>
-              {ROLES.map((r) => <TableHead key={r} className="capitalize text-center">{r}</TableHead>)}
+              {ROLES.map((r) => <TableHead key={r} className="text-center whitespace-nowrap text-xs">{roleLabel(r)}</TableHead>)}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -46,15 +45,18 @@ function RolesPage() {
                   <div className="font-medium">{p.label}</div>
                   <div className="text-xs text-muted-foreground">{p.description}</div>
                 </TableCell>
-                {ROLES.map((role) => (
-                  <TableCell key={role} className="text-center">
-                    <Switch
-                      checked={has(role, p.id)}
-                      disabled={role === "owner"}
-                      onCheckedChange={(v) => mut.mutate({ role, permissionId: p.id, enabled: v })}
-                    />
-                  </TableCell>
-                ))}
+                {ROLES.map((role) => {
+                  const locked = role === "super_admin" || role === "hotel_owner";
+                  return (
+                    <TableCell key={role} className="text-center">
+                      <Switch
+                        checked={locked || has(role, p.id)}
+                        disabled={locked}
+                        onCheckedChange={(v) => mut.mutate({ role, permissionId: p.id, enabled: v })}
+                      />
+                    </TableCell>
+                  );
+                })}
               </TableRow>
             ))}
           </TableBody>
