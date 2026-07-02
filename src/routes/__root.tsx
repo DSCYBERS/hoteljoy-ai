@@ -65,7 +65,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "AI Hotel OS: staff, rooms, guests and reservations in one calm, modern operating system for boutique hotels." },
       { name: "author", content: "AI Hotel OS" },
       { property: "og:title", content: "AI Hotel OS" },
-      { property: "og:description", content: "Modern hotel operating system for owners, managers, receptionists and staff." },
+      { property: "og:description", content: "Modern hotel operating system with role-based access for every team on the property." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
