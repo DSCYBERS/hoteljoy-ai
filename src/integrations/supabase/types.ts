@@ -372,9 +372,18 @@ export type Database = {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: number
       }
+      signup_is_open: { Args: never; Returns: boolean }
     }
     Enums: {
-      app_role: "owner" | "manager" | "receptionist" | "staff"
+      app_role:
+        | "super_admin"
+        | "hotel_owner"
+        | "general_manager"
+        | "receptionist"
+        | "housekeeping"
+        | "restaurant_staff"
+        | "accountant"
+        | "maintenance"
       reservation_status:
         | "pending"
         | "confirmed"
@@ -516,7 +525,16 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["owner", "manager", "receptionist", "staff"],
+      app_role: [
+        "super_admin",
+        "hotel_owner",
+        "general_manager",
+        "receptionist",
+        "housekeeping",
+        "restaurant_staff",
+        "accountant",
+        "maintenance",
+      ],
       reservation_status: [
         "pending",
         "confirmed",

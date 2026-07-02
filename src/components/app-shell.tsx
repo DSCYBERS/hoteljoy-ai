@@ -10,19 +10,19 @@ import {
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { ROLE_RANK, roleLabel, maxRoleRank, type Role } from "@/lib/roles";
 
-type NavItem = { to: string; label: string; icon: any; minRole?: "owner" | "manager" | "receptionist" | "staff" };
-const rank = { owner: 4, manager: 3, receptionist: 2, staff: 1 } as const;
+type NavItem = { to: string; label: string; icon: any; minRole?: Role };
 
 const NAV: NavItem[] = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, minRole: "staff" },
-  { to: "/reservations", label: "Reservations", icon: CalendarDays, minRole: "staff" },
-  { to: "/rooms", label: "Rooms", icon: BedDouble, minRole: "staff" },
-  { to: "/guests", label: "Guests", icon: UserRound, minRole: "staff" },
-  { to: "/staff", label: "Staff", icon: Users, minRole: "manager" },
-  { to: "/staff/roles", label: "Roles & Permissions", icon: ShieldCheck, minRole: "owner" },
-  { to: "/audit-logs", label: "Audit logs", icon: ScrollText, minRole: "manager" },
-  { to: "/settings", label: "Settings", icon: Settings, minRole: "staff" },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, minRole: "maintenance" },
+  { to: "/reservations", label: "Reservations", icon: CalendarDays, minRole: "receptionist" },
+  { to: "/rooms", label: "Rooms", icon: BedDouble, minRole: "housekeeping" },
+  { to: "/guests", label: "Guests", icon: UserRound, minRole: "receptionist" },
+  { to: "/staff", label: "Staff", icon: Users, minRole: "general_manager" },
+  { to: "/staff/roles", label: "Roles & Permissions", icon: ShieldCheck, minRole: "super_admin" },
+  { to: "/audit-logs", label: "Audit logs", icon: ScrollText, minRole: "general_manager" },
+  { to: "/settings", label: "Settings", icon: Settings, minRole: "maintenance" },
 ];
 
 export function useMe() {
@@ -37,8 +37,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const location = useRouterState({ select: (s) => s.location.pathname });
 
-  const maxRank = (me?.roles ?? []).reduce((m, r) => Math.max(m, (rank as any)[r] ?? 0), 0);
-  const items = NAV.filter((i) => !i.minRole || maxRank >= rank[i.minRole]);
+  const rank = maxRoleRank(me?.roles ?? []);
+  const items = NAV.filter((i) => !i.minRole || rank >= ROLE_RANK[i.minRole]);
+  const primaryRole = (me?.roles ?? []).slice().sort((a, b) => (ROLE_RANK[b as Role] ?? 0) - (ROLE_RANK[a as Role] ?? 0))[0];
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -78,7 +79,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="border-t border-sidebar-border p-4">
         <div className="mb-3 text-sm">
           <div className="font-medium truncate">{me?.profile?.full_name ?? "…"}</div>
-          <div className="text-xs text-sidebar-foreground/60 capitalize">{(me?.roles?.[0]) ?? "staff"}</div>
+          <div className="text-xs text-sidebar-foreground/60">{primaryRole ? roleLabel(primaryRole) : "—"}</div>
         </div>
         <Button variant="secondary" size="sm" className="w-full" onClick={signOut}>
           <LogOut className="mr-2 h-4 w-4" /> Sign out

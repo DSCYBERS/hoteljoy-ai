@@ -18,12 +18,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Plus, Search } from "lucide-react";
+import { ROLES, ROLE_RANK, roleLabel, maxRoleRank, type Role } from "@/lib/roles";
 
 export const Route = createFileRoute("/_authenticated/staff/")({
   component: StaffPage,
 });
-
-const ROLES = ["owner", "manager", "receptionist", "staff"] as const;
 
 function StaffPage() {
   const list = useServerFn(listStaff);
@@ -33,7 +32,10 @@ function StaffPage() {
   const revoke = useServerFn(revokeRole);
   const qc = useQueryClient();
   const { data: me } = useMe();
-  const canManage = me?.roles?.some((r) => r === "owner" || r === "manager");
+  const myRank = maxRoleRank(me?.roles ?? []);
+  const canManage = myRank >= ROLE_RANK.general_manager;
+  // roles the current user is allowed to grant (must be strictly below their max rank)
+  const grantableRoles = ROLES.filter((r) => ROLE_RANK[r] < myRank);
 
   const { data: staff } = useQuery({ queryKey: ["staff"], queryFn: () => list() });
   const [q, setQ] = useState("");
@@ -57,12 +59,12 @@ function StaffPage() {
   });
 
   const grantMut = useMutation({
-    mutationFn: (v: { userId: string; role: any }) => grant({ data: v }),
+    mutationFn: (v: { userId: string; role: Role }) => grant({ data: v }),
     onSuccess: () => { toast.success("Role granted"); qc.invalidateQueries({ queryKey: ["staff"] }); },
     onError: (e: any) => toast.error(e.message),
   });
   const revokeMut = useMutation({
-    mutationFn: (v: { userId: string; role: any }) => revoke({ data: v }),
+    mutationFn: (v: { userId: string; role: Role }) => revoke({ data: v }),
     onSuccess: () => { toast.success("Role revoked"); qc.invalidateQueries({ queryKey: ["staff"] }); },
     onError: (e: any) => toast.error(e.message),
   });
@@ -82,7 +84,7 @@ function StaffPage() {
             <DialogTrigger asChild>
               <Button><Plus className="mr-2 h-4 w-4" /> Invite staff</Button>
             </DialogTrigger>
-            <InviteDialog onSubmit={(d) => inviteMut.mutate(d)} loading={inviteMut.isPending} />
+            <InviteDialog grantableRoles={grantableRoles} onSubmit={(d) => inviteMut.mutate(d)} loading={inviteMut.isPending} />
           </Dialog>
         ) : null}
       />
@@ -122,7 +124,7 @@ function StaffPage() {
                         <RoleBadge role={r} />
                         {canManage && s.id !== me?.userId && (
                           <button className="text-xs text-muted-foreground hover:text-destructive"
-                            onClick={() => revokeMut.mutate({ userId: s.id, role: r })}>×</button>
+                            onClick={() => revokeMut.mutate({ userId: s.id, role: r as Role })}>×</button>
                         )}
                       </div>
                     ))}
@@ -132,11 +134,11 @@ function StaffPage() {
                 {canManage && (
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
-                      <Select onValueChange={(r) => grantMut.mutate({ userId: s.id, role: r as any })}>
-                        <SelectTrigger className="h-8 w-32"><SelectValue placeholder="Add role" /></SelectTrigger>
+                      <Select onValueChange={(r) => grantMut.mutate({ userId: s.id, role: r as Role })}>
+                        <SelectTrigger className="h-8 w-40"><SelectValue placeholder="Add role" /></SelectTrigger>
                         <SelectContent>
-                          {ROLES.filter((r) => !s.roles?.includes(r)).map((r) => (
-                            <SelectItem key={r} value={r} className="capitalize">{r}</SelectItem>
+                          {grantableRoles.filter((r) => !s.roles?.includes(r)).map((r) => (
+                            <SelectItem key={r} value={r}>{roleLabel(r)}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -167,10 +169,10 @@ function StaffPage() {
   );
 }
 
-function InviteDialog({ onSubmit, loading }: { onSubmit: (d: any) => void; loading: boolean }) {
+function InviteDialog({ grantableRoles, onSubmit, loading }: { grantableRoles: Role[]; onSubmit: (d: any) => void; loading: boolean }) {
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
-  const [role, setRole] = useState<"manager" | "receptionist" | "staff">("staff");
+  const [role, setRole] = useState<Role>(grantableRoles[grantableRoles.length - 1] ?? "housekeeping");
   const [department, setDepartment] = useState("");
 
   return (
@@ -185,12 +187,12 @@ function InviteDialog({ onSubmit, loading }: { onSubmit: (d: any) => void; loadi
         <div><Label>Department</Label><Input value={department} onChange={(e) => setDepartment(e.target.value)} maxLength={80} /></div>
         <div>
           <Label>Role</Label>
-          <Select value={role} onValueChange={(v) => setRole(v as any)}>
+          <Select value={role} onValueChange={(v) => setRole(v as Role)}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="staff">Staff</SelectItem>
-              <SelectItem value="receptionist">Receptionist</SelectItem>
-              <SelectItem value="manager">Manager</SelectItem>
+              {grantableRoles.map((r) => (
+                <SelectItem key={r} value={r}>{roleLabel(r)}</SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
