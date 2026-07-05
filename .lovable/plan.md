@@ -1,84 +1,53 @@
-# AI Hotel OS — Full App Scaffold (v1)
+# AI Hotel Manager + Operations Suite
 
-Ship a production-ready foundation with **Staff & Roles Management** built out fully, and the other three modules scaffolded at basic CRUD level. All routes protected, role-gated, audited.
+This is a very large scope (8 modules + AI brain). I'll deliver it in **4 phased milestones** so each is production-quality rather than shallow. Approve the plan, I build M1 end-to-end, then continue.
 
-## Stack
-- TanStack Start + React 19, Tailwind v4, shadcn/ui
-- Lovable Cloud (Supabase): Postgres + Auth + RLS
-- Server functions via `createServerFn` + `requireSupabaseAuth`
-- Design: clean hospitality SaaS — deep navy `#0B1F3A` primary, warm sand `#E8DFCF` accent, Inter/DM Sans
+## Milestone 1 — Data foundation + Executive Dashboard + AI Manager chat
+**Database** (one migration, RLS + GRANTs on every table):
+- Extend `rooms` with `price`, `amenities[]`, `images[]`
+- `guests` extend: `id_document_url`, `loyalty_tier`, `preferences jsonb`, `is_vip`, `is_blacklisted`
+- `payments`, `invoices` (GST-ready)
+- `housekeeping_tasks`, `laundry_items`, `lost_and_found`
+- `maintenance_tickets`
+- `restaurant_orders`
+- `complaints`
+- `ai_conversations` + `ai_messages` (threaded AI Manager chat, DB persisted)
+- `ai_insights` (daily generated, cached)
 
-## Roles
-`owner` > `manager` > `receptionist` > `staff` (enum `app_role`). Stored in `user_roles` (never on profile). Security-definer `has_role()` + `has_min_role()` for RLS.
+**Backend server fns**: dashboard aggregator (occupancy %, today's revenue, check-ins/outs, cleaning status, maintenance alerts, restaurant sales, 30-day revenue series, recent activity).
 
-## Database (migrations)
-- `profiles` (id → auth.users, full_name, phone, avatar_url, employee_code, department, hire_date, status, created_at)
-- `user_roles` (user_id, role, assigned_by, assigned_at) — unique(user_id, role)
-- `departments` (id, name, description)
-- `permissions` (id, key, label, description) + `role_permissions` (role, permission_id) — for fine-grained toggles beyond base role
-- `audit_logs` (id, actor_id, action, entity_type, entity_id, metadata jsonb, ip, user_agent, created_at) — write-only from app, admin-read
-- **Basic scaffold tables** (for other 3 modules, so nav isn't dead):
-  - `room_types`, `rooms` (number, type_id, floor, status)
-  - `guests` (name, email, phone, id_document)
-  - `reservations` (guest_id, room_id, check_in, check_out, status, total)
-- All tables: GRANTs to authenticated + service_role, RLS enabled, policies via `has_min_role()`.
-- Trigger `on_auth_user_created` → auto-insert profile + default `staff` role. First user auto-promoted to `owner`.
-- Trigger `audit_user_role_changes` → log every role grant/revoke.
+**AI Manager**:
+- `/api/chat` streaming route via Lovable AI (`google/gemini-3-flash-preview`) with tools: `getOccupancy`, `getRevenue`, `listComplaints`, `suggestPricing`, `predictOccupancy`, `staffRecommendation`
+- `generateDailyInsights` server fn → writes to `ai_insights`
+- Chat drawer accessible from every page (floating button) + dedicated `/ai-manager` route
 
-## Backend (server functions)
-Grouped in `src/lib/`:
-- `auth.functions.ts` — `getMe()` (profile + roles + permissions)
-- `staff.functions.ts` — `listStaff`, `getStaff`, `inviteStaff` (owner/manager), `updateStaff`, `deactivateStaff`, `assignRole`, `revokeRole`
-- `audit.functions.ts` — `listAuditLogs` with filters (actor, action, date range, entity)
-- `permissions.functions.ts` — `listPermissions`, `setRolePermissions` (owner only)
-- `rooms.functions.ts`, `guests.functions.ts`, `reservations.functions.ts` — basic list/create/update
-- All mutating fns: Zod validation, role check via `has_min_role`, write to `audit_logs`.
+**Executive Dashboard** (`/dashboard` redesign): KPI grid, 30-day revenue line chart (recharts), cleaning status donut, maintenance alerts feed, AI Insights card, recent activity feed. Fully responsive.
 
-## Frontend
-- `/auth` — email+password + Google sign-in (public)
-- `/_authenticated/` layout with sidebar (role-filtered nav) + topbar (user menu, sign out)
-- `/dashboard` — KPI cards (staff count, rooms, today's reservations, recent audit events)
-- `/staff` — table (search, filter by role/department/status), invite dialog, row → drawer with role editor, deactivate
-- `/staff/roles` — role → permissions matrix (owner only)
-- `/audit-logs` — filterable table (owner/manager)
-- `/rooms`, `/guests`, `/reservations` — basic table + create dialog
-- `/settings` — profile edit
-- `/unauthorized`, `/not-found`
+## Milestone 2 — Rooms + Reservations + Calendar
+- Room management: CRUD, image upload (`room-images` bucket), amenities multi-select, floor/type/status filters, search, bulk status update, room timeline
+- Reservation calendar (month grid + room-timeline view), booking form, modify/cancel, walk-in, group booking, OTA sync via manual JSON import (real OTA APIs need paid per-provider credentials)
 
-Reusable: `DataTable`, `RoleBadge`, `PageHeader`, `ConfirmDialog`, `EmptyState`, `StatCard`, `RoleGate` component.
+## Milestone 3 — Guest CRM + Check-in/out + Billing
+- Guest profiles: ID upload (`guest-ids` private bucket), visit history, loyalty auto-calc, preferences, VIP/blacklist, notes
+- Check-in wizard: verify ID → digital signature (canvas → PNG) → payment → assign room → key code → invoice
+- Check-out summary + folio
+- Billing: GST invoice PDF (`@react-pdf/renderer`), split payments (UPI/card/cash), refunds, tax/discount
 
-## Business Logic Flows
-1. **Signup** → trigger creates profile + `staff` role (first user → `owner`) → audit log entry.
-2. **Invite staff** (manager+) → creates auth user via admin API → assigns role → audit → returns temp password.
-3. **Role change** → `has_min_role(manager)` required; can't grant role ≥ own; trigger writes audit.
-4. **Deactivate** → sets `profiles.status='inactive'`, revokes non-staff roles; user can't sign in via RLS check.
-5. **Permission matrix** → owner toggles fine-grained perms per role; cached in `getMe`.
-6. **All mutations** → audit log with actor, action, entity, before/after diff in metadata.
+## Milestone 4 — Housekeeping + Restaurant + polish
+- Housekeeping dashboard: room grid by status, task assignment, staff workload, laundry log, lost & found, per-room history
+- Restaurant orders → dashboard revenue
+- Complaint capture → AI analyzer, report generator (PDF export)
+- Mobile polish across all modules
 
-## Security
-- RLS on every table, `TO authenticated` policies only (no anon)
-- Role hierarchy enforced in DB, not just UI
-- Owner cannot be demoted by non-owners; last owner cannot be removed
-- Rate-limited invite endpoint
-- Audit log immutable (no UPDATE/DELETE policies)
-- Zod validation on all inputs, server-side length/format checks
-- Google OAuth via Lovable broker
+## Technical notes
+- Every server fn uses `requireSupabaseAuth`; RLS gates by role (`has_min_role`)
+- Buckets: `room-images` (public), `guest-ids`/`signatures`/`invoices` (private)
+- AI: Lovable AI Gateway, `LOVABLE_API_KEY` already set
+- Streaming chat via `/api/chat` + `useChat`
+- Charts: `recharts`; PDF: `@react-pdf/renderer`; Signature: `react-signature-canvas`
 
-## Sample Data
-Migration seeds: 3 room types, 12 rooms, 5 guests, 4 sample reservations, permissions catalog (~15 perms). Staff seeding happens on first real signup (first user = owner).
-
-## Testing Plan
-- Manual: sign up first user → verify owner role → invite manager → manager invites receptionist → receptionist cannot access `/staff/roles` → all actions appear in audit log
-- RLS check: receptionist querying `user_roles` for others returns empty
-- Build passes strict TS + no client bundle leaks of `.server` files
-
-## Deliverables in this build
-1. Enable Lovable Cloud
-2. Migration with full schema + RLS + triggers + seed
-3. All server functions
-4. All routes + shared components + design tokens
-5. Google + email auth wired
-6. README section documenting roles/permissions
-
-## Not in this pass (call out to user)
-- Housekeeping workflows, folios, payments, PMS integrations, i18n, email invites (temp password shown in-app instead), 2FA
+## Questions before I start M1
+1. **OTA sync**: manual JSON import placeholder for now (recommended) or hold M2 until you provide OTA credentials?
+2. **Currency / GST**: default **INR + 12% GST** (Indian hotel standard)? Or USD / other?
+3. **AI chat placement**: floating button on every page **and** a dedicated `/ai-manager` route (recommended)?
+4. **Milestone approach**: OK to ship M1 first, then continue on your go — or force everything into one giant turn (will be shallower)?
