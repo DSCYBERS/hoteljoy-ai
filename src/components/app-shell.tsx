@@ -5,8 +5,9 @@ import { getMe } from "@/lib/auth.functions";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Building2, LayoutDashboard, Users, ShieldCheck, ScrollText,
-  BedDouble, UserRound, CalendarDays, Settings, LogOut, Menu,
+  BedDouble, UserRound, CalendarDays, Settings, LogOut, Menu, Sparkles,
 } from "lucide-react";
+import { AiChatFloating } from "./ai-chat-floating";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -16,6 +17,7 @@ type NavItem = { to: string; label: string; icon: any; minRole?: Role };
 
 const NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, minRole: "maintenance" },
+  { to: "/ai-manager", label: "AI Manager", icon: Sparkles, minRole: "receptionist" },
   { to: "/reservations", label: "Reservations", icon: CalendarDays, minRole: "receptionist" },
   { to: "/rooms", label: "Rooms", icon: BedDouble, minRole: "housekeeping" },
   { to: "/guests", label: "Guests", icon: UserRound, minRole: "receptionist" },
@@ -104,6 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
         <main className="p-4 md:p-8">{children}</main>
       </div>
+      <AiChatFloating />
     </div>
   );
 }
