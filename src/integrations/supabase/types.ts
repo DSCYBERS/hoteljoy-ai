@@ -14,6 +14,95 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_conversations: {
+        Row: {
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ai_insights: {
+        Row: {
+          body: string
+          category: string
+          created_at: string
+          data: Json | null
+          for_date: string
+          id: string
+          severity: string
+          title: string
+        }
+        Insert: {
+          body: string
+          category: string
+          created_at?: string
+          data?: Json | null
+          for_date: string
+          id?: string
+          severity?: string
+          title: string
+        }
+        Update: {
+          body?: string
+          category?: string
+          created_at?: string
+          data?: Json | null
+          for_date?: string
+          id?: string
+          severity?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      ai_messages: {
+        Row: {
+          content: Json
+          conversation_id: string
+          created_at: string
+          id: string
+          role: string
+        }
+        Insert: {
+          content: Json
+          conversation_id: string
+          created_at?: string
+          id?: string
+          role: string
+        }
+        Update: {
+          content?: Json
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "ai_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
@@ -47,6 +136,75 @@ export type Database = {
         }
         Relationships: []
       }
+      complaints: {
+        Row: {
+          ai_category: string | null
+          ai_sentiment: string | null
+          ai_summary: string | null
+          created_at: string
+          description: string
+          guest_id: string | null
+          id: string
+          reported_by: string | null
+          resolution: string | null
+          resolved_at: string | null
+          room_id: string | null
+          severity: string
+          status: string
+          subject: string
+          updated_at: string
+        }
+        Insert: {
+          ai_category?: string | null
+          ai_sentiment?: string | null
+          ai_summary?: string | null
+          created_at?: string
+          description: string
+          guest_id?: string | null
+          id?: string
+          reported_by?: string | null
+          resolution?: string | null
+          resolved_at?: string | null
+          room_id?: string | null
+          severity?: string
+          status?: string
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          ai_category?: string | null
+          ai_sentiment?: string | null
+          ai_summary?: string | null
+          created_at?: string
+          description?: string
+          guest_id?: string | null
+          id?: string
+          reported_by?: string | null
+          resolution?: string | null
+          resolved_at?: string | null
+          room_id?: string | null
+          severity?: string
+          status?: string
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "complaints_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "guests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "complaints_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       departments: {
         Row: {
           created_at: string
@@ -75,9 +233,14 @@ export type Database = {
           full_name: string
           id: string
           id_document: string | null
+          id_document_url: string | null
+          is_blacklisted: boolean
+          is_vip: boolean
+          loyalty_tier: string
           nationality: string | null
           notes: string | null
           phone: string | null
+          preferences: Json
           updated_at: string
         }
         Insert: {
@@ -86,9 +249,14 @@ export type Database = {
           full_name: string
           id?: string
           id_document?: string | null
+          id_document_url?: string | null
+          is_blacklisted?: boolean
+          is_vip?: boolean
+          loyalty_tier?: string
           nationality?: string | null
           notes?: string | null
           phone?: string | null
+          preferences?: Json
           updated_at?: string
         }
         Update: {
@@ -97,12 +265,337 @@ export type Database = {
           full_name?: string
           id?: string
           id_document?: string | null
+          id_document_url?: string | null
+          is_blacklisted?: boolean
+          is_vip?: boolean
+          loyalty_tier?: string
           nationality?: string | null
           notes?: string | null
           phone?: string | null
+          preferences?: Json
           updated_at?: string
         }
         Relationships: []
+      }
+      housekeeping_tasks: {
+        Row: {
+          assignee_id: string | null
+          completed_at: string | null
+          created_at: string
+          id: string
+          notes: string | null
+          priority: string
+          room_id: string | null
+          scheduled_for: string | null
+          started_at: string | null
+          status: string
+          task_type: string
+          updated_at: string
+        }
+        Insert: {
+          assignee_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          priority?: string
+          room_id?: string | null
+          scheduled_for?: string | null
+          started_at?: string | null
+          status?: string
+          task_type?: string
+          updated_at?: string
+        }
+        Update: {
+          assignee_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          priority?: string
+          room_id?: string | null
+          scheduled_for?: string | null
+          started_at?: string | null
+          status?: string
+          task_type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "housekeeping_tasks_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invoices: {
+        Row: {
+          created_at: string
+          currency: string
+          discount: number
+          gst_number: string | null
+          guest_id: string | null
+          id: string
+          invoice_number: string
+          issued_at: string
+          pdf_url: string | null
+          reservation_id: string | null
+          subtotal: number
+          tax: number
+          total: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          discount?: number
+          gst_number?: string | null
+          guest_id?: string | null
+          id?: string
+          invoice_number: string
+          issued_at?: string
+          pdf_url?: string | null
+          reservation_id?: string | null
+          subtotal?: number
+          tax?: number
+          total?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          discount?: number
+          gst_number?: string | null
+          guest_id?: string | null
+          id?: string
+          invoice_number?: string
+          issued_at?: string
+          pdf_url?: string | null
+          reservation_id?: string | null
+          subtotal?: number
+          tax?: number
+          total?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "guests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      laundry_items: {
+        Row: {
+          charge: number | null
+          created_at: string
+          description: string
+          guest_id: string | null
+          id: string
+          quantity: number
+          room_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          charge?: number | null
+          created_at?: string
+          description: string
+          guest_id?: string | null
+          id?: string
+          quantity?: number
+          room_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          charge?: number | null
+          created_at?: string
+          description?: string
+          guest_id?: string | null
+          id?: string
+          quantity?: number
+          room_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "laundry_items_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "guests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laundry_items_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lost_and_found: {
+        Row: {
+          claimed_by: string | null
+          created_at: string
+          description: string
+          found_at: string
+          found_by: string | null
+          id: string
+          notes: string | null
+          room_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          claimed_by?: string | null
+          created_at?: string
+          description: string
+          found_at?: string
+          found_by?: string | null
+          id?: string
+          notes?: string | null
+          room_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          claimed_by?: string | null
+          created_at?: string
+          description?: string
+          found_at?: string
+          found_by?: string | null
+          id?: string
+          notes?: string | null
+          room_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lost_and_found_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      maintenance_tickets: {
+        Row: {
+          assignee_id: string | null
+          created_at: string
+          description: string | null
+          id: string
+          priority: string
+          reported_by: string | null
+          resolved_at: string | null
+          room_id: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          assignee_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          priority?: string
+          reported_by?: string | null
+          resolved_at?: string | null
+          room_id?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assignee_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          priority?: string
+          reported_by?: string | null
+          resolved_at?: string | null
+          room_id?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "maintenance_tickets_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          amount: number
+          card_last4: string | null
+          created_at: string
+          discount: number
+          id: string
+          method: string
+          received_by: string | null
+          reference: string | null
+          reservation_id: string | null
+          status: string
+          tax: number
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          card_last4?: string | null
+          created_at?: string
+          discount?: number
+          id?: string
+          method: string
+          received_by?: string | null
+          reference?: string | null
+          reservation_id?: string | null
+          status?: string
+          tax?: number
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          card_last4?: string | null
+          created_at?: string
+          discount?: number
+          id?: string
+          method?: string
+          received_by?: string | null
+          reference?: string | null
+          reservation_id?: string | null
+          status?: string
+          tax?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       permissions: {
         Row: {
@@ -227,6 +720,63 @@ export type Database = {
           },
         ]
       }
+      restaurant_orders: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          guest_id: string | null
+          id: string
+          items: Json
+          room_id: string | null
+          status: string
+          subtotal: number
+          tax: number
+          total: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          guest_id?: string | null
+          id?: string
+          items?: Json
+          room_id?: string | null
+          status?: string
+          subtotal?: number
+          tax?: number
+          total?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          guest_id?: string | null
+          id?: string
+          items?: Json
+          room_id?: string | null
+          status?: string
+          subtotal?: number
+          tax?: number
+          total?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "restaurant_orders_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "guests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "restaurant_orders_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       role_permissions: {
         Row: {
           id: string
@@ -282,31 +832,40 @@ export type Database = {
       }
       rooms: {
         Row: {
+          amenities: string[] | null
           created_at: string
           floor: number | null
           id: string
+          images: string[] | null
           notes: string | null
           number: string
+          price: number | null
           room_type_id: string | null
           status: Database["public"]["Enums"]["room_status"]
           updated_at: string
         }
         Insert: {
+          amenities?: string[] | null
           created_at?: string
           floor?: number | null
           id?: string
+          images?: string[] | null
           notes?: string | null
           number: string
+          price?: number | null
           room_type_id?: string | null
           status?: Database["public"]["Enums"]["room_status"]
           updated_at?: string
         }
         Update: {
+          amenities?: string[] | null
           created_at?: string
           floor?: number | null
           id?: string
+          images?: string[] | null
           notes?: string | null
           number?: string
+          price?: number | null
           room_type_id?: string | null
           status?: Database["public"]["Enums"]["room_status"]
           updated_at?: string
