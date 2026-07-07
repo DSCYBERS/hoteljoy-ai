@@ -23,6 +23,9 @@ import { Route as AuthenticatedAuditLogsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAiManagerRouteImport } from './routes/_authenticated/ai-manager'
 import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authenticated/staff.index'
 import { Route as AuthenticatedStaffRolesRouteImport } from './routes/_authenticated/staff.roles'
+import { Route as AuthenticatedSettingsGstRouteImport } from './routes/_authenticated/settings.gst'
+import { Route as AuthenticatedBillingInvoicesRouteImport } from './routes/_authenticated/billing.invoices'
+import { Route as AuthenticatedBillingInvoicesIdRouteImport } from './routes/_authenticated/billing.invoices.$id'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
@@ -94,6 +97,24 @@ const AuthenticatedStaffRolesRoute = AuthenticatedStaffRolesRouteImport.update({
   path: '/staff/roles',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSettingsGstRoute =
+  AuthenticatedSettingsGstRouteImport.update({
+    id: '/gst',
+    path: '/gst',
+    getParentRoute: () => AuthenticatedSettingsRoute,
+  } as any)
+const AuthenticatedBillingInvoicesRoute =
+  AuthenticatedBillingInvoicesRouteImport.update({
+    id: '/billing/invoices',
+    path: '/billing/invoices',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedBillingInvoicesIdRoute =
+  AuthenticatedBillingInvoicesIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => AuthenticatedBillingInvoicesRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -105,10 +126,13 @@ export interface FileRoutesByFullPath {
   '/guests': typeof AuthenticatedGuestsRoute
   '/reservations': typeof AuthenticatedReservationsRoute
   '/rooms': typeof AuthenticatedRoomsRoute
-  '/settings': typeof AuthenticatedSettingsRoute
+  '/settings': typeof AuthenticatedSettingsRouteWithChildren
   '/api/chat': typeof ApiChatRoute
+  '/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
+  '/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
   '/staff/': typeof AuthenticatedStaffIndexRoute
+  '/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -120,10 +144,13 @@ export interface FileRoutesByTo {
   '/guests': typeof AuthenticatedGuestsRoute
   '/reservations': typeof AuthenticatedReservationsRoute
   '/rooms': typeof AuthenticatedRoomsRoute
-  '/settings': typeof AuthenticatedSettingsRoute
+  '/settings': typeof AuthenticatedSettingsRouteWithChildren
   '/api/chat': typeof ApiChatRoute
+  '/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
+  '/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
   '/staff': typeof AuthenticatedStaffIndexRoute
+  '/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -137,10 +164,13 @@ export interface FileRoutesById {
   '/_authenticated/guests': typeof AuthenticatedGuestsRoute
   '/_authenticated/reservations': typeof AuthenticatedReservationsRoute
   '/_authenticated/rooms': typeof AuthenticatedRoomsRoute
-  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRouteWithChildren
   '/api/chat': typeof ApiChatRoute
+  '/_authenticated/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
+  '/_authenticated/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/_authenticated/staff/roles': typeof AuthenticatedStaffRolesRoute
   '/_authenticated/staff/': typeof AuthenticatedStaffIndexRoute
+  '/_authenticated/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -156,8 +186,11 @@ export interface FileRouteTypes {
     | '/rooms'
     | '/settings'
     | '/api/chat'
+    | '/billing/invoices'
+    | '/settings/gst'
     | '/staff/roles'
     | '/staff/'
+    | '/billing/invoices/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -171,8 +204,11 @@ export interface FileRouteTypes {
     | '/rooms'
     | '/settings'
     | '/api/chat'
+    | '/billing/invoices'
+    | '/settings/gst'
     | '/staff/roles'
     | '/staff'
+    | '/billing/invoices/$id'
   id:
     | '__root__'
     | '/'
@@ -187,8 +223,11 @@ export interface FileRouteTypes {
     | '/_authenticated/rooms'
     | '/_authenticated/settings'
     | '/api/chat'
+    | '/_authenticated/billing/invoices'
+    | '/_authenticated/settings/gst'
     | '/_authenticated/staff/roles'
     | '/_authenticated/staff/'
+    | '/_authenticated/billing/invoices/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -299,8 +338,56 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffRolesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/settings/gst': {
+      id: '/_authenticated/settings/gst'
+      path: '/gst'
+      fullPath: '/settings/gst'
+      preLoaderRoute: typeof AuthenticatedSettingsGstRouteImport
+      parentRoute: typeof AuthenticatedSettingsRoute
+    }
+    '/_authenticated/billing/invoices': {
+      id: '/_authenticated/billing/invoices'
+      path: '/billing/invoices'
+      fullPath: '/billing/invoices'
+      preLoaderRoute: typeof AuthenticatedBillingInvoicesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/billing/invoices/$id': {
+      id: '/_authenticated/billing/invoices/$id'
+      path: '/$id'
+      fullPath: '/billing/invoices/$id'
+      preLoaderRoute: typeof AuthenticatedBillingInvoicesIdRouteImport
+      parentRoute: typeof AuthenticatedBillingInvoicesRoute
+    }
   }
 }
+
+interface AuthenticatedSettingsRouteChildren {
+  AuthenticatedSettingsGstRoute: typeof AuthenticatedSettingsGstRoute
+}
+
+const AuthenticatedSettingsRouteChildren: AuthenticatedSettingsRouteChildren = {
+  AuthenticatedSettingsGstRoute: AuthenticatedSettingsGstRoute,
+}
+
+const AuthenticatedSettingsRouteWithChildren =
+  AuthenticatedSettingsRoute._addFileChildren(
+    AuthenticatedSettingsRouteChildren,
+  )
+
+interface AuthenticatedBillingInvoicesRouteChildren {
+  AuthenticatedBillingInvoicesIdRoute: typeof AuthenticatedBillingInvoicesIdRoute
+}
+
+const AuthenticatedBillingInvoicesRouteChildren: AuthenticatedBillingInvoicesRouteChildren =
+  {
+    AuthenticatedBillingInvoicesIdRoute: AuthenticatedBillingInvoicesIdRoute,
+  }
+
+const AuthenticatedBillingInvoicesRouteWithChildren =
+  AuthenticatedBillingInvoicesRoute._addFileChildren(
+    AuthenticatedBillingInvoicesRouteChildren,
+  )
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAiManagerRoute: typeof AuthenticatedAiManagerRoute
@@ -309,7 +396,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedGuestsRoute: typeof AuthenticatedGuestsRoute
   AuthenticatedReservationsRoute: typeof AuthenticatedReservationsRoute
   AuthenticatedRoomsRoute: typeof AuthenticatedRoomsRoute
-  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRouteWithChildren
+  AuthenticatedBillingInvoicesRoute: typeof AuthenticatedBillingInvoicesRouteWithChildren
   AuthenticatedStaffRolesRoute: typeof AuthenticatedStaffRolesRoute
   AuthenticatedStaffIndexRoute: typeof AuthenticatedStaffIndexRoute
 }
@@ -321,7 +409,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedGuestsRoute: AuthenticatedGuestsRoute,
   AuthenticatedReservationsRoute: AuthenticatedReservationsRoute,
   AuthenticatedRoomsRoute: AuthenticatedRoomsRoute,
-  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRouteWithChildren,
+  AuthenticatedBillingInvoicesRoute:
+    AuthenticatedBillingInvoicesRouteWithChildren,
   AuthenticatedStaffRolesRoute: AuthenticatedStaffRolesRoute,
   AuthenticatedStaffIndexRoute: AuthenticatedStaffIndexRoute,
 }
@@ -339,13 +429,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

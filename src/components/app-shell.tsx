@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   Building2, LayoutDashboard, Users, ShieldCheck, ScrollText,
   BedDouble, UserRound, CalendarDays, Settings, LogOut, Menu, Sparkles,
+  Receipt, Percent,
 } from "lucide-react";
 import { AiChatFloating } from "./ai-chat-floating";
 import { useState, type ReactNode } from "react";
@@ -21,9 +22,11 @@ const NAV: NavItem[] = [
   { to: "/reservations", label: "Reservations", icon: CalendarDays, minRole: "receptionist" },
   { to: "/rooms", label: "Rooms", icon: BedDouble, minRole: "housekeeping" },
   { to: "/guests", label: "Guests", icon: UserRound, minRole: "receptionist" },
+  { to: "/billing/invoices", label: "Invoices", icon: Receipt, minRole: "receptionist" },
   { to: "/staff", label: "Staff", icon: Users, minRole: "general_manager" },
   { to: "/staff/roles", label: "Roles & Permissions", icon: ShieldCheck, minRole: "super_admin" },
   { to: "/audit-logs", label: "Audit logs", icon: ScrollText, minRole: "general_manager" },
+  { to: "/settings/gst", label: "GST Settings", icon: Percent, minRole: "hotel_owner" },
   { to: "/settings", label: "Settings", icon: Settings, minRole: "maintenance" },
 ];
 

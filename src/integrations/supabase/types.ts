@@ -277,6 +277,69 @@ export type Database = {
         }
         Relationships: []
       }
+      hotel_settings: {
+        Row: {
+          address: string
+          city: string | null
+          created_at: string
+          email: string | null
+          gstin: string | null
+          id: string
+          invoice_prefix: string
+          legal_name: string
+          pan: string | null
+          phone: string | null
+          pincode: string | null
+          sac_code: string
+          singleton: boolean
+          state: string
+          state_code: string
+          terms: string | null
+          updated_at: string
+          upi_id: string | null
+        }
+        Insert: {
+          address?: string
+          city?: string | null
+          created_at?: string
+          email?: string | null
+          gstin?: string | null
+          id?: string
+          invoice_prefix?: string
+          legal_name?: string
+          pan?: string | null
+          phone?: string | null
+          pincode?: string | null
+          sac_code?: string
+          singleton?: boolean
+          state?: string
+          state_code?: string
+          terms?: string | null
+          updated_at?: string
+          upi_id?: string | null
+        }
+        Update: {
+          address?: string
+          city?: string | null
+          created_at?: string
+          email?: string | null
+          gstin?: string | null
+          id?: string
+          invoice_prefix?: string
+          legal_name?: string
+          pan?: string | null
+          phone?: string | null
+          pincode?: string | null
+          sac_code?: string
+          singleton?: boolean
+          state?: string
+          state_code?: string
+          terms?: string | null
+          updated_at?: string
+          upi_id?: string | null
+        }
+        Relationships: []
+      }
       housekeeping_tasks: {
         Row: {
           assignee_id: string | null
@@ -330,54 +393,227 @@ export type Database = {
           },
         ]
       }
+      invoice_lines: {
+        Row: {
+          cgst: number
+          created_at: string
+          description: string
+          discount: number
+          hsn_sac: string
+          id: string
+          igst: number
+          invoice_id: string
+          quantity: number
+          rate: number
+          service_id: string | null
+          sgst: number
+          taxable: number
+          total: number
+          unit_price: number
+        }
+        Insert: {
+          cgst?: number
+          created_at?: string
+          description: string
+          discount?: number
+          hsn_sac?: string
+          id?: string
+          igst?: number
+          invoice_id: string
+          quantity?: number
+          rate?: number
+          service_id?: string | null
+          sgst?: number
+          taxable?: number
+          total?: number
+          unit_price?: number
+        }
+        Update: {
+          cgst?: number
+          created_at?: string
+          description?: string
+          discount?: number
+          hsn_sac?: string
+          id?: string
+          igst?: number
+          invoice_id?: string
+          quantity?: number
+          rate?: number
+          service_id?: string | null
+          sgst?: number
+          taxable?: number
+          total?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoice_lines_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoice_lines_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "service_catalog"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invoice_sequences: {
+        Row: {
+          financial_year: string
+          last_number: number
+        }
+        Insert: {
+          financial_year: string
+          last_number?: number
+        }
+        Update: {
+          financial_year?: string
+          last_number?: number
+        }
+        Relationships: []
+      }
+      invoice_versions: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          id: string
+          invoice_id: string
+          snapshot: Json
+          version: number
+        }
+        Insert: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          invoice_id: string
+          snapshot: Json
+          version: number
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          invoice_id?: string
+          snapshot?: Json
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoice_versions_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invoices: {
         Row: {
+          bill_to_address: string | null
+          bill_to_gstin: string | null
+          bill_to_name: string | null
+          bill_to_type: string
+          cgst: number
           created_at: string
           currency: string
           discount: number
+          financial_year: string | null
           gst_number: string | null
           guest_id: string | null
           id: string
+          igst: number
           invoice_number: string
+          is_interstate: boolean
           issued_at: string
+          notes: string | null
           pdf_url: string | null
+          place_of_supply: string | null
+          place_of_supply_code: string | null
+          qr_payload: string | null
           reservation_id: string | null
+          service_charge: number
+          sgst: number
+          status: string
           subtotal: number
           tax: number
+          taxable_amount: number
           total: number
           updated_at: string
+          version: number
         }
         Insert: {
+          bill_to_address?: string | null
+          bill_to_gstin?: string | null
+          bill_to_name?: string | null
+          bill_to_type?: string
+          cgst?: number
           created_at?: string
           currency?: string
           discount?: number
+          financial_year?: string | null
           gst_number?: string | null
           guest_id?: string | null
           id?: string
+          igst?: number
           invoice_number: string
+          is_interstate?: boolean
           issued_at?: string
+          notes?: string | null
           pdf_url?: string | null
+          place_of_supply?: string | null
+          place_of_supply_code?: string | null
+          qr_payload?: string | null
           reservation_id?: string | null
+          service_charge?: number
+          sgst?: number
+          status?: string
           subtotal?: number
           tax?: number
+          taxable_amount?: number
           total?: number
           updated_at?: string
+          version?: number
         }
         Update: {
+          bill_to_address?: string | null
+          bill_to_gstin?: string | null
+          bill_to_name?: string | null
+          bill_to_type?: string
+          cgst?: number
           created_at?: string
           currency?: string
           discount?: number
+          financial_year?: string | null
           gst_number?: string | null
           guest_id?: string | null
           id?: string
+          igst?: number
           invoice_number?: string
+          is_interstate?: boolean
           issued_at?: string
+          notes?: string | null
           pdf_url?: string | null
+          place_of_supply?: string | null
+          place_of_supply_code?: string | null
+          qr_payload?: string | null
           reservation_id?: string | null
+          service_charge?: number
+          sgst?: number
+          status?: string
           subtotal?: number
           tax?: number
+          taxable_amount?: number
           total?: number
           updated_at?: string
+          version?: number
         }
         Relationships: [
           {
@@ -880,6 +1116,42 @@ export type Database = {
           },
         ]
       }
+      service_catalog: {
+        Row: {
+          active: boolean
+          category: Database["public"]["Enums"]["service_category"]
+          created_at: string
+          default_price: number
+          default_rate: number
+          id: string
+          name: string
+          sac_hsn: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          category?: Database["public"]["Enums"]["service_category"]
+          created_at?: string
+          default_price?: number
+          default_rate?: number
+          id?: string
+          name: string
+          sac_hsn?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          category?: Database["public"]["Enums"]["service_category"]
+          created_at?: string
+          default_price?: number
+          default_rate?: number
+          id?: string
+          name?: string
+          sac_hsn?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           assigned_at: string
@@ -927,6 +1199,10 @@ export type Database = {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
       }
+      next_invoice_number: {
+        Args: { _fy: string; _prefix: string }
+        Returns: string
+      }
       role_rank: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: number
@@ -956,6 +1232,15 @@ export type Database = {
         | "cleaning"
         | "maintenance"
         | "out_of_service"
+      service_category:
+        | "room"
+        | "restaurant"
+        | "laundry"
+        | "spa"
+        | "banquet"
+        | "conference"
+        | "minibar"
+        | "other"
       staff_status: "active" | "inactive" | "suspended"
     }
     CompositeTypes: {
@@ -1108,6 +1393,16 @@ export const Constants = {
         "cleaning",
         "maintenance",
         "out_of_service",
+      ],
+      service_category: [
+        "room",
+        "restaurant",
+        "laundry",
+        "spa",
+        "banquet",
+        "conference",
+        "minibar",
+        "other",
       ],
       staff_status: ["active", "inactive", "suspended"],
     },

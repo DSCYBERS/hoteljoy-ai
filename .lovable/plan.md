@@ -1,53 +1,68 @@
-# AI Hotel Manager + Operations Suite
+# Indian GST, Corporate Billing & Compliance Module
 
-This is a very large scope (8 modules + AI brain). I'll deliver it in **4 phased milestones** so each is production-quality rather than shallow. Approve the plan, I build M1 end-to-end, then continue.
+Scope is huge — shipping it in one turn produces shallow code. Proposing **3 milestones**, each independently useful. M1 unblocks GST invoicing (highest-value); M2 adds corporate accounts + statements; M3 adds gov reports, notifications & dashboard.
 
-## Milestone 1 — Data foundation + Executive Dashboard + AI Manager chat
-**Database** (one migration, RLS + GRANTs on every table):
-- Extend `rooms` with `price`, `amenities[]`, `images[]`
-- `guests` extend: `id_document_url`, `loyalty_tier`, `preferences jsonb`, `is_vip`, `is_blacklisted`
-- `payments`, `invoices` (GST-ready)
-- `housekeeping_tasks`, `laundry_items`, `lost_and_found`
-- `maintenance_tickets`
-- `restaurant_orders`
-- `complaints`
-- `ai_conversations` + `ai_messages` (threaded AI Manager chat, DB persisted)
-- `ai_insights` (daily generated, cached)
+## Assumptions (confirm or override)
 
-**Backend server fns**: dashboard aggregator (occupancy %, today's revenue, check-ins/outs, cleaning status, maintenance alerts, restaurant sales, 30-day revenue series, recent activity).
+- **Single-property first**, schema ready for multi-property (`property_id` nullable now, gated later).
+- **GST rates**: hotel rooms use slab by tariff (0% <₹1000, 12% ₹1000–7500, 18% >₹7500). Restaurant 5%, Spa 18%, Laundry 18%, Banquet 18%. Configurable per service.
+- **Hotel GSTIN / address / SAC** configured once in Settings (new `hotel_settings` table).
+- **Intra vs inter-state**: split CGST+SGST vs IGST from guest state vs hotel state code.
+- **Invoice numbering**: `INV/YYYY-YY/0001` per financial year, sequential, gap-free.
+- Existing `invoices`, `payments`, `guests`, `reservations` tables extended — not replaced.
 
-**AI Manager**:
-- `/api/chat` streaming route via Lovable AI (`google/gemini-3-flash-preview`) with tools: `getOccupancy`, `getRevenue`, `listComplaints`, `suggestPricing`, `predictOccupancy`, `staffRecommendation`
-- `generateDailyInsights` server fn → writes to `ai_insights`
-- Chat drawer accessible from every page (floating button) + dedicated `/ai-manager` route
+## Milestone 1 — GST Invoicing Core (this turn if approved)
 
-**Executive Dashboard** (`/dashboard` redesign): KPI grid, 30-day revenue line chart (recharts), cleaning status donut, maintenance alerts feed, AI Insights card, recent activity feed. Fully responsive.
+**DB migration:**
+- `hotel_settings` (gstin, legal_name, address, state_code, sac_code, invoice_prefix, terms)
+- `service_catalog` (name, sac_hsn, default_rate, category: room/restaurant/laundry/spa/banquet/conference/minibar/other)
+- Extend `invoices`: `invoice_number` (unique, gap-free via sequence fn), `financial_year`, `place_of_supply`, `is_interstate`, `taxable_amount`, `cgst`, `sgst`, `igst`, `discount`, `service_charge`, `qr_payload`, `pdf_url`, `bill_to_type` (guest/company), `company_id`, `version`
+- `invoice_lines` (invoice_id, service_id, description, hsn_sac, qty, unit_price, discount, taxable, rate, cgst, sgst, igst, total)
+- `invoice_versions` (snapshot JSON on edit)
+- Sequence function `next_invoice_number(fy)` with row lock.
 
-## Milestone 2 — Rooms + Reservations + Calendar
-- Room management: CRUD, image upload (`room-images` bucket), amenities multi-select, floor/type/status filters, search, bulk status update, room timeline
-- Reservation calendar (month grid + room-timeline view), booking form, modify/cancel, walk-in, group booking, OTA sync via manual JSON import (real OTA APIs need paid per-provider credentials)
+**Server fns (`src/lib/gst.functions.ts`):**
+- `getHotelSettings` / `updateHotelSettings` (super_admin/owner)
+- `listServices` / `upsertService`
+- `createInvoice({ reservation_id?, bill_to, lines[] })` — computes GST split, generates number, writes lines + version
+- `getInvoice(id)` with lines
+- `listInvoices({ from, to, status, company_id?, q })`
+- `voidInvoice` (creates new version, marks void)
 
-## Milestone 3 — Guest CRM + Check-in/out + Billing
-- Guest profiles: ID upload (`guest-ids` private bucket), visit history, loyalty auto-calc, preferences, VIP/blacklist, notes
-- Check-in wizard: verify ID → digital signature (canvas → PNG) → payment → assign room → key code → invoice
-- Check-out summary + folio
-- Billing: GST invoice PDF (`@react-pdf/renderer`), split payments (UPI/card/cash), refunds, tax/discount
+**UI:**
+- `/settings/gst` — hotel GSTIN + service catalog editor
+- `/billing/invoices` — searchable table + filters (date, status, company, q)
+- `/billing/invoices/$id` — invoice detail with PDF download
+- New Invoice dialog: pick reservation OR walk-in, add lines from catalog, live GST calc
+- PDF via `@react-pdf/renderer` server fn returning base64 + QR (`qrcode` lib) with UPI/payload
 
-## Milestone 4 — Housekeeping + Restaurant + polish
-- Housekeeping dashboard: room grid by status, task assignment, staff workload, laundry log, lost & found, per-room history
-- Restaurant orders → dashboard revenue
-- Complaint capture → AI analyzer, report generator (PDF export)
-- Mobile polish across all modules
+**RLS/grants**: accountant+ read all invoices; receptionist+ create; only owner/super_admin void.
 
-## Technical notes
-- Every server fn uses `requireSupabaseAuth`; RLS gates by role (`has_min_role`)
-- Buckets: `room-images` (public), `guest-ids`/`signatures`/`invoices` (private)
-- AI: Lovable AI Gateway, `LOVABLE_API_KEY` already set
-- Streaming chat via `/api/chat` + `useChat`
-- Charts: `recharts`; PDF: `@react-pdf/renderer`; Signature: `react-signature-canvas`
+## Milestone 2 — Corporate Accounts & Statements
+
+- `companies` (name, gstin, pan, address, billing_address, contact, email, phone, payment_terms_days, credit_limit, notes)
+- `company_contacts` (employees linked to company: emp_id, dept, cost_center)
+- Extend `reservations`: `booking_type` enum, `company_id`, `employee_id`, `department`, `cost_center`, `po_number`, `billing_instructions`
+- `corporate_statements` (company_id, period_start, period_end, total, pdf_url)
+- Fns: consolidated monthly invoice, statement generator, credit-limit check on booking, outstanding receivables.
+- UI: `/corporate/companies`, `/corporate/companies/$id` (contacts, invoices, statements, outstanding), booking form gains "Bill to company" section.
+
+## Milestone 3 — Reports, Dashboard, Notifications
+
+- Report fns + `/reports` page: Daily Occupancy, Check-ins/outs, Guest Register (Form-F-ready), Revenue, GST Sales (GSTR-1-shaped), Tax Summary, Corporate Sales, Monthly, Yearly, Audit.
+- Export: PDF (react-pdf), Excel (`exceljs`), CSV.
+- `/dashboard/corporate` — Corporate Revenue, GST Collected, Outstanding, Top Clients, Gov Bookings, Business Traveler stats (recharts).
+- Notifications table + inbox bell: invoice generated, payment due (pg_cron daily), payment received, credit-limit exceeded, statement ready.
+
+## What I will NOT change
+
+- Existing auth, roles, dashboard shell, AI Manager, rooms/reservations CRUD (only additive columns).
+- No new provider integrations (no e-invoice IRP portal — flagged as future work; requires GSP credentials).
 
 ## Questions before I start M1
-1. **OTA sync**: manual JSON import placeholder for now (recommended) or hold M2 until you provide OTA credentials?
-2. **Currency / GST**: default **INR + 12% GST** (Indian hotel standard)? Or USD / other?
-3. **AI chat placement**: floating button on every page **and** a dedicated `/ai-manager` route (recommended)?
-4. **Milestone approach**: OK to ship M1 first, then continue on your go — or force everything into one giant turn (will be shallower)?
+
+1. **Approve phased approach** (M1 now, M2/M3 on your go)? Or force everything into one shallow turn?
+2. **Hotel GSTIN / state**: I'll create Settings UI empty — you fill in. OK?
+3. **E-invoicing (IRN/IRP portal)**: skip in M1 (needs paid GSP API + registration), or block M1 waiting for creds?
+
+Reply "**go M1**" (with answers to Q2/Q3) and I'll ship Milestone 1.
