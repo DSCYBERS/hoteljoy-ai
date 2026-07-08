@@ -6,8 +6,9 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   Building2, LayoutDashboard, Users, ShieldCheck, ScrollText,
   BedDouble, UserRound, CalendarDays, Settings, LogOut, Menu, Sparkles,
-  Receipt, Percent,
+  Receipt, Percent, Briefcase, BarChart3, LineChart,
 } from "lucide-react";
+import { NotificationBell } from "./notification-bell";
 import { AiChatFloating } from "./ai-chat-floating";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,9 @@ const NAV: NavItem[] = [
   { to: "/rooms", label: "Rooms", icon: BedDouble, minRole: "housekeeping" },
   { to: "/guests", label: "Guests", icon: UserRound, minRole: "receptionist" },
   { to: "/billing/invoices", label: "Invoices", icon: Receipt, minRole: "receptionist" },
+  { to: "/corporate/companies", label: "Corporate", icon: Briefcase, minRole: "receptionist" },
+  { to: "/dashboard/corporate", label: "Corporate KPIs", icon: LineChart, minRole: "accountant" },
+  { to: "/reports", label: "Reports", icon: BarChart3, minRole: "accountant" },
   { to: "/staff", label: "Staff", icon: Users, minRole: "general_manager" },
   { to: "/staff/roles", label: "Roles & Permissions", icon: ShieldCheck, minRole: "super_admin" },
   { to: "/audit-logs", label: "Audit logs", icon: ScrollText, minRole: "general_manager" },
@@ -103,9 +107,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       )}
       <div className="lg:pl-64">
-        <header className="flex items-center gap-3 border-b bg-card px-4 py-3 lg:hidden">
-          <Button variant="ghost" size="icon" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></Button>
-          <span className="font-display font-semibold">AI Hotel OS</span>
+        <header className="flex items-center justify-between gap-3 border-b bg-card px-4 py-3">
+          <div className="flex items-center gap-3">
+            <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></Button>
+            <span className="font-display font-semibold lg:hidden">AI Hotel OS</span>
+          </div>
+          <NotificationBell />
         </header>
         <main className="p-4 md:p-8">{children}</main>
       </div>
