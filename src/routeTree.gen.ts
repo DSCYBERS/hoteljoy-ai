@@ -17,6 +17,7 @@ import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedRoomsRouteImport } from './routes/_authenticated/rooms'
 import { Route as AuthenticatedReservationsRouteImport } from './routes/_authenticated/reservations'
+import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
 import { Route as AuthenticatedGuestsRouteImport } from './routes/_authenticated/guests'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedAuditLogsRouteImport } from './routes/_authenticated/audit-logs'
@@ -24,7 +25,10 @@ import { Route as AuthenticatedAiManagerRouteImport } from './routes/_authentica
 import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authenticated/staff.index'
 import { Route as AuthenticatedStaffRolesRouteImport } from './routes/_authenticated/staff.roles'
 import { Route as AuthenticatedSettingsGstRouteImport } from './routes/_authenticated/settings.gst'
+import { Route as AuthenticatedDashboardCorporateRouteImport } from './routes/_authenticated/dashboard.corporate'
+import { Route as AuthenticatedCorporateCompaniesRouteImport } from './routes/_authenticated/corporate.companies'
 import { Route as AuthenticatedBillingInvoicesRouteImport } from './routes/_authenticated/billing.invoices'
+import { Route as AuthenticatedCorporateCompaniesIdRouteImport } from './routes/_authenticated/corporate.companies.$id'
 import { Route as AuthenticatedBillingInvoicesIdRouteImport } from './routes/_authenticated/billing.invoices.$id'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -67,6 +71,11 @@ const AuthenticatedReservationsRoute =
     path: '/reservations',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedGuestsRoute = AuthenticatedGuestsRouteImport.update({
   id: '/guests',
   path: '/guests',
@@ -103,11 +112,29 @@ const AuthenticatedSettingsGstRoute =
     path: '/gst',
     getParentRoute: () => AuthenticatedSettingsRoute,
   } as any)
+const AuthenticatedDashboardCorporateRoute =
+  AuthenticatedDashboardCorporateRouteImport.update({
+    id: '/corporate',
+    path: '/corporate',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedCorporateCompaniesRoute =
+  AuthenticatedCorporateCompaniesRouteImport.update({
+    id: '/corporate/companies',
+    path: '/corporate/companies',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedBillingInvoicesRoute =
   AuthenticatedBillingInvoicesRouteImport.update({
     id: '/billing/invoices',
     path: '/billing/invoices',
     getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCorporateCompaniesIdRoute =
+  AuthenticatedCorporateCompaniesIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => AuthenticatedCorporateCompaniesRoute,
   } as any)
 const AuthenticatedBillingInvoicesIdRoute =
   AuthenticatedBillingInvoicesIdRouteImport.update({
@@ -122,17 +149,21 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/ai-manager': typeof AuthenticatedAiManagerRoute
   '/audit-logs': typeof AuthenticatedAuditLogsRoute
-  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/guests': typeof AuthenticatedGuestsRoute
+  '/reports': typeof AuthenticatedReportsRoute
   '/reservations': typeof AuthenticatedReservationsRoute
   '/rooms': typeof AuthenticatedRoomsRoute
   '/settings': typeof AuthenticatedSettingsRouteWithChildren
   '/api/chat': typeof ApiChatRoute
   '/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
+  '/corporate/companies': typeof AuthenticatedCorporateCompaniesRouteWithChildren
+  '/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
   '/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
   '/staff/': typeof AuthenticatedStaffIndexRoute
   '/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
+  '/corporate/companies/$id': typeof AuthenticatedCorporateCompaniesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -140,17 +171,21 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/ai-manager': typeof AuthenticatedAiManagerRoute
   '/audit-logs': typeof AuthenticatedAuditLogsRoute
-  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/guests': typeof AuthenticatedGuestsRoute
+  '/reports': typeof AuthenticatedReportsRoute
   '/reservations': typeof AuthenticatedReservationsRoute
   '/rooms': typeof AuthenticatedRoomsRoute
   '/settings': typeof AuthenticatedSettingsRouteWithChildren
   '/api/chat': typeof ApiChatRoute
   '/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
+  '/corporate/companies': typeof AuthenticatedCorporateCompaniesRouteWithChildren
+  '/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
   '/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
   '/staff': typeof AuthenticatedStaffIndexRoute
   '/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
+  '/corporate/companies/$id': typeof AuthenticatedCorporateCompaniesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -160,17 +195,21 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/ai-manager': typeof AuthenticatedAiManagerRoute
   '/_authenticated/audit-logs': typeof AuthenticatedAuditLogsRoute
-  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/_authenticated/guests': typeof AuthenticatedGuestsRoute
+  '/_authenticated/reports': typeof AuthenticatedReportsRoute
   '/_authenticated/reservations': typeof AuthenticatedReservationsRoute
   '/_authenticated/rooms': typeof AuthenticatedRoomsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRouteWithChildren
   '/api/chat': typeof ApiChatRoute
   '/_authenticated/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
+  '/_authenticated/corporate/companies': typeof AuthenticatedCorporateCompaniesRouteWithChildren
+  '/_authenticated/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
   '/_authenticated/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/_authenticated/staff/roles': typeof AuthenticatedStaffRolesRoute
   '/_authenticated/staff/': typeof AuthenticatedStaffIndexRoute
   '/_authenticated/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
+  '/_authenticated/corporate/companies/$id': typeof AuthenticatedCorporateCompaniesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -182,15 +221,19 @@ export interface FileRouteTypes {
     | '/audit-logs'
     | '/dashboard'
     | '/guests'
+    | '/reports'
     | '/reservations'
     | '/rooms'
     | '/settings'
     | '/api/chat'
     | '/billing/invoices'
+    | '/corporate/companies'
+    | '/dashboard/corporate'
     | '/settings/gst'
     | '/staff/roles'
     | '/staff/'
     | '/billing/invoices/$id'
+    | '/corporate/companies/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -200,15 +243,19 @@ export interface FileRouteTypes {
     | '/audit-logs'
     | '/dashboard'
     | '/guests'
+    | '/reports'
     | '/reservations'
     | '/rooms'
     | '/settings'
     | '/api/chat'
     | '/billing/invoices'
+    | '/corporate/companies'
+    | '/dashboard/corporate'
     | '/settings/gst'
     | '/staff/roles'
     | '/staff'
     | '/billing/invoices/$id'
+    | '/corporate/companies/$id'
   id:
     | '__root__'
     | '/'
@@ -219,15 +266,19 @@ export interface FileRouteTypes {
     | '/_authenticated/audit-logs'
     | '/_authenticated/dashboard'
     | '/_authenticated/guests'
+    | '/_authenticated/reports'
     | '/_authenticated/reservations'
     | '/_authenticated/rooms'
     | '/_authenticated/settings'
     | '/api/chat'
     | '/_authenticated/billing/invoices'
+    | '/_authenticated/corporate/companies'
+    | '/_authenticated/dashboard/corporate'
     | '/_authenticated/settings/gst'
     | '/_authenticated/staff/roles'
     | '/_authenticated/staff/'
     | '/_authenticated/billing/invoices/$id'
+    | '/_authenticated/corporate/companies/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -296,6 +347,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReservationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/reports': {
+      id: '/_authenticated/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof AuthenticatedReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/guests': {
       id: '/_authenticated/guests'
       path: '/guests'
@@ -345,12 +403,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsGstRouteImport
       parentRoute: typeof AuthenticatedSettingsRoute
     }
+    '/_authenticated/dashboard/corporate': {
+      id: '/_authenticated/dashboard/corporate'
+      path: '/corporate'
+      fullPath: '/dashboard/corporate'
+      preLoaderRoute: typeof AuthenticatedDashboardCorporateRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/corporate/companies': {
+      id: '/_authenticated/corporate/companies'
+      path: '/corporate/companies'
+      fullPath: '/corporate/companies'
+      preLoaderRoute: typeof AuthenticatedCorporateCompaniesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/billing/invoices': {
       id: '/_authenticated/billing/invoices'
       path: '/billing/invoices'
       fullPath: '/billing/invoices'
       preLoaderRoute: typeof AuthenticatedBillingInvoicesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/corporate/companies/$id': {
+      id: '/_authenticated/corporate/companies/$id'
+      path: '/$id'
+      fullPath: '/corporate/companies/$id'
+      preLoaderRoute: typeof AuthenticatedCorporateCompaniesIdRouteImport
+      parentRoute: typeof AuthenticatedCorporateCompaniesRoute
     }
     '/_authenticated/billing/invoices/$id': {
       id: '/_authenticated/billing/invoices/$id'
@@ -361,6 +440,20 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AuthenticatedDashboardRouteChildren {
+  AuthenticatedDashboardCorporateRoute: typeof AuthenticatedDashboardCorporateRoute
+}
+
+const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
+  {
+    AuthenticatedDashboardCorporateRoute: AuthenticatedDashboardCorporateRoute,
+  }
+
+const AuthenticatedDashboardRouteWithChildren =
+  AuthenticatedDashboardRoute._addFileChildren(
+    AuthenticatedDashboardRouteChildren,
+  )
 
 interface AuthenticatedSettingsRouteChildren {
   AuthenticatedSettingsGstRoute: typeof AuthenticatedSettingsGstRoute
@@ -389,15 +482,32 @@ const AuthenticatedBillingInvoicesRouteWithChildren =
     AuthenticatedBillingInvoicesRouteChildren,
   )
 
+interface AuthenticatedCorporateCompaniesRouteChildren {
+  AuthenticatedCorporateCompaniesIdRoute: typeof AuthenticatedCorporateCompaniesIdRoute
+}
+
+const AuthenticatedCorporateCompaniesRouteChildren: AuthenticatedCorporateCompaniesRouteChildren =
+  {
+    AuthenticatedCorporateCompaniesIdRoute:
+      AuthenticatedCorporateCompaniesIdRoute,
+  }
+
+const AuthenticatedCorporateCompaniesRouteWithChildren =
+  AuthenticatedCorporateCompaniesRoute._addFileChildren(
+    AuthenticatedCorporateCompaniesRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAiManagerRoute: typeof AuthenticatedAiManagerRoute
   AuthenticatedAuditLogsRoute: typeof AuthenticatedAuditLogsRoute
-  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRouteWithChildren
   AuthenticatedGuestsRoute: typeof AuthenticatedGuestsRoute
+  AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
   AuthenticatedReservationsRoute: typeof AuthenticatedReservationsRoute
   AuthenticatedRoomsRoute: typeof AuthenticatedRoomsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRouteWithChildren
   AuthenticatedBillingInvoicesRoute: typeof AuthenticatedBillingInvoicesRouteWithChildren
+  AuthenticatedCorporateCompaniesRoute: typeof AuthenticatedCorporateCompaniesRouteWithChildren
   AuthenticatedStaffRolesRoute: typeof AuthenticatedStaffRolesRoute
   AuthenticatedStaffIndexRoute: typeof AuthenticatedStaffIndexRoute
 }
@@ -405,13 +515,16 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAiManagerRoute: AuthenticatedAiManagerRoute,
   AuthenticatedAuditLogsRoute: AuthenticatedAuditLogsRoute,
-  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRouteWithChildren,
   AuthenticatedGuestsRoute: AuthenticatedGuestsRoute,
+  AuthenticatedReportsRoute: AuthenticatedReportsRoute,
   AuthenticatedReservationsRoute: AuthenticatedReservationsRoute,
   AuthenticatedRoomsRoute: AuthenticatedRoomsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRouteWithChildren,
   AuthenticatedBillingInvoicesRoute:
     AuthenticatedBillingInvoicesRouteWithChildren,
+  AuthenticatedCorporateCompaniesRoute:
+    AuthenticatedCorporateCompaniesRouteWithChildren,
   AuthenticatedStaffRolesRoute: AuthenticatedStaffRolesRoute,
   AuthenticatedStaffIndexRoute: AuthenticatedStaffIndexRoute,
 }
