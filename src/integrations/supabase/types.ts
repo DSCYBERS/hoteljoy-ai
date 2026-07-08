@@ -136,6 +136,128 @@ export type Database = {
         }
         Relationships: []
       }
+      companies: {
+        Row: {
+          active: boolean
+          address: string | null
+          billing_address: string | null
+          city: string | null
+          contact_name: string | null
+          created_at: string
+          created_by: string | null
+          credit_limit: number
+          email: string | null
+          gstin: string | null
+          id: string
+          name: string
+          notes: string | null
+          pan: string | null
+          payment_terms_days: number
+          phone: string | null
+          pincode: string | null
+          state: string | null
+          state_code: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          address?: string | null
+          billing_address?: string | null
+          city?: string | null
+          contact_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          credit_limit?: number
+          email?: string | null
+          gstin?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          pan?: string | null
+          payment_terms_days?: number
+          phone?: string | null
+          pincode?: string | null
+          state?: string | null
+          state_code?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          address?: string | null
+          billing_address?: string | null
+          city?: string | null
+          contact_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          credit_limit?: number
+          email?: string | null
+          gstin?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          pan?: string | null
+          payment_terms_days?: number
+          phone?: string | null
+          pincode?: string | null
+          state?: string | null
+          state_code?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      company_contacts: {
+        Row: {
+          active: boolean
+          company_id: string
+          cost_center: string | null
+          created_at: string
+          department: string | null
+          designation: string | null
+          email: string | null
+          employee_id: string | null
+          full_name: string
+          id: string
+          phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          company_id: string
+          cost_center?: string | null
+          created_at?: string
+          department?: string | null
+          designation?: string | null
+          email?: string | null
+          employee_id?: string | null
+          full_name: string
+          id?: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          company_id?: string
+          cost_center?: string | null
+          created_at?: string
+          department?: string | null
+          designation?: string | null
+          email?: string | null
+          employee_id?: string | null
+          full_name?: string
+          id?: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_contacts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       complaints: {
         Row: {
           ai_category: string | null
@@ -201,6 +323,65 @@ export type Database = {
             columns: ["room_id"]
             isOneToOne: false
             referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      corporate_statements: {
+        Row: {
+          company_id: string
+          created_at: string
+          generated_by: string | null
+          id: string
+          invoice_count: number
+          outstanding: number
+          pdf_url: string | null
+          period_end: string
+          period_start: string
+          status: string
+          tax_amount: number
+          taxable_amount: number
+          total: number
+          updated_at: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          generated_by?: string | null
+          id?: string
+          invoice_count?: number
+          outstanding?: number
+          pdf_url?: string | null
+          period_end: string
+          period_start: string
+          status?: string
+          tax_amount?: number
+          taxable_amount?: number
+          total?: number
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          generated_by?: string | null
+          id?: string
+          invoice_count?: number
+          outstanding?: number
+          pdf_url?: string | null
+          period_end?: string
+          period_start?: string
+          status?: string
+          tax_amount?: number
+          taxable_amount?: number
+          total?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "corporate_statements_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
             referencedColumns: ["id"]
           },
         ]
@@ -522,9 +703,11 @@ export type Database = {
           bill_to_name: string | null
           bill_to_type: string
           cgst: number
+          company_id: string | null
           created_at: string
           currency: string
           discount: number
+          due_date: string | null
           financial_year: string | null
           gst_number: string | null
           guest_id: string | null
@@ -541,6 +724,7 @@ export type Database = {
           reservation_id: string | null
           service_charge: number
           sgst: number
+          statement_id: string | null
           status: string
           subtotal: number
           tax: number
@@ -555,9 +739,11 @@ export type Database = {
           bill_to_name?: string | null
           bill_to_type?: string
           cgst?: number
+          company_id?: string | null
           created_at?: string
           currency?: string
           discount?: number
+          due_date?: string | null
           financial_year?: string | null
           gst_number?: string | null
           guest_id?: string | null
@@ -574,6 +760,7 @@ export type Database = {
           reservation_id?: string | null
           service_charge?: number
           sgst?: number
+          statement_id?: string | null
           status?: string
           subtotal?: number
           tax?: number
@@ -588,9 +775,11 @@ export type Database = {
           bill_to_name?: string | null
           bill_to_type?: string
           cgst?: number
+          company_id?: string | null
           created_at?: string
           currency?: string
           discount?: number
+          due_date?: string | null
           financial_year?: string | null
           gst_number?: string | null
           guest_id?: string | null
@@ -607,6 +796,7 @@ export type Database = {
           reservation_id?: string | null
           service_charge?: number
           sgst?: number
+          statement_id?: string | null
           status?: string
           subtotal?: number
           tax?: number
@@ -616,6 +806,13 @@ export type Database = {
           version?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "invoices_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "invoices_guest_id_fkey"
             columns: ["guest_id"]
@@ -628,6 +825,13 @@ export type Database = {
             columns: ["reservation_id"]
             isOneToOne: false
             referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_statement_id_fkey"
+            columns: ["statement_id"]
+            isOneToOne: false
+            referencedRelation: "corporate_statements"
             referencedColumns: ["id"]
           },
         ]
@@ -780,6 +984,45 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          entity_id: string | null
+          entity_type: string | null
+          id: string
+          metadata: Json
+          read_at: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          metadata?: Json
+          read_at?: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          metadata?: Json
+          read_at?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       payments: {
         Row: {
           amount: number
@@ -901,45 +1144,76 @@ export type Database = {
       }
       reservations: {
         Row: {
+          billing_instructions: string | null
+          booking_type: string
           check_in: string
           check_out: string
+          company_id: string | null
+          cost_center: string | null
           created_at: string
           created_by: string | null
+          department: string | null
+          employee_id: string | null
+          employee_name: string | null
           guest_id: string
           id: string
           notes: string | null
+          po_number: string | null
           room_id: string | null
           status: Database["public"]["Enums"]["reservation_status"]
           total: number
           updated_at: string
         }
         Insert: {
+          billing_instructions?: string | null
+          booking_type?: string
           check_in: string
           check_out: string
+          company_id?: string | null
+          cost_center?: string | null
           created_at?: string
           created_by?: string | null
+          department?: string | null
+          employee_id?: string | null
+          employee_name?: string | null
           guest_id: string
           id?: string
           notes?: string | null
+          po_number?: string | null
           room_id?: string | null
           status?: Database["public"]["Enums"]["reservation_status"]
           total?: number
           updated_at?: string
         }
         Update: {
+          billing_instructions?: string | null
+          booking_type?: string
           check_in?: string
           check_out?: string
+          company_id?: string | null
+          cost_center?: string | null
           created_at?: string
           created_by?: string | null
+          department?: string | null
+          employee_id?: string | null
+          employee_name?: string | null
           guest_id?: string
           id?: string
           notes?: string | null
+          po_number?: string | null
           room_id?: string | null
           status?: Database["public"]["Enums"]["reservation_status"]
           total?: number
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "reservations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "reservations_guest_id_fkey"
             columns: ["guest_id"]
