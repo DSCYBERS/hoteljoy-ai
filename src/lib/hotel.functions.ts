@@ -113,6 +113,14 @@ export const upsertReservation = createServerFn({ method: "POST" })
       status: z.enum(["pending", "confirmed", "checked_in", "checked_out", "cancelled", "no_show"]).default("pending"),
       total: z.number().min(0).default(0),
       notes: z.string().max(500).optional().or(z.literal("")),
+      booking_type: z.enum(["individual", "corporate"]).default("individual"),
+      company_id: z.string().uuid().nullable().optional(),
+      employee_id: z.string().trim().max(60).optional().nullable(),
+      employee_name: z.string().trim().max(200).optional().nullable(),
+      department: z.string().trim().max(120).optional().nullable(),
+      cost_center: z.string().trim().max(120).optional().nullable(),
+      po_number: z.string().trim().max(120).optional().nullable(),
+      billing_instructions: z.string().trim().max(1000).optional().nullable(),
     }).parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -120,6 +128,26 @@ export const upsertReservation = createServerFn({ method: "POST" })
     if (new Date(data.check_out) <= new Date(data.check_in)) throw new Error("Check-out must be after check-in.");
     const payload: any = { ...data, notes: data.notes === "" ? null : data.notes };
     if (!data.id) payload.created_by = userId;
+
+    // Corporate credit-limit soft check at booking time
+    if (data.booking_type === "corporate" && data.company_id && data.total > 0) {
+      const { data: co } = await supabase.from("companies").select("name,credit_limit").eq("id", data.company_id).single();
+      const limit = Number(co?.credit_limit ?? 0);
+      if (limit > 0) {
+        const { data: invs } = await supabase.from("invoices").select("total,status").eq("company_id", data.company_id);
+        const outstanding = (invs ?? []).filter((i: any) => i.status !== "void" && i.status !== "paid")
+          .reduce((s: number, i: any) => s + Number(i.total ?? 0), 0);
+        if (outstanding + data.total > limit) {
+          await supabase.from("notifications").insert({
+            user_id: userId, type: "credit.warning",
+            title: `Credit limit alert · ${co?.name}`,
+            body: `Booking of ₹${data.total.toFixed(2)} would push outstanding above credit limit of ₹${limit.toFixed(2)}.`,
+            entity_type: "company", entity_id: data.company_id,
+          } as never);
+        }
+      }
+    }
+
     let out;
     if (data.id) {
       const { data: r, error } = await supabase.from("reservations").update(payload).eq("id", data.id).select().single();
@@ -129,9 +157,10 @@ export const upsertReservation = createServerFn({ method: "POST" })
       const { data: r, error } = await supabase.from("reservations").insert(payload).select().single();
       if (error) throw error; out = r;
     }
-    await writeAudit(supabase, userId, data.id ? "reservation.update" : "reservation.create", "reservation", out.id, { status: out.status });
+    await writeAudit(supabase, userId, data.id ? "reservation.update" : "reservation.create", "reservation", out.id, { status: out.status, booking_type: out.booking_type });
     return out;
   });
+
 
 // ---- DASHBOARD STATS ----
 export const getDashboardStats = createServerFn({ method: "GET" })
