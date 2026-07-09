@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { gstSalesReport, revenueReport, corporateSalesReport, guestRegister } from "@/lib/reports.functions";
+import { gstSalesReport, revenueReport, corporateSalesReport, guestRegister, logReportExport } from "@/lib/reports.functions";
+import { getHotelSettings } from "@/lib/gst.functions";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +11,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
-import { Download } from "lucide-react";
+import { Download, FileSpreadsheet, FileText } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/reports")({
   component: ReportsPage,
@@ -18,17 +20,32 @@ export const Route = createFileRoute("/_authenticated/reports")({
 
 function inr(n: number) { return "₹" + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 
+function download(blob: Blob, filename: string) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
 function csv(rows: Record<string, any>[], filename: string) {
   if (!rows.length) return;
   const keys = Object.keys(rows[0]);
   const esc = (v: any) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const body = [keys.join(","), ...rows.map(r => keys.map(k => esc(r[k])).join(","))].join("\n");
-  const blob = new Blob([body], { type: "text/csv" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
+  download(new Blob([body], { type: "text/csv" }), filename);
 }
+
+async function xlsx(rows: Record<string, any>[], filename: string, sheetName = "Sheet1") {
+  if (!rows.length) return;
+  const XLSX = await import("xlsx");
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  const buf = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+  download(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), filename);
+}
+
 
 function ReportsPage() {
   const now = new Date();
