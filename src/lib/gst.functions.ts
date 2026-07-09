@@ -106,6 +106,7 @@ export const createInvoice = createServerFn({ method: "POST" })
     z.object({
       reservation_id: z.string().uuid().nullable().optional(),
       guest_id: z.string().uuid().nullable().optional(),
+      company_id: z.string().uuid().nullable().optional(),
       bill_to_type: z.enum(["guest", "company"]).default("guest"),
       bill_to_name: z.string().trim().min(1).max(200),
       bill_to_gstin: z.string().trim().max(20).optional().nullable(),
@@ -115,6 +116,12 @@ export const createInvoice = createServerFn({ method: "POST" })
       service_charge: z.number().min(0).default(0),
       discount: z.number().min(0).default(0),
       notes: z.string().max(1000).optional().nullable(),
+      po_number: z.string().trim().max(120).optional().nullable(),
+      cost_center: z.string().trim().max(120).optional().nullable(),
+      department: z.string().trim().max(120).optional().nullable(),
+      employee_id: z.string().trim().max(60).optional().nullable(),
+      employee_name: z.string().trim().max(200).optional().nullable(),
+      override_credit_limit: z.boolean().default(false),
       lines: z.array(lineInput).min(1),
     }).parse(d),
   )
@@ -140,6 +147,30 @@ export const createInvoice = createServerFn({ method: "POST" })
     });
     const grandTotal = taxable + cgstT + sgstT + igstT + data.service_charge - data.discount;
 
+    // Credit-limit check for corporate invoices
+    let creditWarning: { level: "warn" | "block"; message: string; utilization: number } | null = null;
+    if (data.bill_to_type === "company" && data.company_id) {
+      const { data: co } = await supabase.from("companies").select("id,name,credit_limit,payment_terms_days").eq("id", data.company_id).single();
+      const limit = Number(co?.credit_limit ?? 0);
+      if (limit > 0) {
+        const { data: openInvs } = await supabase.from("invoices").select("total,status").eq("company_id", data.company_id);
+        const outstanding = (openInvs ?? []).filter((i: any) => i.status !== "void" && i.status !== "paid")
+          .reduce((s: number, i: any) => s + Number(i.total ?? 0), 0);
+        const projected = outstanding + grandTotal;
+        const util = (projected / limit) * 100;
+        if (projected > limit && !data.override_credit_limit) {
+          throw new Error(`Credit limit exceeded for ${co?.name}. Outstanding ₹${outstanding.toFixed(2)} + this invoice ₹${grandTotal.toFixed(2)} > limit ₹${limit.toFixed(2)}. Enable override to proceed.`);
+        }
+        if (util >= 80) {
+          creditWarning = {
+            level: projected > limit ? "block" : "warn",
+            message: `${co?.name} is at ${util.toFixed(0)}% of its ₹${limit.toLocaleString("en-IN")} credit limit.`,
+            utilization: util,
+          };
+        }
+      }
+    }
+
     const now = new Date();
     const fy = fyFor(now);
     const { data: numRow, error: numErr } = await supabase.rpc("next_invoice_number", {
@@ -152,9 +183,19 @@ export const createInvoice = createServerFn({ method: "POST" })
       ? `upi://pay?pa=${encodeURIComponent(settings.upi_id)}&pn=${encodeURIComponent(settings.legal_name)}&am=${grandTotal.toFixed(2)}&tn=${encodeURIComponent(invoice_number)}&cu=INR`
       : null;
 
+    // due_date from company payment terms
+    let due_date: string | null = null;
+    if (data.bill_to_type === "company" && data.company_id) {
+      const { data: co } = await supabase.from("companies").select("payment_terms_days").eq("id", data.company_id).single();
+      const days = Number(co?.payment_terms_days ?? 30);
+      const d = new Date(now); d.setDate(d.getDate() + days);
+      due_date = d.toISOString().slice(0, 10);
+    }
+
     const { data: inv, error: invErr } = await supabase.from("invoices").insert({
       reservation_id: data.reservation_id ?? null,
       guest_id: data.guest_id ?? null,
+      company_id: data.company_id ?? null,
       invoice_number,
       gst_number: data.bill_to_gstin ?? null,
       subtotal, tax: cgstT + sgstT + igstT, discount: data.discount,
@@ -170,6 +211,12 @@ export const createInvoice = createServerFn({ method: "POST" })
       bill_to_name: data.bill_to_name,
       bill_to_gstin: data.bill_to_gstin ?? null,
       bill_to_address: data.bill_to_address ?? null,
+      po_number: data.po_number ?? null,
+      cost_center: data.cost_center ?? null,
+      department: data.department ?? null,
+      employee_id: data.employee_id ?? null,
+      employee_name: data.employee_name ?? null,
+      due_date,
       status: "issued",
       version: 1,
       notes: data.notes ?? null,
@@ -196,9 +243,32 @@ export const createInvoice = createServerFn({ method: "POST" })
       invoice_id: inv.id, version: 1, snapshot: { invoice: inv, lines: linesPayload } as never,
       action: "create", actor_id: userId,
     } as never);
-    await writeAudit(supabase, userId, "invoice.create", "invoice", inv.id, { number: invoice_number, total: grandTotal });
-    return inv;
+    await writeAudit(supabase, userId, "invoice.create", "invoice", inv.id, { number: invoice_number, total: grandTotal, company_id: data.company_id ?? null });
+
+    // Broadcast credit-limit notification to caller
+    if (creditWarning) {
+      await supabase.from("notifications").insert({
+        user_id: userId,
+        type: "credit.warning",
+        title: creditWarning.level === "block" ? "Credit limit exceeded" : "Approaching credit limit",
+        body: creditWarning.message,
+        entity_type: "company",
+        entity_id: data.company_id,
+      } as never);
+    }
+
+    return { ...inv, _credit_warning: creditWarning };
   });
+
+// Log invoice PDF export for compliance audit trail
+export const logInvoiceExport = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid(), format: z.enum(["pdf", "csv"]).default("pdf") }).parse(d))
+  .handler(async ({ data, context }) => {
+    await writeAudit(context.supabase, context.userId, "invoice.export", "invoice", data.id, { format: data.format });
+    return { ok: true };
+  });
+
 
 export const listInvoices = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
