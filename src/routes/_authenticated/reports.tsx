@@ -107,7 +107,12 @@ function ReportsPage() {
                 <h3 className="font-display text-lg font-semibold">GSTR-1 Sales</h3>
                 <p className="text-sm text-muted-foreground">Taxable {inr(gst.data?.totals.taxable ?? 0)} · CGST {inr(gst.data?.totals.cgst ?? 0)} · SGST {inr(gst.data?.totals.sgst ?? 0)} · IGST {inr(gst.data?.totals.igst ?? 0)} · Total {inr(gst.data?.totals.total ?? 0)}</p>
               </div>
-              <Button variant="outline" size="sm" onClick={() => csv(gst.data?.rows ?? [], `gst-sales-${from}-${to}.csv`)}><Download className="mr-1 h-4 w-4" /> CSV</Button>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => exportReport("gst_sales", "csv", () => csv(gst.data?.rows ?? [], `gst-sales-${from}-${to}.csv`))}><Download className="mr-1 h-4 w-4" /> CSV</Button>
+                <Button variant="outline" size="sm" onClick={() => exportReport("gst_sales", "xlsx", () => xlsx(gst.data?.rows ?? [], `gst-sales-${from}-${to}.xlsx`, "GSTR-1"))}><FileSpreadsheet className="mr-1 h-4 w-4" /> Excel</Button>
+                <Button variant="outline" size="sm" onClick={() => exportReport("gst_sales", "pdf", gstPdf)}><FileText className="mr-1 h-4 w-4" /> PDF</Button>
+              </div>
+
             </div>
             <div className="grid grid-cols-2 gap-4 mb-4">
               <SummaryCard title="B2B" data={gst.data?.b2b_totals} />
