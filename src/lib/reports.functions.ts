@@ -1,6 +1,21 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { writeAudit } from "./audit.server";
+
+export const logReportExport = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({
+    report: z.string().max(60),
+    format: z.enum(["csv", "xlsx", "pdf"]),
+    from: z.string().optional(),
+    to: z.string().optional(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    await writeAudit(context.supabase, context.userId, "report.export", "report", null, data);
+    return { ok: true };
+  });
+
 
 const range = z.object({
   from: z.string(),
