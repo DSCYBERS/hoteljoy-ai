@@ -35,12 +35,15 @@ function ReservationsPage() {
   const load = useServerFn(listReservations);
   const guests = useServerFn(listGuests);
   const rooms = useServerFn(listRooms);
+  const companies = useServerFn(listCompanies);
   const save = useServerFn(upsertReservation);
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: ["reservations"], queryFn: () => load() });
   const { data: guestList } = useQuery({ queryKey: ["guests"], queryFn: () => guests() });
   const { data: roomList } = useQuery({ queryKey: ["rooms"], queryFn: () => rooms() });
+  const { data: companyList } = useQuery({ queryKey: ["companies"], queryFn: () => companies({ data: { active: true } }) });
   const [open, setOpen] = useState(false);
+
 
   const mut = useMutation({
     mutationFn: (d: any) => save({ data: d }),
