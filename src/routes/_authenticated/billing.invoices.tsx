@@ -270,6 +270,35 @@ function NewInvoiceDialog() {
                 </SelectContent>
               </Select>
             </div>
+            {billToType === "company" && (
+              <div className="space-y-3 rounded-md bg-muted/30 p-3">
+                <div><Label className="text-xs">Company</Label>
+                  <Select value={companyId} onValueChange={pickCompany}>
+                    <SelectTrigger><SelectValue placeholder="Select corporate client" /></SelectTrigger>
+                    <SelectContent>{(companies ?? []).map((c: any) => (
+                      <SelectItem key={c.id} value={c.id}>{c.name}{c.gstin ? ` · ${c.gstin}` : ""}</SelectItem>
+                    ))}</SelectContent>
+                  </Select>
+                </div>
+                {credit.data && (
+                  <div className={`rounded-md border p-2 text-xs ${!credit.data.ok ? "border-destructive bg-destructive/10 text-destructive" : credit.data.limit > 0 && (credit.data.outstanding + totals.grand) / credit.data.limit >= 0.8 ? "border-amber-500/50 bg-amber-500/10 text-amber-900 dark:text-amber-200" : "border-border bg-background"}`}>
+                    Limit ₹{Number(credit.data.limit).toLocaleString("en-IN")} · Outstanding ₹{Number(credit.data.outstanding).toLocaleString("en-IN")} · After this ₹{(Number(credit.data.outstanding) + totals.grand).toLocaleString("en-IN")}
+                    {!credit.data.ok && (
+                      <label className="mt-2 flex items-center gap-2">
+                        <input type="checkbox" checked={override} onChange={(e) => setOverride(e.target.checked)} />
+                        Override credit limit for this invoice
+                      </label>
+                    )}
+                  </div>
+                )}
+                <div className="grid grid-cols-2 gap-3">
+                  <div><Label className="text-xs">PO number</Label><Input value={poNumber} onChange={(e) => setPoNumber(e.target.value)} /></div>
+                  <div><Label className="text-xs">Cost center</Label><Input value={costCenter} onChange={(e) => setCostCenter(e.target.value)} /></div>
+                  <div><Label className="text-xs">Department</Label><Input value={department} onChange={(e) => setDepartment(e.target.value)} /></div>
+                  <div><Label className="text-xs">Employee</Label><Input value={employeeName} onChange={(e) => setEmployeeName(e.target.value)} placeholder="Traveling employee" /></div>
+                </div>
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-3">
               <div><Label className="text-xs">Name</Label><Input value={billToName} onChange={(e) => setBillToName(e.target.value)} required /></div>
               <div><Label className="text-xs">GSTIN (optional)</Label><Input value={billToGstin} onChange={(e) => setBillToGstin(e.target.value.toUpperCase())} maxLength={15} /></div>
@@ -283,6 +312,7 @@ function NewInvoiceDialog() {
               </div>
             </div>
           </div>
+
 
           <div className="rounded-lg border">
             <div className="flex items-center justify-between p-3 border-b">
