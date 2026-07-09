@@ -149,7 +149,11 @@ function ReportsPage() {
           <div className="rounded-xl border bg-card p-6">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="font-display text-lg font-semibold">Daily revenue</h3>
-              <Button variant="outline" size="sm" onClick={() => csv(rev.data ?? [], `revenue-${from}-${to}.csv`)}><Download className="mr-1 h-4 w-4" /> CSV</Button>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => exportReport("revenue", "csv", () => csv(rev.data ?? [], `revenue-${from}-${to}.csv`))}><Download className="mr-1 h-4 w-4" /> CSV</Button>
+                <Button variant="outline" size="sm" onClick={() => exportReport("revenue", "xlsx", () => xlsx(rev.data ?? [], `revenue-${from}-${to}.xlsx`, "Revenue"))}><FileSpreadsheet className="mr-1 h-4 w-4" /> Excel</Button>
+              </div>
+
             </div>
             <div className="rounded-lg border overflow-x-auto">
               <Table>
