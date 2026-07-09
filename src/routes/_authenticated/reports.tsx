@@ -210,10 +210,19 @@ function ReportsPage() {
                 <h3 className="font-display text-lg font-semibold">Guest register (Form F)</h3>
                 <p className="text-sm text-muted-foreground">Guests with check-in in range.</p>
               </div>
-              <Button variant="outline" size="sm" onClick={() => csv((reg.data ?? []).map((r: any) => ({
-                check_in: r.check_in, check_out: r.check_out, guest: r.guests?.full_name, id_type: r.guests?.id_type, id_number: r.guests?.id_number,
-                nationality: r.guests?.nationality, phone: r.guests?.phone, room: r.rooms?.number, status: r.status, total: r.total,
-              })), `guest-register-${from}-${to}.csv`)}><Download className="mr-1 h-4 w-4" /> CSV</Button>
+              {(() => {
+                const rows = (reg.data ?? []).map((r: any) => ({
+                  check_in: r.check_in, check_out: r.check_out, guest: r.guests?.full_name, id_type: r.guests?.id_type, id_number: r.guests?.id_number,
+                  nationality: r.guests?.nationality, phone: r.guests?.phone, room: r.rooms?.number, status: r.status, total: r.total,
+                }));
+                return (
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" onClick={() => exportReport("guest_register", "csv", () => csv(rows, `guest-register-${from}-${to}.csv`))}><Download className="mr-1 h-4 w-4" /> CSV</Button>
+                    <Button variant="outline" size="sm" onClick={() => exportReport("guest_register", "xlsx", () => xlsx(rows, `guest-register-${from}-${to}.xlsx`, "Guests"))}><FileSpreadsheet className="mr-1 h-4 w-4" /> Excel</Button>
+                  </div>
+                );
+              })()}
+
             </div>
             <div className="rounded-lg border overflow-x-auto">
               <Table>
