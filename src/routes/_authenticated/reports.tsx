@@ -58,11 +58,31 @@ function ReportsPage() {
   const revFn = useServerFn(revenueReport);
   const corpFn = useServerFn(corporateSalesReport);
   const regFn = useServerFn(guestRegister);
+  const settingsFn = useServerFn(getHotelSettings);
+  const logExport = useServerFn(logReportExport);
 
   const gst = useQuery({ queryKey: ["report-gst", from, to], queryFn: () => gstFn({ data: { from, to } }) });
   const rev = useQuery({ queryKey: ["report-rev", from, to], queryFn: () => revFn({ data: { from, to } }) });
   const corp = useQuery({ queryKey: ["report-corp", from, to], queryFn: () => corpFn({ data: { from, to } }) });
   const reg = useQuery({ queryKey: ["report-reg", from, to], queryFn: () => regFn({ data: { from, to } }) });
+  const settings = useQuery({ queryKey: ["hotel_settings"], queryFn: () => settingsFn() });
+
+  async function exportReport(report: string, format: "csv" | "xlsx" | "pdf", action: () => void | Promise<void>) {
+    try {
+      await action();
+      await logExport({ data: { report, format, from, to } });
+    } catch (e: any) {
+      toast.error(e?.message ?? "Export failed");
+    }
+  }
+
+  async function gstPdf() {
+    if (!gst.data) return;
+    const { renderGstReportPdf } = await import("@/lib/reports-pdf");
+    const blob = await renderGstReportPdf(gst.data, { from, to }, settings.data);
+    download(blob, `gst-sales-${from}-${to}.pdf`);
+  }
+
 
   return (
     <div>
