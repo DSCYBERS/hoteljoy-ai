@@ -704,10 +704,14 @@ export type Database = {
           bill_to_type: string
           cgst: number
           company_id: string | null
+          cost_center: string | null
           created_at: string
           currency: string
+          department: string | null
           discount: number
           due_date: string | null
+          employee_id: string | null
+          employee_name: string | null
           financial_year: string | null
           gst_number: string | null
           guest_id: string | null
@@ -720,6 +724,7 @@ export type Database = {
           pdf_url: string | null
           place_of_supply: string | null
           place_of_supply_code: string | null
+          po_number: string | null
           qr_payload: string | null
           reservation_id: string | null
           service_charge: number
@@ -740,10 +745,14 @@ export type Database = {
           bill_to_type?: string
           cgst?: number
           company_id?: string | null
+          cost_center?: string | null
           created_at?: string
           currency?: string
+          department?: string | null
           discount?: number
           due_date?: string | null
+          employee_id?: string | null
+          employee_name?: string | null
           financial_year?: string | null
           gst_number?: string | null
           guest_id?: string | null
@@ -756,6 +765,7 @@ export type Database = {
           pdf_url?: string | null
           place_of_supply?: string | null
           place_of_supply_code?: string | null
+          po_number?: string | null
           qr_payload?: string | null
           reservation_id?: string | null
           service_charge?: number
@@ -776,10 +786,14 @@ export type Database = {
           bill_to_type?: string
           cgst?: number
           company_id?: string | null
+          cost_center?: string | null
           created_at?: string
           currency?: string
+          department?: string | null
           discount?: number
           due_date?: string | null
+          employee_id?: string | null
+          employee_name?: string | null
           financial_year?: string | null
           gst_number?: string | null
           guest_id?: string | null
@@ -792,6 +806,7 @@ export type Database = {
           pdf_url?: string | null
           place_of_supply?: string | null
           place_of_supply_code?: string | null
+          po_number?: string | null
           qr_payload?: string | null
           reservation_id?: string | null
           service_charge?: number

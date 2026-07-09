@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { getCompany, upsertCompany, upsertContact, deleteContact, generateStatement } from "@/lib/corporate.functions";
+import { getCompany, upsertCompany, upsertContact, deleteContact, generateStatement, getStatement, logStatementExport } from "@/lib/corporate.functions";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +27,9 @@ function CompanyDetailPage() {
   const saveContact = useServerFn(upsertContact);
   const delContact = useServerFn(deleteContact);
   const genStmt = useServerFn(generateStatement);
+  const loadStmt = useServerFn(getStatement);
+  const logStmt = useServerFn(logStatementExport);
+
   const qc = useQueryClient();
 
   const { data } = useQuery({ queryKey: ["company", id], queryFn: () => get({ data: { id } }) });
@@ -104,7 +107,7 @@ function CompanyDetailPage() {
           </div>
           <div className="rounded-lg border overflow-x-auto">
             <Table>
-              <TableHeader><TableRow><TableHead>Period</TableHead><TableHead className="text-right">Invoices</TableHead><TableHead className="text-right">Total</TableHead><TableHead className="text-right">Outstanding</TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead>Period</TableHead><TableHead className="text-right">Invoices</TableHead><TableHead className="text-right">Total</TableHead><TableHead className="text-right">Outstanding</TableHead><TableHead></TableHead></TableRow></TableHeader>
               <TableBody>
                 {data.statements.map((s: any) => (
                   <TableRow key={s.id}>
@@ -112,8 +115,41 @@ function CompanyDetailPage() {
                     <TableCell className="text-right">{s.invoice_count}</TableCell>
                     <TableCell className="text-right font-medium">{inr(s.total)}</TableCell>
                     <TableCell className="text-right">{inr(s.outstanding)}</TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="ghost" size="sm" onClick={async () => {
+                        try {
+                          const full = await loadStmt({ data: { id: s.id } });
+                          const { renderStatementPdf } = await import("@/lib/statement-pdf");
+                          const blob = await renderStatementPdf(full.statement, full.invoices, full.settings);
+                          const a = document.createElement("a");
+                          a.href = URL.createObjectURL(blob);
+                          a.download = `statement-${c.name.replace(/\s+/g, "_")}-${s.period_start}.pdf`;
+                          a.click(); URL.revokeObjectURL(a.href);
+                          await logStmt({ data: { id: s.id, format: "pdf" } });
+                        } catch (e: any) { toast.error(e?.message ?? "Export failed"); }
+                      }}><FileText className="h-4 w-4" /></Button>
+                      <Button variant="ghost" size="sm" onClick={async () => {
+                        try {
+                          const full = await loadStmt({ data: { id: s.id } });
+                          const rows = full.invoices.map((i: any) => ({
+                            invoice: i.invoice_number, date: String(i.issued_at).slice(0, 10),
+                            po: i.po_number ?? "", cost_center: i.cost_center ?? "", department: i.department ?? "",
+                            taxable: i.taxable_amount, cgst: i.cgst, sgst: i.sgst, igst: i.igst, total: i.total, status: i.status,
+                          }));
+                          const keys = rows.length ? Object.keys(rows[0]) : [];
+                          const esc = (v: any) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+                          const body = [keys.join(","), ...rows.map((r: any) => keys.map(k => esc(r[k])).join(","))].join("\n");
+                          const a = document.createElement("a");
+                          a.href = URL.createObjectURL(new Blob([body], { type: "text/csv" }));
+                          a.download = `statement-${c.name.replace(/\s+/g, "_")}-${s.period_start}.csv`;
+                          a.click(); URL.revokeObjectURL(a.href);
+                          await logStmt({ data: { id: s.id, format: "csv" } });
+                        } catch (e: any) { toast.error(e?.message ?? "Export failed"); }
+                      }}>CSV</Button>
+                    </TableCell>
                   </TableRow>
                 ))}
+
                 {data.statements.length === 0 && <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground py-6">No statements yet.</TableCell></TableRow>}
               </TableBody>
             </Table>

@@ -3,7 +3,9 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listInvoices, createInvoice, listServices, getHotelSettings } from "@/lib/gst.functions";
 import { listGuests, listReservations } from "@/lib/hotel.functions";
+import { listCompanies, checkCredit } from "@/lib/corporate.functions";
 import { PageHeader } from "@/components/page-header";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -100,12 +102,15 @@ function NewInvoiceDialog() {
   const getSet = useServerFn(getHotelSettings);
   const getG = useServerFn(listGuests);
   const getR = useServerFn(listReservations);
+  const getCo = useServerFn(listCompanies);
+  const checkCr = useServerFn(checkCredit);
   const create = useServerFn(createInvoice);
 
   const { data: services } = useQuery({ queryKey: ["services"], queryFn: () => getSvc(), enabled: open });
   const { data: settings } = useQuery({ queryKey: ["hotel_settings"], queryFn: () => getSet(), enabled: open });
   const { data: guests } = useQuery({ queryKey: ["guests"], queryFn: () => getG(), enabled: open });
   const { data: reservations } = useQuery({ queryKey: ["reservations"], queryFn: () => getR(), enabled: open });
+  const { data: companies } = useQuery({ queryKey: ["companies"], queryFn: () => getCo({ data: { active: true } }), enabled: open });
 
   const [billToType, setBillToType] = useState<"guest"|"company">("guest");
   const [billToName, setBillToName] = useState("");
@@ -115,6 +120,12 @@ function NewInvoiceDialog() {
   const [posCode, setPosCode] = useState("");
   const [guestId, setGuestId] = useState<string | undefined>();
   const [reservationId, setResId] = useState<string | undefined>();
+  const [companyId, setCompanyId] = useState<string | undefined>();
+  const [poNumber, setPoNumber] = useState("");
+  const [costCenter, setCostCenter] = useState("");
+  const [department, setDepartment] = useState("");
+  const [employeeName, setEmployeeName] = useState("");
+  const [override, setOverride] = useState(false);
   const [serviceCharge, setSC] = useState(0);
   const [discount, setDiscount] = useState(0);
   const [notes, setNotes] = useState("");
@@ -131,17 +142,29 @@ function NewInvoiceDialog() {
     return { taxable, tax, grand: taxable + tax + serviceCharge - discount };
   }, [lines, serviceCharge, discount]);
 
+  const credit = useQuery({
+    queryKey: ["credit-check", companyId, totals.grand],
+    queryFn: () => checkCr({ data: { company_id: companyId!, amount: totals.grand } }),
+    enabled: billToType === "company" && !!companyId,
+  });
+
   const mut = useMutation({
     mutationFn: (d: any) => create({ data: d }),
-    onSuccess: () => { toast.success("Invoice created"); setOpen(false); qc.invalidateQueries({ queryKey: ["invoices"] }); reset(); },
+    onSuccess: (row: any) => {
+      toast.success("Invoice created");
+      if (row?._credit_warning) toast.warning(row._credit_warning.message);
+      setOpen(false); qc.invalidateQueries({ queryKey: ["invoices"] }); qc.invalidateQueries({ queryKey: ["notifications"] }); reset();
+    },
     onError: (e: any) => toast.error(e.message),
   });
 
   function reset() {
     setLines([]); setBillToName(""); setBillToGstin(""); setBillToAddress("");
     setPos(""); setPosCode(""); setGuestId(undefined); setResId(undefined);
+    setCompanyId(undefined); setPoNumber(""); setCostCenter(""); setDepartment(""); setEmployeeName(""); setOverride(false);
     setSC(0); setDiscount(0); setNotes("");
   }
+
 
   function addLine() { setLines([...lines, { service_id: null, description: "", hsn_sac: "996311", quantity: 1, unit_price: 0, discount: 0, rate: 18 }]); }
   function updLine(i: number, patch: Partial<Line>) { setLines(lines.map((l, idx) => idx === i ? { ...l, ...patch } : l)); }
@@ -159,16 +182,39 @@ function NewInvoiceDialog() {
   function pickReservation(id: string) {
     setResId(id);
     const r = (reservations ?? []).find((x: any) => x.id === id);
-    if (r) { setGuestId(r.guest_id); setBillToName(r.guests?.full_name ?? ""); }
+    if (!r) return;
+    setGuestId(r.guest_id);
+    setBillToName(r.guests?.full_name ?? "");
+    if (r.booking_type === "corporate" && r.company_id) {
+      pickCompany(r.company_id);
+      setPoNumber(r.po_number ?? "");
+      setCostCenter(r.cost_center ?? "");
+      setDepartment(r.department ?? "");
+      setEmployeeName(r.employee_name ?? "");
+    }
+  }
+  function pickCompany(id: string) {
+    setCompanyId(id);
+    setBillToType("company");
+    const c = (companies ?? []).find((x: any) => x.id === id);
+    if (c) {
+      setBillToName(c.name);
+      setBillToGstin(c.gstin ?? "");
+      setBillToAddress(c.billing_address ?? c.address ?? "");
+      if (c.state) setPos(c.state);
+      if (c.state_code) setPosCode(c.state_code);
+    }
   }
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (lines.length === 0) return toast.error("Add at least one line item");
     if (!billToName || !placeOfSupply || !posCode) return toast.error("Fill bill-to and place of supply");
+    if (billToType === "company" && !companyId) return toast.error("Select a company for corporate billing");
     mut.mutate({
       reservation_id: reservationId ?? null,
       guest_id: guestId ?? null,
+      company_id: billToType === "company" ? companyId : null,
       bill_to_type: billToType,
       bill_to_name: billToName,
       bill_to_gstin: billToGstin || null,
@@ -178,9 +224,15 @@ function NewInvoiceDialog() {
       service_charge: serviceCharge,
       discount,
       notes: notes || null,
+      po_number: poNumber || null,
+      cost_center: costCenter || null,
+      department: department || null,
+      employee_name: employeeName || null,
+      override_credit_limit: override,
       lines,
     });
   }
+
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -218,6 +270,35 @@ function NewInvoiceDialog() {
                 </SelectContent>
               </Select>
             </div>
+            {billToType === "company" && (
+              <div className="space-y-3 rounded-md bg-muted/30 p-3">
+                <div><Label className="text-xs">Company</Label>
+                  <Select value={companyId} onValueChange={pickCompany}>
+                    <SelectTrigger><SelectValue placeholder="Select corporate client" /></SelectTrigger>
+                    <SelectContent>{(companies ?? []).map((c: any) => (
+                      <SelectItem key={c.id} value={c.id}>{c.name}{c.gstin ? ` · ${c.gstin}` : ""}</SelectItem>
+                    ))}</SelectContent>
+                  </Select>
+                </div>
+                {credit.data && (
+                  <div className={`rounded-md border p-2 text-xs ${!credit.data.ok ? "border-destructive bg-destructive/10 text-destructive" : credit.data.limit > 0 && (credit.data.outstanding + totals.grand) / credit.data.limit >= 0.8 ? "border-amber-500/50 bg-amber-500/10 text-amber-900 dark:text-amber-200" : "border-border bg-background"}`}>
+                    Limit ₹{Number(credit.data.limit).toLocaleString("en-IN")} · Outstanding ₹{Number(credit.data.outstanding).toLocaleString("en-IN")} · After this ₹{(Number(credit.data.outstanding) + totals.grand).toLocaleString("en-IN")}
+                    {!credit.data.ok && (
+                      <label className="mt-2 flex items-center gap-2">
+                        <input type="checkbox" checked={override} onChange={(e) => setOverride(e.target.checked)} />
+                        Override credit limit for this invoice
+                      </label>
+                    )}
+                  </div>
+                )}
+                <div className="grid grid-cols-2 gap-3">
+                  <div><Label className="text-xs">PO number</Label><Input value={poNumber} onChange={(e) => setPoNumber(e.target.value)} /></div>
+                  <div><Label className="text-xs">Cost center</Label><Input value={costCenter} onChange={(e) => setCostCenter(e.target.value)} /></div>
+                  <div><Label className="text-xs">Department</Label><Input value={department} onChange={(e) => setDepartment(e.target.value)} /></div>
+                  <div><Label className="text-xs">Employee</Label><Input value={employeeName} onChange={(e) => setEmployeeName(e.target.value)} placeholder="Traveling employee" /></div>
+                </div>
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-3">
               <div><Label className="text-xs">Name</Label><Input value={billToName} onChange={(e) => setBillToName(e.target.value)} required /></div>
               <div><Label className="text-xs">GSTIN (optional)</Label><Input value={billToGstin} onChange={(e) => setBillToGstin(e.target.value.toUpperCase())} maxLength={15} /></div>
@@ -231,6 +312,7 @@ function NewInvoiceDialog() {
               </div>
             </div>
           </div>
+
 
           <div className="rounded-lg border">
             <div className="flex items-center justify-between p-3 border-b">

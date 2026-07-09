@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { gstSalesReport, revenueReport, corporateSalesReport, guestRegister } from "@/lib/reports.functions";
+import { gstSalesReport, revenueReport, corporateSalesReport, guestRegister, logReportExport } from "@/lib/reports.functions";
+import { getHotelSettings } from "@/lib/gst.functions";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +11,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
-import { Download } from "lucide-react";
+import { Download, FileSpreadsheet, FileText } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/reports")({
   component: ReportsPage,
@@ -18,17 +20,32 @@ export const Route = createFileRoute("/_authenticated/reports")({
 
 function inr(n: number) { return "₹" + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 
+function download(blob: Blob, filename: string) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
 function csv(rows: Record<string, any>[], filename: string) {
   if (!rows.length) return;
   const keys = Object.keys(rows[0]);
   const esc = (v: any) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const body = [keys.join(","), ...rows.map(r => keys.map(k => esc(r[k])).join(","))].join("\n");
-  const blob = new Blob([body], { type: "text/csv" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
+  download(new Blob([body], { type: "text/csv" }), filename);
 }
+
+async function xlsx(rows: Record<string, any>[], filename: string, sheetName = "Sheet1") {
+  if (!rows.length) return;
+  const XLSX = await import("xlsx");
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  const buf = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+  download(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), filename);
+}
+
 
 function ReportsPage() {
   const now = new Date();
@@ -41,11 +58,31 @@ function ReportsPage() {
   const revFn = useServerFn(revenueReport);
   const corpFn = useServerFn(corporateSalesReport);
   const regFn = useServerFn(guestRegister);
+  const settingsFn = useServerFn(getHotelSettings);
+  const logExport = useServerFn(logReportExport);
 
   const gst = useQuery({ queryKey: ["report-gst", from, to], queryFn: () => gstFn({ data: { from, to } }) });
   const rev = useQuery({ queryKey: ["report-rev", from, to], queryFn: () => revFn({ data: { from, to } }) });
   const corp = useQuery({ queryKey: ["report-corp", from, to], queryFn: () => corpFn({ data: { from, to } }) });
   const reg = useQuery({ queryKey: ["report-reg", from, to], queryFn: () => regFn({ data: { from, to } }) });
+  const settings = useQuery({ queryKey: ["hotel_settings"], queryFn: () => settingsFn() });
+
+  async function exportReport(report: string, format: "csv" | "xlsx" | "pdf", action: () => void | Promise<void>) {
+    try {
+      await action();
+      await logExport({ data: { report, format, from, to } });
+    } catch (e: any) {
+      toast.error(e?.message ?? "Export failed");
+    }
+  }
+
+  async function gstPdf() {
+    if (!gst.data) return;
+    const { renderGstReportPdf } = await import("@/lib/reports-pdf");
+    const blob = await renderGstReportPdf(gst.data, { from, to }, settings.data);
+    download(blob, `gst-sales-${from}-${to}.pdf`);
+  }
+
 
   return (
     <div>
@@ -70,7 +107,12 @@ function ReportsPage() {
                 <h3 className="font-display text-lg font-semibold">GSTR-1 Sales</h3>
                 <p className="text-sm text-muted-foreground">Taxable {inr(gst.data?.totals.taxable ?? 0)} · CGST {inr(gst.data?.totals.cgst ?? 0)} · SGST {inr(gst.data?.totals.sgst ?? 0)} · IGST {inr(gst.data?.totals.igst ?? 0)} · Total {inr(gst.data?.totals.total ?? 0)}</p>
               </div>
-              <Button variant="outline" size="sm" onClick={() => csv(gst.data?.rows ?? [], `gst-sales-${from}-${to}.csv`)}><Download className="mr-1 h-4 w-4" /> CSV</Button>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => exportReport("gst_sales", "csv", () => csv(gst.data?.rows ?? [], `gst-sales-${from}-${to}.csv`))}><Download className="mr-1 h-4 w-4" /> CSV</Button>
+                <Button variant="outline" size="sm" onClick={() => exportReport("gst_sales", "xlsx", () => xlsx(gst.data?.rows ?? [], `gst-sales-${from}-${to}.xlsx`, "GSTR-1"))}><FileSpreadsheet className="mr-1 h-4 w-4" /> Excel</Button>
+                <Button variant="outline" size="sm" onClick={() => exportReport("gst_sales", "pdf", gstPdf)}><FileText className="mr-1 h-4 w-4" /> PDF</Button>
+              </div>
+
             </div>
             <div className="grid grid-cols-2 gap-4 mb-4">
               <SummaryCard title="B2B" data={gst.data?.b2b_totals} />
@@ -107,7 +149,11 @@ function ReportsPage() {
           <div className="rounded-xl border bg-card p-6">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="font-display text-lg font-semibold">Daily revenue</h3>
-              <Button variant="outline" size="sm" onClick={() => csv(rev.data ?? [], `revenue-${from}-${to}.csv`)}><Download className="mr-1 h-4 w-4" /> CSV</Button>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => exportReport("revenue", "csv", () => csv(rev.data ?? [], `revenue-${from}-${to}.csv`))}><Download className="mr-1 h-4 w-4" /> CSV</Button>
+                <Button variant="outline" size="sm" onClick={() => exportReport("revenue", "xlsx", () => xlsx(rev.data ?? [], `revenue-${from}-${to}.xlsx`, "Revenue"))}><FileSpreadsheet className="mr-1 h-4 w-4" /> Excel</Button>
+              </div>
+
             </div>
             <div className="rounded-lg border overflow-x-auto">
               <Table>
@@ -131,7 +177,11 @@ function ReportsPage() {
           <div className="rounded-xl border bg-card p-6">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="font-display text-lg font-semibold">Corporate sales by client</h3>
-              <Button variant="outline" size="sm" onClick={() => csv(corp.data ?? [], `corporate-${from}-${to}.csv`)}><Download className="mr-1 h-4 w-4" /> CSV</Button>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => exportReport("corporate", "csv", () => csv(corp.data ?? [], `corporate-${from}-${to}.csv`))}><Download className="mr-1 h-4 w-4" /> CSV</Button>
+                <Button variant="outline" size="sm" onClick={() => exportReport("corporate", "xlsx", () => xlsx(corp.data ?? [], `corporate-${from}-${to}.xlsx`, "Corporate"))}><FileSpreadsheet className="mr-1 h-4 w-4" /> Excel</Button>
+              </div>
+
             </div>
             <div className="rounded-lg border overflow-x-auto">
               <Table>
@@ -160,10 +210,19 @@ function ReportsPage() {
                 <h3 className="font-display text-lg font-semibold">Guest register (Form F)</h3>
                 <p className="text-sm text-muted-foreground">Guests with check-in in range.</p>
               </div>
-              <Button variant="outline" size="sm" onClick={() => csv((reg.data ?? []).map((r: any) => ({
-                check_in: r.check_in, check_out: r.check_out, guest: r.guests?.full_name, id_type: r.guests?.id_type, id_number: r.guests?.id_number,
-                nationality: r.guests?.nationality, phone: r.guests?.phone, room: r.rooms?.number, status: r.status, total: r.total,
-              })), `guest-register-${from}-${to}.csv`)}><Download className="mr-1 h-4 w-4" /> CSV</Button>
+              {(() => {
+                const rows = (reg.data ?? []).map((r: any) => ({
+                  check_in: r.check_in, check_out: r.check_out, guest: r.guests?.full_name, id_type: r.guests?.id_type, id_number: r.guests?.id_number,
+                  nationality: r.guests?.nationality, phone: r.guests?.phone, room: r.rooms?.number, status: r.status, total: r.total,
+                }));
+                return (
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" onClick={() => exportReport("guest_register", "csv", () => csv(rows, `guest-register-${from}-${to}.csv`))}><Download className="mr-1 h-4 w-4" /> CSV</Button>
+                    <Button variant="outline" size="sm" onClick={() => exportReport("guest_register", "xlsx", () => xlsx(rows, `guest-register-${from}-${to}.xlsx`, "Guests"))}><FileSpreadsheet className="mr-1 h-4 w-4" /> Excel</Button>
+                  </div>
+                );
+              })()}
+
             </div>
             <div className="rounded-lg border overflow-x-auto">
               <Table>
