@@ -57,7 +57,8 @@ function ReservationsPage() {
         actions={
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild><Button><Plus className="mr-2 h-4 w-4" /> New booking</Button></DialogTrigger>
-            <ResForm guests={guestList ?? []} rooms={roomList ?? []} onSubmit={(d) => mut.mutate(d)} loading={mut.isPending} />
+            <ResForm guests={guestList ?? []} rooms={roomList ?? []} companies={companyList ?? []} onSubmit={(d) => mut.mutate(d)} loading={mut.isPending} />
+
           </Dialog>
         }
       />
