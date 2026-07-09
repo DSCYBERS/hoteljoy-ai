@@ -102,12 +102,15 @@ function NewInvoiceDialog() {
   const getSet = useServerFn(getHotelSettings);
   const getG = useServerFn(listGuests);
   const getR = useServerFn(listReservations);
+  const getCo = useServerFn(listCompanies);
+  const checkCr = useServerFn(checkCredit);
   const create = useServerFn(createInvoice);
 
   const { data: services } = useQuery({ queryKey: ["services"], queryFn: () => getSvc(), enabled: open });
   const { data: settings } = useQuery({ queryKey: ["hotel_settings"], queryFn: () => getSet(), enabled: open });
   const { data: guests } = useQuery({ queryKey: ["guests"], queryFn: () => getG(), enabled: open });
   const { data: reservations } = useQuery({ queryKey: ["reservations"], queryFn: () => getR(), enabled: open });
+  const { data: companies } = useQuery({ queryKey: ["companies"], queryFn: () => getCo({ data: { active: true } }), enabled: open });
 
   const [billToType, setBillToType] = useState<"guest"|"company">("guest");
   const [billToName, setBillToName] = useState("");
@@ -117,6 +120,12 @@ function NewInvoiceDialog() {
   const [posCode, setPosCode] = useState("");
   const [guestId, setGuestId] = useState<string | undefined>();
   const [reservationId, setResId] = useState<string | undefined>();
+  const [companyId, setCompanyId] = useState<string | undefined>();
+  const [poNumber, setPoNumber] = useState("");
+  const [costCenter, setCostCenter] = useState("");
+  const [department, setDepartment] = useState("");
+  const [employeeName, setEmployeeName] = useState("");
+  const [override, setOverride] = useState(false);
   const [serviceCharge, setSC] = useState(0);
   const [discount, setDiscount] = useState(0);
   const [notes, setNotes] = useState("");
@@ -133,17 +142,29 @@ function NewInvoiceDialog() {
     return { taxable, tax, grand: taxable + tax + serviceCharge - discount };
   }, [lines, serviceCharge, discount]);
 
+  const credit = useQuery({
+    queryKey: ["credit-check", companyId, totals.grand],
+    queryFn: () => checkCr({ data: { company_id: companyId!, amount: totals.grand } }),
+    enabled: billToType === "company" && !!companyId,
+  });
+
   const mut = useMutation({
     mutationFn: (d: any) => create({ data: d }),
-    onSuccess: () => { toast.success("Invoice created"); setOpen(false); qc.invalidateQueries({ queryKey: ["invoices"] }); reset(); },
+    onSuccess: (row: any) => {
+      toast.success("Invoice created");
+      if (row?._credit_warning) toast.warning(row._credit_warning.message);
+      setOpen(false); qc.invalidateQueries({ queryKey: ["invoices"] }); qc.invalidateQueries({ queryKey: ["notifications"] }); reset();
+    },
     onError: (e: any) => toast.error(e.message),
   });
 
   function reset() {
     setLines([]); setBillToName(""); setBillToGstin(""); setBillToAddress("");
     setPos(""); setPosCode(""); setGuestId(undefined); setResId(undefined);
+    setCompanyId(undefined); setPoNumber(""); setCostCenter(""); setDepartment(""); setEmployeeName(""); setOverride(false);
     setSC(0); setDiscount(0); setNotes("");
   }
+
 
   function addLine() { setLines([...lines, { service_id: null, description: "", hsn_sac: "996311", quantity: 1, unit_price: 0, discount: 0, rate: 18 }]); }
   function updLine(i: number, patch: Partial<Line>) { setLines(lines.map((l, idx) => idx === i ? { ...l, ...patch } : l)); }
