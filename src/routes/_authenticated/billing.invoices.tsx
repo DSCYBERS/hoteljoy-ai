@@ -3,7 +3,9 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listInvoices, createInvoice, listServices, getHotelSettings } from "@/lib/gst.functions";
 import { listGuests, listReservations } from "@/lib/hotel.functions";
+import { listCompanies, checkCredit } from "@/lib/corporate.functions";
 import { PageHeader } from "@/components/page-header";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
