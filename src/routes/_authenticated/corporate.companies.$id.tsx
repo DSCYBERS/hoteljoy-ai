@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { getCompany, upsertCompany, upsertContact, deleteContact, generateStatement } from "@/lib/corporate.functions";
+import { getCompany, upsertCompany, upsertContact, deleteContact, generateStatement, getStatement, logStatementExport } from "@/lib/corporate.functions";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
