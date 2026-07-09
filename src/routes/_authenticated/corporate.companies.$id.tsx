@@ -27,6 +27,9 @@ function CompanyDetailPage() {
   const saveContact = useServerFn(upsertContact);
   const delContact = useServerFn(deleteContact);
   const genStmt = useServerFn(generateStatement);
+  const loadStmt = useServerFn(getStatement);
+  const logStmt = useServerFn(logStatementExport);
+
   const qc = useQueryClient();
 
   const { data } = useQuery({ queryKey: ["company", id], queryFn: () => get({ data: { id } }) });
