@@ -190,3 +190,26 @@ export const generateStatement = createServerFn({ method: "POST" })
     await writeAudit(supabase, userId, "statement.generate", "corporate_statement", stmt.id, { period_start: data.period_start, period_end: data.period_end });
     return stmt;
   });
+
+// Load a statement + its invoices for PDF/CSV export
+export const getStatement = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: stmt, error } = await supabase.from("corporate_statements").select("*, companies(*)").eq("id", data.id).single();
+    if (error) throw error;
+    const { data: invs } = await supabase.from("invoices").select("*")
+      .eq("statement_id", data.id).order("issued_at");
+    const { data: settings } = await supabase.from("hotel_settings").select("*").eq("singleton", true).maybeSingle();
+    return { statement: stmt, invoices: invs ?? [], settings };
+  });
+
+export const logStatementExport = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid(), format: z.enum(["pdf", "csv"]).default("pdf") }).parse(d))
+  .handler(async ({ data, context }) => {
+    await writeAudit(context.supabase, context.userId, "statement.export", "corporate_statement", data.id, { format: data.format });
+    return { ok: true };
+  });
+
