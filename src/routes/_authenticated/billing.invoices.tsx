@@ -182,16 +182,39 @@ function NewInvoiceDialog() {
   function pickReservation(id: string) {
     setResId(id);
     const r = (reservations ?? []).find((x: any) => x.id === id);
-    if (r) { setGuestId(r.guest_id); setBillToName(r.guests?.full_name ?? ""); }
+    if (!r) return;
+    setGuestId(r.guest_id);
+    setBillToName(r.guests?.full_name ?? "");
+    if (r.booking_type === "corporate" && r.company_id) {
+      pickCompany(r.company_id);
+      setPoNumber(r.po_number ?? "");
+      setCostCenter(r.cost_center ?? "");
+      setDepartment(r.department ?? "");
+      setEmployeeName(r.employee_name ?? "");
+    }
+  }
+  function pickCompany(id: string) {
+    setCompanyId(id);
+    setBillToType("company");
+    const c = (companies ?? []).find((x: any) => x.id === id);
+    if (c) {
+      setBillToName(c.name);
+      setBillToGstin(c.gstin ?? "");
+      setBillToAddress(c.billing_address ?? c.address ?? "");
+      if (c.state) setPos(c.state);
+      if (c.state_code) setPosCode(c.state_code);
+    }
   }
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (lines.length === 0) return toast.error("Add at least one line item");
     if (!billToName || !placeOfSupply || !posCode) return toast.error("Fill bill-to and place of supply");
+    if (billToType === "company" && !companyId) return toast.error("Select a company for corporate billing");
     mut.mutate({
       reservation_id: reservationId ?? null,
       guest_id: guestId ?? null,
+      company_id: billToType === "company" ? companyId : null,
       bill_to_type: billToType,
       bill_to_name: billToName,
       bill_to_gstin: billToGstin || null,
@@ -201,9 +224,15 @@ function NewInvoiceDialog() {
       service_charge: serviceCharge,
       discount,
       notes: notes || null,
+      po_number: poNumber || null,
+      cost_center: costCenter || null,
+      department: department || null,
+      employee_name: employeeName || null,
+      override_credit_limit: override,
       lines,
     });
   }
+
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
