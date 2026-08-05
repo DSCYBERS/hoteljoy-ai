@@ -1038,6 +1038,669 @@ export type Database = {
         }
         Relationships: []
       }
+      ota_connections: {
+        Row: {
+          commission_pct: number
+          consecutive_failures: number
+          created_at: string
+          created_by: string | null
+          credential_hint: string | null
+          credentials_ciphertext: string | null
+          credentials_expire_at: string | null
+          external_property_id: string | null
+          external_property_name: string | null
+          health: Database["public"]["Enums"]["ota_health"]
+          id: string
+          label: string
+          last_error: string | null
+          last_error_at: string | null
+          last_success_at: string | null
+          last_sync_at: string | null
+          provider_id: string
+          status: Database["public"]["Enums"]["ota_connection_status"]
+          sync_settings: Json
+          tax_settings: Json
+          updated_at: string
+          wizard_step: string
+        }
+        Insert: {
+          commission_pct?: number
+          consecutive_failures?: number
+          created_at?: string
+          created_by?: string | null
+          credential_hint?: string | null
+          credentials_ciphertext?: string | null
+          credentials_expire_at?: string | null
+          external_property_id?: string | null
+          external_property_name?: string | null
+          health?: Database["public"]["Enums"]["ota_health"]
+          id?: string
+          label: string
+          last_error?: string | null
+          last_error_at?: string | null
+          last_success_at?: string | null
+          last_sync_at?: string | null
+          provider_id: string
+          status?: Database["public"]["Enums"]["ota_connection_status"]
+          sync_settings?: Json
+          tax_settings?: Json
+          updated_at?: string
+          wizard_step?: string
+        }
+        Update: {
+          commission_pct?: number
+          consecutive_failures?: number
+          created_at?: string
+          created_by?: string | null
+          credential_hint?: string | null
+          credentials_ciphertext?: string | null
+          credentials_expire_at?: string | null
+          external_property_id?: string | null
+          external_property_name?: string | null
+          health?: Database["public"]["Enums"]["ota_health"]
+          id?: string
+          label?: string
+          last_error?: string | null
+          last_error_at?: string | null
+          last_success_at?: string | null
+          last_sync_at?: string | null
+          provider_id?: string
+          status?: Database["public"]["Enums"]["ota_connection_status"]
+          sync_settings?: Json
+          tax_settings?: Json
+          updated_at?: string
+          wizard_step?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ota_connections_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "ota_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ota_inventory_overrides: {
+        Row: {
+          available: number | null
+          blocked: number
+          closed_to_arrival: boolean
+          connection_id: string | null
+          created_at: string
+          created_by: string | null
+          for_date: string
+          id: string
+          note: string | null
+          published_at: string | null
+          room_type_id: string
+          stop_sell: boolean
+          updated_at: string
+        }
+        Insert: {
+          available?: number | null
+          blocked?: number
+          closed_to_arrival?: boolean
+          connection_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          for_date: string
+          id?: string
+          note?: string | null
+          published_at?: string | null
+          room_type_id: string
+          stop_sell?: boolean
+          updated_at?: string
+        }
+        Update: {
+          available?: number | null
+          blocked?: number
+          closed_to_arrival?: boolean
+          connection_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          for_date?: string
+          id?: string
+          note?: string | null
+          published_at?: string | null
+          room_type_id?: string
+          stop_sell?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ota_inventory_overrides_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "ota_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ota_inventory_overrides_room_type_id_fkey"
+            columns: ["room_type_id"]
+            isOneToOne: false
+            referencedRelation: "room_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ota_notification_preferences: {
+        Row: {
+          created_at: string
+          id: string
+          prefs: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          prefs?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          prefs?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ota_providers: {
+        Row: {
+          auth_method: Database["public"]["Enums"]["ota_auth_method"]
+          capabilities: Json
+          category: Database["public"]["Enums"]["ota_category"]
+          created_at: string
+          default_commission_pct: number
+          description: string | null
+          id: string
+          integration_guide: string | null
+          is_live: boolean
+          logo_text: string | null
+          name: string
+          rate_limit_per_min: number
+          requires_certification: boolean
+          self_service: boolean
+          slug: string
+          sort_order: number
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          auth_method?: Database["public"]["Enums"]["ota_auth_method"]
+          capabilities?: Json
+          category?: Database["public"]["Enums"]["ota_category"]
+          created_at?: string
+          default_commission_pct?: number
+          description?: string | null
+          id?: string
+          integration_guide?: string | null
+          is_live?: boolean
+          logo_text?: string | null
+          name: string
+          rate_limit_per_min?: number
+          requires_certification?: boolean
+          self_service?: boolean
+          slug: string
+          sort_order?: number
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          auth_method?: Database["public"]["Enums"]["ota_auth_method"]
+          capabilities?: Json
+          category?: Database["public"]["Enums"]["ota_category"]
+          created_at?: string
+          default_commission_pct?: number
+          description?: string | null
+          id?: string
+          integration_guide?: string | null
+          is_live?: boolean
+          logo_text?: string | null
+          name?: string
+          rate_limit_per_min?: number
+          requires_certification?: boolean
+          self_service?: boolean
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      ota_rate_plan_mappings: {
+        Row: {
+          active: boolean
+          connection_id: string
+          created_at: string
+          external_rate_plan_code: string
+          external_rate_plan_name: string | null
+          gst_pct: number
+          id: string
+          internal_plan_code: string
+          internal_plan_name: string
+          markup_pct: number
+          prices_include_tax: boolean
+          room_mapping_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          connection_id: string
+          created_at?: string
+          external_rate_plan_code: string
+          external_rate_plan_name?: string | null
+          gst_pct?: number
+          id?: string
+          internal_plan_code?: string
+          internal_plan_name?: string
+          markup_pct?: number
+          prices_include_tax?: boolean
+          room_mapping_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          connection_id?: string
+          created_at?: string
+          external_rate_plan_code?: string
+          external_rate_plan_name?: string | null
+          gst_pct?: number
+          id?: string
+          internal_plan_code?: string
+          internal_plan_name?: string
+          markup_pct?: number
+          prices_include_tax?: boolean
+          room_mapping_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ota_rate_plan_mappings_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "ota_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ota_rate_plan_mappings_room_mapping_id_fkey"
+            columns: ["room_mapping_id"]
+            isOneToOne: false
+            referencedRelation: "ota_room_mappings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ota_rate_rules: {
+        Row: {
+          active: boolean
+          adjustment_type: string
+          adjustment_value: number
+          connection_id: string | null
+          created_at: string
+          created_by: string | null
+          days_of_week: number[]
+          end_date: string | null
+          fixed_price: number | null
+          id: string
+          kind: Database["public"]["Enums"]["ota_rule_kind"]
+          max_advance_days: number | null
+          max_stay: number | null
+          min_advance_days: number | null
+          min_stay: number | null
+          name: string
+          priority: number
+          room_type_id: string | null
+          start_date: string | null
+          stop_sell: boolean
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          adjustment_type?: string
+          adjustment_value?: number
+          connection_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          days_of_week?: number[]
+          end_date?: string | null
+          fixed_price?: number | null
+          id?: string
+          kind?: Database["public"]["Enums"]["ota_rule_kind"]
+          max_advance_days?: number | null
+          max_stay?: number | null
+          min_advance_days?: number | null
+          min_stay?: number | null
+          name: string
+          priority?: number
+          room_type_id?: string | null
+          start_date?: string | null
+          stop_sell?: boolean
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          adjustment_type?: string
+          adjustment_value?: number
+          connection_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          days_of_week?: number[]
+          end_date?: string | null
+          fixed_price?: number | null
+          id?: string
+          kind?: Database["public"]["Enums"]["ota_rule_kind"]
+          max_advance_days?: number | null
+          max_stay?: number | null
+          min_advance_days?: number | null
+          min_stay?: number | null
+          name?: string
+          priority?: number
+          room_type_id?: string | null
+          start_date?: string | null
+          stop_sell?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ota_rate_rules_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "ota_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ota_rate_rules_room_type_id_fkey"
+            columns: ["room_type_id"]
+            isOneToOne: false
+            referencedRelation: "room_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ota_reservations: {
+        Row: {
+          adults: number
+          cancelled_at: string | null
+          check_in: string
+          check_out: string
+          children: number
+          commission_amount: number
+          connection_id: string
+          created_at: string
+          currency: string
+          external_booking_id: string
+          external_room_code: string | null
+          external_status: string
+          gross_amount: number
+          guest_email: string | null
+          guest_id: string | null
+          guest_name: string
+          guest_phone: string | null
+          id: string
+          net_amount: number
+          raw_payload: Json
+          reservation_id: string | null
+          rooms_count: number
+          synced_at: string
+          updated_at: string
+        }
+        Insert: {
+          adults?: number
+          cancelled_at?: string | null
+          check_in: string
+          check_out: string
+          children?: number
+          commission_amount?: number
+          connection_id: string
+          created_at?: string
+          currency?: string
+          external_booking_id: string
+          external_room_code?: string | null
+          external_status?: string
+          gross_amount?: number
+          guest_email?: string | null
+          guest_id?: string | null
+          guest_name: string
+          guest_phone?: string | null
+          id?: string
+          net_amount?: number
+          raw_payload?: Json
+          reservation_id?: string | null
+          rooms_count?: number
+          synced_at?: string
+          updated_at?: string
+        }
+        Update: {
+          adults?: number
+          cancelled_at?: string | null
+          check_in?: string
+          check_out?: string
+          children?: number
+          commission_amount?: number
+          connection_id?: string
+          created_at?: string
+          currency?: string
+          external_booking_id?: string
+          external_room_code?: string | null
+          external_status?: string
+          gross_amount?: number
+          guest_email?: string | null
+          guest_id?: string | null
+          guest_name?: string
+          guest_phone?: string | null
+          id?: string
+          net_amount?: number
+          raw_payload?: Json
+          reservation_id?: string | null
+          rooms_count?: number
+          synced_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ota_reservations_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "ota_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ota_reservations_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "guests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ota_reservations_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ota_room_mappings: {
+        Row: {
+          active: boolean
+          allocation: number
+          connection_id: string
+          created_at: string
+          external_room_code: string
+          external_room_name: string | null
+          id: string
+          room_id: string | null
+          room_type_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          allocation?: number
+          connection_id: string
+          created_at?: string
+          external_room_code: string
+          external_room_name?: string | null
+          id?: string
+          room_id?: string | null
+          room_type_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          allocation?: number
+          connection_id?: string
+          created_at?: string
+          external_room_code?: string
+          external_room_name?: string | null
+          id?: string
+          room_id?: string | null
+          room_type_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ota_room_mappings_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "ota_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ota_room_mappings_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ota_room_mappings_room_type_id_fkey"
+            columns: ["room_type_id"]
+            isOneToOne: false
+            referencedRelation: "room_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ota_sync_events: {
+        Row: {
+          actor_id: string | null
+          connection_id: string | null
+          created_at: string
+          details: Json
+          direction: string
+          id: string
+          job_id: string | null
+          kind: string
+          level: string
+          message: string
+        }
+        Insert: {
+          actor_id?: string | null
+          connection_id?: string | null
+          created_at?: string
+          details?: Json
+          direction?: string
+          id?: string
+          job_id?: string | null
+          kind: string
+          level?: string
+          message: string
+        }
+        Update: {
+          actor_id?: string | null
+          connection_id?: string | null
+          created_at?: string
+          details?: Json
+          direction?: string
+          id?: string
+          job_id?: string | null
+          kind?: string
+          level?: string
+          message?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ota_sync_events_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "ota_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ota_sync_events_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "ota_sync_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ota_sync_jobs: {
+        Row: {
+          attempts: number
+          connection_id: string
+          created_at: string
+          created_by: string | null
+          error: string | null
+          finished_at: string | null
+          id: string
+          kind: Database["public"]["Enums"]["ota_job_kind"]
+          max_attempts: number
+          payload: Json
+          result: Json | null
+          run_after: string
+          started_at: string | null
+          status: Database["public"]["Enums"]["ota_job_status"]
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          connection_id: string
+          created_at?: string
+          created_by?: string | null
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          kind: Database["public"]["Enums"]["ota_job_kind"]
+          max_attempts?: number
+          payload?: Json
+          result?: Json | null
+          run_after?: string
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["ota_job_status"]
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          connection_id?: string
+          created_at?: string
+          created_by?: string | null
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["ota_job_kind"]
+          max_attempts?: number
+          payload?: Json
+          result?: Json | null
+          run_after?: string
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["ota_job_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ota_sync_jobs_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "ota_connections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payments: {
         Row: {
           amount: number
@@ -1508,6 +2171,48 @@ export type Database = {
         | "restaurant_staff"
         | "accountant"
         | "maintenance"
+      ota_auth_method:
+        | "none"
+        | "api_key"
+        | "basic"
+        | "oauth2"
+        | "xml_credentials"
+        | "manual"
+      ota_category:
+        | "ota"
+        | "regional_ota"
+        | "travel_agency"
+        | "wholesaler"
+        | "gds"
+        | "metasearch"
+        | "direct"
+        | "sandbox"
+        | "manual"
+      ota_connection_status:
+        | "draft"
+        | "pending_approval"
+        | "connected"
+        | "paused"
+        | "error"
+        | "disconnected"
+      ota_health: "unknown" | "healthy" | "degraded" | "down"
+      ota_job_kind:
+        | "pull_reservations"
+        | "push_inventory"
+        | "push_rates"
+        | "validate_credentials"
+        | "refresh_token"
+        | "test_sync"
+      ota_job_status: "queued" | "running" | "succeeded" | "failed" | "dead"
+      ota_rule_kind:
+        | "base"
+        | "seasonal"
+        | "weekend"
+        | "holiday"
+        | "event"
+        | "corporate"
+        | "promotional"
+        | "last_minute"
       reservation_status:
         | "pending"
         | "confirmed"
@@ -1667,6 +2372,53 @@ export const Constants = {
         "restaurant_staff",
         "accountant",
         "maintenance",
+      ],
+      ota_auth_method: [
+        "none",
+        "api_key",
+        "basic",
+        "oauth2",
+        "xml_credentials",
+        "manual",
+      ],
+      ota_category: [
+        "ota",
+        "regional_ota",
+        "travel_agency",
+        "wholesaler",
+        "gds",
+        "metasearch",
+        "direct",
+        "sandbox",
+        "manual",
+      ],
+      ota_connection_status: [
+        "draft",
+        "pending_approval",
+        "connected",
+        "paused",
+        "error",
+        "disconnected",
+      ],
+      ota_health: ["unknown", "healthy", "degraded", "down"],
+      ota_job_kind: [
+        "pull_reservations",
+        "push_inventory",
+        "push_rates",
+        "validate_credentials",
+        "refresh_token",
+        "test_sync",
+      ],
+      ota_job_status: ["queued", "running", "succeeded", "failed", "dead"],
+      ota_rule_kind: [
+        "base",
+        "seasonal",
+        "weekend",
+        "holiday",
+        "event",
+        "corporate",
+        "promotional",
+        "last_minute",
       ],
       reservation_status: [
         "pending",
