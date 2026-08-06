@@ -27,6 +27,7 @@ import { Route as AuthenticatedOtaIndexRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedStaffRolesRouteImport } from './routes/_authenticated/staff.roles'
 import { Route as AuthenticatedSettingsGstRouteImport } from './routes/_authenticated/settings.gst'
 import { Route as AuthenticatedOtaMarketplaceRouteImport } from './routes/_authenticated/ota.marketplace'
+import { Route as AuthenticatedOtaConnectRouteImport } from './routes/_authenticated/ota.connect'
 import { Route as AuthenticatedDashboardCorporateRouteImport } from './routes/_authenticated/dashboard.corporate'
 import { Route as AuthenticatedCorporateCompaniesRouteImport } from './routes/_authenticated/corporate.companies'
 import { Route as AuthenticatedBillingInvoicesRouteImport } from './routes/_authenticated/billing.invoices'
@@ -125,6 +126,11 @@ const AuthenticatedOtaMarketplaceRoute =
     path: '/ota/marketplace',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedOtaConnectRoute = AuthenticatedOtaConnectRouteImport.update({
+  id: '/ota/connect',
+  path: '/ota/connect',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardCorporateRoute =
   AuthenticatedDashboardCorporateRouteImport.update({
     id: '/corporate',
@@ -172,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
   '/corporate/companies': typeof AuthenticatedCorporateCompaniesRouteWithChildren
   '/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
+  '/ota/connect': typeof AuthenticatedOtaConnectRoute
   '/ota/marketplace': typeof AuthenticatedOtaMarketplaceRoute
   '/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
@@ -196,6 +203,7 @@ export interface FileRoutesByTo {
   '/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
   '/corporate/companies': typeof AuthenticatedCorporateCompaniesRouteWithChildren
   '/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
+  '/ota/connect': typeof AuthenticatedOtaConnectRoute
   '/ota/marketplace': typeof AuthenticatedOtaMarketplaceRoute
   '/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
@@ -222,6 +230,7 @@ export interface FileRoutesById {
   '/_authenticated/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
   '/_authenticated/corporate/companies': typeof AuthenticatedCorporateCompaniesRouteWithChildren
   '/_authenticated/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
+  '/_authenticated/ota/connect': typeof AuthenticatedOtaConnectRoute
   '/_authenticated/ota/marketplace': typeof AuthenticatedOtaMarketplaceRoute
   '/_authenticated/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/_authenticated/staff/roles': typeof AuthenticatedStaffRolesRoute
@@ -248,6 +257,7 @@ export interface FileRouteTypes {
     | '/billing/invoices'
     | '/corporate/companies'
     | '/dashboard/corporate'
+    | '/ota/connect'
     | '/ota/marketplace'
     | '/settings/gst'
     | '/staff/roles'
@@ -272,6 +282,7 @@ export interface FileRouteTypes {
     | '/billing/invoices'
     | '/corporate/companies'
     | '/dashboard/corporate'
+    | '/ota/connect'
     | '/ota/marketplace'
     | '/settings/gst'
     | '/staff/roles'
@@ -297,6 +308,7 @@ export interface FileRouteTypes {
     | '/_authenticated/billing/invoices'
     | '/_authenticated/corporate/companies'
     | '/_authenticated/dashboard/corporate'
+    | '/_authenticated/ota/connect'
     | '/_authenticated/ota/marketplace'
     | '/_authenticated/settings/gst'
     | '/_authenticated/staff/roles'
@@ -442,6 +454,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOtaMarketplaceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/ota/connect': {
+      id: '/_authenticated/ota/connect'
+      path: '/ota/connect'
+      fullPath: '/ota/connect'
+      preLoaderRoute: typeof AuthenticatedOtaConnectRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard/corporate': {
       id: '/_authenticated/dashboard/corporate'
       path: '/corporate'
@@ -547,6 +566,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRouteWithChildren
   AuthenticatedBillingInvoicesRoute: typeof AuthenticatedBillingInvoicesRouteWithChildren
   AuthenticatedCorporateCompaniesRoute: typeof AuthenticatedCorporateCompaniesRouteWithChildren
+  AuthenticatedOtaConnectRoute: typeof AuthenticatedOtaConnectRoute
   AuthenticatedOtaMarketplaceRoute: typeof AuthenticatedOtaMarketplaceRoute
   AuthenticatedStaffRolesRoute: typeof AuthenticatedStaffRolesRoute
   AuthenticatedOtaIndexRoute: typeof AuthenticatedOtaIndexRoute
@@ -566,6 +586,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedBillingInvoicesRouteWithChildren,
   AuthenticatedCorporateCompaniesRoute:
     AuthenticatedCorporateCompaniesRouteWithChildren,
+  AuthenticatedOtaConnectRoute: AuthenticatedOtaConnectRoute,
   AuthenticatedOtaMarketplaceRoute: AuthenticatedOtaMarketplaceRoute,
   AuthenticatedStaffRolesRoute: AuthenticatedStaffRolesRoute,
   AuthenticatedOtaIndexRoute: AuthenticatedOtaIndexRoute,
