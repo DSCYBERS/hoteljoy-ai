@@ -23,6 +23,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAuditLogsRouteImport } from './routes/_authenticated/audit-logs'
 import { Route as AuthenticatedAiManagerRouteImport } from './routes/_authenticated/ai-manager'
 import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authenticated/staff.index'
+import { Route as AuthenticatedOtaIndexRouteImport } from './routes/_authenticated/ota.index'
 import { Route as AuthenticatedStaffRolesRouteImport } from './routes/_authenticated/staff.roles'
 import { Route as AuthenticatedSettingsGstRouteImport } from './routes/_authenticated/settings.gst'
 import { Route as AuthenticatedDashboardCorporateRouteImport } from './routes/_authenticated/dashboard.corporate'
@@ -101,6 +102,11 @@ const AuthenticatedStaffIndexRoute = AuthenticatedStaffIndexRouteImport.update({
   path: '/staff/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedOtaIndexRoute = AuthenticatedOtaIndexRouteImport.update({
+  id: '/ota/',
+  path: '/ota/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedStaffRolesRoute = AuthenticatedStaffRolesRouteImport.update({
   id: '/staff/roles',
   path: '/staff/roles',
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
   '/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
+  '/ota/': typeof AuthenticatedOtaIndexRoute
   '/staff/': typeof AuthenticatedStaffIndexRoute
   '/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
   '/corporate/companies/$id': typeof AuthenticatedCorporateCompaniesIdRoute
@@ -183,6 +190,7 @@ export interface FileRoutesByTo {
   '/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
   '/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
+  '/ota': typeof AuthenticatedOtaIndexRoute
   '/staff': typeof AuthenticatedStaffIndexRoute
   '/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
   '/corporate/companies/$id': typeof AuthenticatedCorporateCompaniesIdRoute
@@ -207,6 +215,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
   '/_authenticated/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/_authenticated/staff/roles': typeof AuthenticatedStaffRolesRoute
+  '/_authenticated/ota/': typeof AuthenticatedOtaIndexRoute
   '/_authenticated/staff/': typeof AuthenticatedStaffIndexRoute
   '/_authenticated/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
   '/_authenticated/corporate/companies/$id': typeof AuthenticatedCorporateCompaniesIdRoute
@@ -231,6 +240,7 @@ export interface FileRouteTypes {
     | '/dashboard/corporate'
     | '/settings/gst'
     | '/staff/roles'
+    | '/ota/'
     | '/staff/'
     | '/billing/invoices/$id'
     | '/corporate/companies/$id'
@@ -253,6 +263,7 @@ export interface FileRouteTypes {
     | '/dashboard/corporate'
     | '/settings/gst'
     | '/staff/roles'
+    | '/ota'
     | '/staff'
     | '/billing/invoices/$id'
     | '/corporate/companies/$id'
@@ -276,6 +287,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/corporate'
     | '/_authenticated/settings/gst'
     | '/_authenticated/staff/roles'
+    | '/_authenticated/ota/'
     | '/_authenticated/staff/'
     | '/_authenticated/billing/invoices/$id'
     | '/_authenticated/corporate/companies/$id'
@@ -387,6 +399,13 @@ declare module '@tanstack/react-router' {
       path: '/staff'
       fullPath: '/staff/'
       preLoaderRoute: typeof AuthenticatedStaffIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ota/': {
+      id: '/_authenticated/ota/'
+      path: '/ota'
+      fullPath: '/ota/'
+      preLoaderRoute: typeof AuthenticatedOtaIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/staff/roles': {
@@ -509,6 +528,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBillingInvoicesRoute: typeof AuthenticatedBillingInvoicesRouteWithChildren
   AuthenticatedCorporateCompaniesRoute: typeof AuthenticatedCorporateCompaniesRouteWithChildren
   AuthenticatedStaffRolesRoute: typeof AuthenticatedStaffRolesRoute
+  AuthenticatedOtaIndexRoute: typeof AuthenticatedOtaIndexRoute
   AuthenticatedStaffIndexRoute: typeof AuthenticatedStaffIndexRoute
 }
 
@@ -526,6 +546,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCorporateCompaniesRoute:
     AuthenticatedCorporateCompaniesRouteWithChildren,
   AuthenticatedStaffRolesRoute: AuthenticatedStaffRolesRoute,
+  AuthenticatedOtaIndexRoute: AuthenticatedOtaIndexRoute,
   AuthenticatedStaffIndexRoute: AuthenticatedStaffIndexRoute,
 }
 
