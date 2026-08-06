@@ -26,6 +26,7 @@ import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedOtaIndexRouteImport } from './routes/_authenticated/ota.index'
 import { Route as AuthenticatedStaffRolesRouteImport } from './routes/_authenticated/staff.roles'
 import { Route as AuthenticatedSettingsGstRouteImport } from './routes/_authenticated/settings.gst'
+import { Route as AuthenticatedOtaRatesRouteImport } from './routes/_authenticated/ota.rates'
 import { Route as AuthenticatedOtaMarketplaceRouteImport } from './routes/_authenticated/ota.marketplace'
 import { Route as AuthenticatedOtaInventoryRouteImport } from './routes/_authenticated/ota.inventory'
 import { Route as AuthenticatedOtaConnectRouteImport } from './routes/_authenticated/ota.connect'
@@ -121,6 +122,11 @@ const AuthenticatedSettingsGstRoute =
     path: '/gst',
     getParentRoute: () => AuthenticatedSettingsRoute,
   } as any)
+const AuthenticatedOtaRatesRoute = AuthenticatedOtaRatesRouteImport.update({
+  id: '/ota/rates',
+  path: '/ota/rates',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedOtaMarketplaceRoute =
   AuthenticatedOtaMarketplaceRouteImport.update({
     id: '/ota/marketplace',
@@ -188,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/ota/connect': typeof AuthenticatedOtaConnectRoute
   '/ota/inventory': typeof AuthenticatedOtaInventoryRoute
   '/ota/marketplace': typeof AuthenticatedOtaMarketplaceRoute
+  '/ota/rates': typeof AuthenticatedOtaRatesRoute
   '/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
   '/ota/': typeof AuthenticatedOtaIndexRoute
@@ -214,6 +221,7 @@ export interface FileRoutesByTo {
   '/ota/connect': typeof AuthenticatedOtaConnectRoute
   '/ota/inventory': typeof AuthenticatedOtaInventoryRoute
   '/ota/marketplace': typeof AuthenticatedOtaMarketplaceRoute
+  '/ota/rates': typeof AuthenticatedOtaRatesRoute
   '/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
   '/ota': typeof AuthenticatedOtaIndexRoute
@@ -242,6 +250,7 @@ export interface FileRoutesById {
   '/_authenticated/ota/connect': typeof AuthenticatedOtaConnectRoute
   '/_authenticated/ota/inventory': typeof AuthenticatedOtaInventoryRoute
   '/_authenticated/ota/marketplace': typeof AuthenticatedOtaMarketplaceRoute
+  '/_authenticated/ota/rates': typeof AuthenticatedOtaRatesRoute
   '/_authenticated/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/_authenticated/staff/roles': typeof AuthenticatedStaffRolesRoute
   '/_authenticated/ota/': typeof AuthenticatedOtaIndexRoute
@@ -270,6 +279,7 @@ export interface FileRouteTypes {
     | '/ota/connect'
     | '/ota/inventory'
     | '/ota/marketplace'
+    | '/ota/rates'
     | '/settings/gst'
     | '/staff/roles'
     | '/ota/'
@@ -296,6 +306,7 @@ export interface FileRouteTypes {
     | '/ota/connect'
     | '/ota/inventory'
     | '/ota/marketplace'
+    | '/ota/rates'
     | '/settings/gst'
     | '/staff/roles'
     | '/ota'
@@ -323,6 +334,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ota/connect'
     | '/_authenticated/ota/inventory'
     | '/_authenticated/ota/marketplace'
+    | '/_authenticated/ota/rates'
     | '/_authenticated/settings/gst'
     | '/_authenticated/staff/roles'
     | '/_authenticated/ota/'
@@ -460,6 +472,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsGstRouteImport
       parentRoute: typeof AuthenticatedSettingsRoute
     }
+    '/_authenticated/ota/rates': {
+      id: '/_authenticated/ota/rates'
+      path: '/ota/rates'
+      fullPath: '/ota/rates'
+      preLoaderRoute: typeof AuthenticatedOtaRatesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/ota/marketplace': {
       id: '/_authenticated/ota/marketplace'
       path: '/ota/marketplace'
@@ -589,6 +608,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOtaConnectRoute: typeof AuthenticatedOtaConnectRoute
   AuthenticatedOtaInventoryRoute: typeof AuthenticatedOtaInventoryRoute
   AuthenticatedOtaMarketplaceRoute: typeof AuthenticatedOtaMarketplaceRoute
+  AuthenticatedOtaRatesRoute: typeof AuthenticatedOtaRatesRoute
   AuthenticatedStaffRolesRoute: typeof AuthenticatedStaffRolesRoute
   AuthenticatedOtaIndexRoute: typeof AuthenticatedOtaIndexRoute
   AuthenticatedStaffIndexRoute: typeof AuthenticatedStaffIndexRoute
@@ -610,6 +630,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOtaConnectRoute: AuthenticatedOtaConnectRoute,
   AuthenticatedOtaInventoryRoute: AuthenticatedOtaInventoryRoute,
   AuthenticatedOtaMarketplaceRoute: AuthenticatedOtaMarketplaceRoute,
+  AuthenticatedOtaRatesRoute: AuthenticatedOtaRatesRoute,
   AuthenticatedStaffRolesRoute: AuthenticatedStaffRolesRoute,
   AuthenticatedOtaIndexRoute: AuthenticatedOtaIndexRoute,
   AuthenticatedStaffIndexRoute: AuthenticatedStaffIndexRoute,

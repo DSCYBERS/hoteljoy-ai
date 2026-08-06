@@ -25,6 +25,7 @@ const NAV: NavItem[] = [
   { to: "/guests", label: "Guests", icon: UserRound, minRole: "receptionist" },
   { to: "/billing/invoices", label: "Invoices", icon: Receipt, minRole: "receptionist" },
   { to: "/corporate/companies", label: "Corporate", icon: Briefcase, minRole: "receptionist" },
+  { to: "/ota", label: "OTA Channels", icon: Plug, minRole: "general_manager" },
   { to: "/dashboard/corporate", label: "Corporate KPIs", icon: LineChart, minRole: "accountant" },
   { to: "/reports", label: "Reports", icon: BarChart3, minRole: "accountant" },
   { to: "/staff", label: "Staff", icon: Users, minRole: "general_manager" },
