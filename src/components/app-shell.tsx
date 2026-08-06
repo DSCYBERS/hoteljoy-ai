@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   Building2, LayoutDashboard, Users, ShieldCheck, ScrollText,
   BedDouble, UserRound, CalendarDays, Settings, LogOut, Menu, Sparkles,
-  Receipt, Percent, Briefcase, BarChart3, LineChart,
+  Receipt, Percent, Briefcase, BarChart3, LineChart, Plug,
 } from "lucide-react";
 import { NotificationBell } from "./notification-bell";
 import { AiChatFloating } from "./ai-chat-floating";
