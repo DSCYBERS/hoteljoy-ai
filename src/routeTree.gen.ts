@@ -34,6 +34,7 @@ import { Route as AuthenticatedOtaAnalyticsRouteImport } from './routes/_authent
 import { Route as AuthenticatedDashboardCorporateRouteImport } from './routes/_authenticated/dashboard.corporate'
 import { Route as AuthenticatedCorporateCompaniesRouteImport } from './routes/_authenticated/corporate.companies'
 import { Route as AuthenticatedBillingInvoicesRouteImport } from './routes/_authenticated/billing.invoices'
+import { Route as ApiPublicHooksOtaSyncRouteImport } from './routes/api/public/hooks/ota-sync'
 import { Route as AuthenticatedCorporateCompaniesIdRouteImport } from './routes/_authenticated/corporate.companies.$id'
 import { Route as AuthenticatedBillingInvoicesIdRouteImport } from './routes/_authenticated/billing.invoices.$id'
 
@@ -169,6 +170,11 @@ const AuthenticatedBillingInvoicesRoute =
     path: '/billing/invoices',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicHooksOtaSyncRoute = ApiPublicHooksOtaSyncRouteImport.update({
+  id: '/api/public/hooks/ota-sync',
+  path: '/api/public/hooks/ota-sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedCorporateCompaniesIdRoute =
   AuthenticatedCorporateCompaniesIdRouteImport.update({
     id: '/$id',
@@ -209,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/staff/': typeof AuthenticatedStaffIndexRoute
   '/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
   '/corporate/companies/$id': typeof AuthenticatedCorporateCompaniesIdRoute
+  '/api/public/hooks/ota-sync': typeof ApiPublicHooksOtaSyncRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -237,6 +244,7 @@ export interface FileRoutesByTo {
   '/staff': typeof AuthenticatedStaffIndexRoute
   '/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
   '/corporate/companies/$id': typeof AuthenticatedCorporateCompaniesIdRoute
+  '/api/public/hooks/ota-sync': typeof ApiPublicHooksOtaSyncRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -267,6 +275,7 @@ export interface FileRoutesById {
   '/_authenticated/staff/': typeof AuthenticatedStaffIndexRoute
   '/_authenticated/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
   '/_authenticated/corporate/companies/$id': typeof AuthenticatedCorporateCompaniesIdRoute
+  '/api/public/hooks/ota-sync': typeof ApiPublicHooksOtaSyncRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -297,6 +306,7 @@ export interface FileRouteTypes {
     | '/staff/'
     | '/billing/invoices/$id'
     | '/corporate/companies/$id'
+    | '/api/public/hooks/ota-sync'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -325,6 +335,7 @@ export interface FileRouteTypes {
     | '/staff'
     | '/billing/invoices/$id'
     | '/corporate/companies/$id'
+    | '/api/public/hooks/ota-sync'
   id:
     | '__root__'
     | '/'
@@ -354,6 +365,7 @@ export interface FileRouteTypes {
     | '/_authenticated/staff/'
     | '/_authenticated/billing/invoices/$id'
     | '/_authenticated/corporate/companies/$id'
+    | '/api/public/hooks/ota-sync'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -362,6 +374,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiPublicHooksOtaSyncRoute: typeof ApiPublicHooksOtaSyncRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -541,6 +554,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBillingInvoicesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/hooks/ota-sync': {
+      id: '/api/public/hooks/ota-sync'
+      path: '/api/public/hooks/ota-sync'
+      fullPath: '/api/public/hooks/ota-sync'
+      preLoaderRoute: typeof ApiPublicHooksOtaSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/corporate/companies/$id': {
       id: '/_authenticated/corporate/companies/$id'
       path: '/$id'
@@ -667,6 +687,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiPublicHooksOtaSyncRoute: ApiPublicHooksOtaSyncRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
