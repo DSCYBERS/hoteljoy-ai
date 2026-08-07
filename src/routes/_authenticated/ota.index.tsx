@@ -17,7 +17,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import {
   Plug, RefreshCw, Play, Pause, Trash2, AlertTriangle, CheckCircle2, Store,
-  Boxes, Tags, RotateCcw, Activity,
+  Boxes, Tags, RotateCcw, Activity, BarChart3,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/ota/")({
