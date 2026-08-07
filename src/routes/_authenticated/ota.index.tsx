@@ -17,7 +17,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import {
   Plug, RefreshCw, Play, Pause, Trash2, AlertTriangle, CheckCircle2, Store,
-  Boxes, Tags, RotateCcw, Activity,
+  Boxes, Tags, RotateCcw, Activity, BarChart3,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/ota/")({
@@ -97,6 +97,7 @@ function OtaControlCenter() {
         <Link to="/ota/connect"><Button variant="secondary"><Plug className="mr-2 h-4 w-4" /> Connect a channel</Button></Link>
         <Link to="/ota/inventory"><Button variant="outline"><Boxes className="mr-2 h-4 w-4" /> Inventory</Button></Link>
         <Link to="/ota/rates"><Button variant="outline"><Tags className="mr-2 h-4 w-4" /> Rates</Button></Link>
+        <Link to="/ota/analytics"><Button variant="outline"><BarChart3 className="mr-2 h-4 w-4" /> Analytics & alerts</Button></Link>
         <Button variant="outline" onClick={() => all.mutate()} disabled={all.isPending}>
           <RefreshCw className={cn("mr-2 h-4 w-4", all.isPending && "animate-spin")} /> Sync all now
         </Button>
