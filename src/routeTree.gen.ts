@@ -35,6 +35,7 @@ import { Route as AuthenticatedDashboardCorporateRouteImport } from './routes/_a
 import { Route as AuthenticatedCorporateCompaniesRouteImport } from './routes/_authenticated/corporate.companies'
 import { Route as AuthenticatedBillingInvoicesRouteImport } from './routes/_authenticated/billing.invoices'
 import { Route as ApiPublicHooksOtaSyncRouteImport } from './routes/api/public/hooks/ota-sync'
+import { Route as ApiPublicHooksOtaBookingRouteImport } from './routes/api/public/hooks/ota-booking'
 import { Route as AuthenticatedCorporateCompaniesIdRouteImport } from './routes/_authenticated/corporate.companies.$id'
 import { Route as AuthenticatedBillingInvoicesIdRouteImport } from './routes/_authenticated/billing.invoices.$id'
 
@@ -175,6 +176,12 @@ const ApiPublicHooksOtaSyncRoute = ApiPublicHooksOtaSyncRouteImport.update({
   path: '/api/public/hooks/ota-sync',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksOtaBookingRoute =
+  ApiPublicHooksOtaBookingRouteImport.update({
+    id: '/api/public/hooks/ota-booking',
+    path: '/api/public/hooks/ota-booking',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedCorporateCompaniesIdRoute =
   AuthenticatedCorporateCompaniesIdRouteImport.update({
     id: '/$id',
@@ -215,6 +222,7 @@ export interface FileRoutesByFullPath {
   '/staff/': typeof AuthenticatedStaffIndexRoute
   '/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
   '/corporate/companies/$id': typeof AuthenticatedCorporateCompaniesIdRoute
+  '/api/public/hooks/ota-booking': typeof ApiPublicHooksOtaBookingRoute
   '/api/public/hooks/ota-sync': typeof ApiPublicHooksOtaSyncRoute
 }
 export interface FileRoutesByTo {
@@ -244,6 +252,7 @@ export interface FileRoutesByTo {
   '/staff': typeof AuthenticatedStaffIndexRoute
   '/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
   '/corporate/companies/$id': typeof AuthenticatedCorporateCompaniesIdRoute
+  '/api/public/hooks/ota-booking': typeof ApiPublicHooksOtaBookingRoute
   '/api/public/hooks/ota-sync': typeof ApiPublicHooksOtaSyncRoute
 }
 export interface FileRoutesById {
@@ -275,6 +284,7 @@ export interface FileRoutesById {
   '/_authenticated/staff/': typeof AuthenticatedStaffIndexRoute
   '/_authenticated/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
   '/_authenticated/corporate/companies/$id': typeof AuthenticatedCorporateCompaniesIdRoute
+  '/api/public/hooks/ota-booking': typeof ApiPublicHooksOtaBookingRoute
   '/api/public/hooks/ota-sync': typeof ApiPublicHooksOtaSyncRoute
 }
 export interface FileRouteTypes {
@@ -306,6 +316,7 @@ export interface FileRouteTypes {
     | '/staff/'
     | '/billing/invoices/$id'
     | '/corporate/companies/$id'
+    | '/api/public/hooks/ota-booking'
     | '/api/public/hooks/ota-sync'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -335,6 +346,7 @@ export interface FileRouteTypes {
     | '/staff'
     | '/billing/invoices/$id'
     | '/corporate/companies/$id'
+    | '/api/public/hooks/ota-booking'
     | '/api/public/hooks/ota-sync'
   id:
     | '__root__'
@@ -365,6 +377,7 @@ export interface FileRouteTypes {
     | '/_authenticated/staff/'
     | '/_authenticated/billing/invoices/$id'
     | '/_authenticated/corporate/companies/$id'
+    | '/api/public/hooks/ota-booking'
     | '/api/public/hooks/ota-sync'
   fileRoutesById: FileRoutesById
 }
@@ -374,6 +387,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiPublicHooksOtaBookingRoute: typeof ApiPublicHooksOtaBookingRoute
   ApiPublicHooksOtaSyncRoute: typeof ApiPublicHooksOtaSyncRoute
 }
 
@@ -561,6 +575,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksOtaSyncRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/ota-booking': {
+      id: '/api/public/hooks/ota-booking'
+      path: '/api/public/hooks/ota-booking'
+      fullPath: '/api/public/hooks/ota-booking'
+      preLoaderRoute: typeof ApiPublicHooksOtaBookingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/corporate/companies/$id': {
       id: '/_authenticated/corporate/companies/$id'
       path: '/$id'
@@ -687,18 +708,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiPublicHooksOtaBookingRoute: ApiPublicHooksOtaBookingRoute,
   ApiPublicHooksOtaSyncRoute: ApiPublicHooksOtaSyncRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
