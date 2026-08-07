@@ -10,7 +10,8 @@ export const Route = createFileRoute("/api/public/hooks/ota-sync")({
     handlers: {
       POST: async ({ request }) => {
         const key = request.headers.get("apikey");
-        if (!key || key !== process.env["SUPABASE_ANON_KEY"]) {
+        const allowed = [process.env["SUPABASE_ANON_KEY"], process.env["SUPABASE_PUBLISHABLE_KEY"]].filter(Boolean);
+        if (!key || !allowed.includes(key)) {
           return new Response(JSON.stringify({ error: "unauthorized" }), {
             status: 401,
             headers: { "Content-Type": "application/json" },
