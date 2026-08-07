@@ -1,0 +1,36 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+/**
+ * Cron drain endpoint. Called every minute by pg_cron.
+ * Queues recurring work for every connected channel, then drains all due jobs —
+ * this is what makes retry backoff actually fire without a human clicking "retry".
+ */
+export const Route = createFileRoute("/api/public/hooks/ota-sync")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        const key = request.headers.get("apikey");
+        if (!key || key !== process.env["SUPABASE_ANON_KEY"]) {
+          return new Response(JSON.stringify({ error: "unauthorized" }), {
+            status: 401,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { scheduleRecurring, processDueJobs } = await import("@/lib/ota/sync.server");
+        try {
+          const scheduled = await scheduleRecurring(supabaseAdmin as never);
+          const drained = await processDueJobs(supabaseAdmin as never, 50);
+          return new Response(JSON.stringify({ ok: true, scheduled, drained }), {
+            headers: { "Content-Type": "application/json" },
+          });
+        } catch (e) {
+          return new Response(JSON.stringify({ ok: false, error: (e as Error).message }), {
+            status: 500,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+      },
+    },
+  },
+});
