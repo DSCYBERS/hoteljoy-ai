@@ -97,6 +97,7 @@ function OtaControlCenter() {
         <Link to="/ota/connect"><Button variant="secondary"><Plug className="mr-2 h-4 w-4" /> Connect a channel</Button></Link>
         <Link to="/ota/inventory"><Button variant="outline"><Boxes className="mr-2 h-4 w-4" /> Inventory</Button></Link>
         <Link to="/ota/rates"><Button variant="outline"><Tags className="mr-2 h-4 w-4" /> Rates</Button></Link>
+        <Link to="/ota/analytics"><Button variant="outline"><BarChart3 className="mr-2 h-4 w-4" /> Analytics & alerts</Button></Link>
         <Button variant="outline" onClick={() => all.mutate()} disabled={all.isPending}>
           <RefreshCw className={cn("mr-2 h-4 w-4", all.isPending && "animate-spin")} /> Sync all now
         </Button>
