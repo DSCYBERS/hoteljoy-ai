@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
   otaAnalytics, otaAiInsights, getOtaNotificationPrefs, saveOtaNotificationPrefs,
+  listRateParity, runRateParityNow,
 } from "@/lib/ota.functions";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,7 @@ import {
 } from "recharts";
 import {
   Download, FileSpreadsheet, RefreshCw, Sparkles, IndianRupee, Percent, CalendarDays,
-  TrendingUp, Bell, Store,
+  TrendingUp, Bell, Store, Scale,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -210,6 +211,7 @@ function OtaAnalyticsPage() {
           <TabsTrigger value="performance">Performance</TabsTrigger>
           <TabsTrigger value="channels">Channels</TabsTrigger>
           <TabsTrigger value="ai">AI OTA Manager</TabsTrigger>
+          <TabsTrigger value="parity">Rate parity</TabsTrigger>
           <TabsTrigger value="alerts">Alert preferences</TabsTrigger>
         </TabsList>
 
@@ -315,6 +317,10 @@ function OtaAnalyticsPage() {
           </div>
         </TabsContent>
 
+        <TabsContent value="parity" className="mt-4">
+          <ParityPanel />
+        </TabsContent>
+
         <TabsContent value="alerts" className="mt-4">
           <div className="rounded-xl border bg-card p-4">
             <div className="flex items-center gap-2 border-b pb-3">
@@ -355,6 +361,92 @@ function Kpi({ label, value, icon: Icon, tone }: { label: string; value: string;
         <Icon className={cn("h-4 w-4 text-muted-foreground", tone)} />
       </div>
       <div className="mt-2 font-display text-xl font-semibold">{value}</div>
+    </div>
+  );
+}
+
+function ParityPanel() {
+  const load = useServerFn(listRateParity);
+  const run = useServerFn(runRateParityNow);
+  const qc = useQueryClient();
+  const [days, setDays] = useState(7);
+  const q = useQuery({ queryKey: ["ota-parity", days], queryFn: () => load({ data: { days } }), refetchInterval: 60_000 });
+  const mut = useMutation({
+    mutationFn: () => run({}),
+    onSuccess: (r: any) => { toast.success(`Parity checked across ${r?.channels ?? 0} channel(s)`); qc.invalidateQueries({ queryKey: ["ota-parity"] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const d: any = q.data;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <Select value={String(days)} onValueChange={(v) => setDays(Number(v))}>
+          <SelectTrigger className="w-[150px]"><SelectValue /></SelectTrigger>
+          <SelectContent>{[1, 7, 14, 30].map((n) => <SelectItem key={n} value={String(n)}>Last {n} day{n > 1 ? "s" : ""}</SelectItem>)}</SelectContent>
+        </Select>
+        <span className="text-xs text-muted-foreground">
+          {d ? `${d.checked} rate points checked · last run ${d.lastCheckedAt ? new Date(d.lastCheckedAt).toLocaleString("en-IN") : "never"}` : "loading…"}
+        </span>
+        <Button className="ml-auto" size="sm" disabled={mut.isPending} onClick={() => mut.mutate()}>
+          <Scale className={cn("mr-1.5 h-4 w-4", mut.isPending && "animate-pulse")} /> Check parity now
+        </Button>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="rounded-xl border bg-card p-4">
+          <div className="text-xs uppercase tracking-wide text-muted-foreground">Parity score</div>
+          <div className={cn("mt-2 font-display text-2xl font-semibold", (d?.parity_pct ?? 100) < 95 && "text-destructive")}>{d?.parity_pct ?? 100}%</div>
+        </div>
+        <div className="rounded-xl border bg-card p-4">
+          <div className="text-xs uppercase tracking-wide text-muted-foreground">Mismatches</div>
+          <div className="mt-2 font-display text-2xl font-semibold">{d?.mismatches ?? 0}</div>
+        </div>
+        <div className="rounded-xl border bg-card p-4">
+          <div className="text-xs uppercase tracking-wide text-muted-foreground">Points checked</div>
+          <div className="mt-2 font-display text-2xl font-semibold">{d?.checked ?? 0}</div>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto rounded-xl border bg-card">
+        <Table>
+          <TableHeader><TableRow>
+            <TableHead>Channel</TableHead><TableHead>Date</TableHead><TableHead>Room type</TableHead>
+            <TableHead className="text-right">Published</TableHead><TableHead className="text-right">Displayed</TableHead>
+            <TableHead className="text-right">Delta</TableHead><TableHead>Issue</TableHead>
+          </TableRow></TableHeader>
+          <TableBody>
+            {(d?.rows ?? []).map((r: any) => (
+              <TableRow key={r.id}>
+                <TableCell className="text-sm">{r.ota_connections?.label ?? "—"}</TableCell>
+                <TableCell className="text-xs">{r.for_date}</TableCell>
+                <TableCell className="text-sm">{r.room_types?.name ?? r.external_room_code}</TableCell>
+                <TableCell className="text-right text-sm">₹{Number(r.published_price).toLocaleString("en-IN")}</TableCell>
+                <TableCell className="text-right text-sm font-medium">{r.channel_price == null ? "—" : `₹${Number(r.channel_price).toLocaleString("en-IN")}`}</TableCell>
+                <TableCell className={cn("text-right text-sm", Number(r.delta_pct) < 0 ? "text-destructive" : "text-amber-600")}>{Number(r.delta_pct)}%</TableCell>
+                <TableCell className="text-xs text-muted-foreground">{r.note}</TableCell>
+              </TableRow>
+            ))}
+            {(d?.rows ?? []).length === 0 && (
+              <TableRow><TableCell colSpan={7} className="py-8 text-center text-sm text-muted-foreground">
+                No parity mismatches recorded. Channels are showing the published rates.
+              </TableCell></TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {(d?.byChannel ?? []).length > 0 && (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {d.byChannel.map((c: any) => (
+            <div key={c.connection_id} className="rounded-xl border bg-card p-4">
+              <div className="font-medium">{c.name}</div>
+              <div className="text-xs text-muted-foreground">{c.mismatches} of {c.checked} points out of parity</div>
+              {c.worst !== 0 && <div className="mt-1 text-xs text-destructive">Worst drift {c.worst}%</div>}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
