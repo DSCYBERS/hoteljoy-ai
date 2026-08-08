@@ -62,8 +62,11 @@ export interface OtaConnector {
   pullReservations(ctx: ConnectorContext): Promise<InboundBooking[]>;
   pushInventory(ctx: ConnectorContext, items: InventoryPush[]): Promise<{ accepted: number }>;
   pushRates(ctx: ConnectorContext, items: RatePush[]): Promise<{ accepted: number }>;
-  /** Optional: live displayed rates for the parity monitor. */
-  fetchPublicRates?(ctx: ConnectorContext, dates: string[]): Promise<PublicRate[]>;
+  /**
+   * Optional: what the channel currently displays. Receives the rates we
+   * published so simulators/partners can answer per room-code + date.
+   */
+  fetchPublicRates?(ctx: ConnectorContext, published: RatePush[]): Promise<PublicRate[]>;
 }
 
 export class ConnectorError extends Error {

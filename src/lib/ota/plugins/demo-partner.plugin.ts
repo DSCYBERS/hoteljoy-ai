@@ -68,16 +68,12 @@ export const connector: OtaConnector = {
   async pushRates(_ctx, items) {
     return { accepted: items.length };
   },
-  async fetchPublicRates(ctx, dates) {
+  async fetchPublicRates(ctx, published) {
     // Simulates the storefront: usually parity-correct, occasionally undercut.
-    const out: PublicRate[] = [];
-    for (const code of ROOMS.map((r) => r.code)) {
-      for (const d of dates) {
-        const r = seeded(`${ctx.connectionId}-${code}-${d}`);
-        out.push({ external_room_code: code, for_date: d, price: r < 0.15 ? -1 : 0 });
-      }
-    }
-    // price -1 = "undercut by 8%", 0 = "matches published"; resolved by the monitor.
-    return out;
+    return published.map<PublicRate>((p) => {
+      const r = seeded(`${ctx.connectionId}-${p.external_room_code}-${p.for_date}`);
+      const factor = r < 0.12 ? 0.92 : r > 0.94 ? 1.06 : 1;
+      return { external_room_code: p.external_room_code, for_date: p.for_date, price: Math.round(p.price * factor) };
+    });
   },
 };
