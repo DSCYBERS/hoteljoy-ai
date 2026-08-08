@@ -544,6 +544,62 @@ export function applyRules(
   return { price: Math.max(0, Math.round(price)), min_stay, max_stay, stop_sell, appliedCount: applicable.length };
 }
 
+// ------------------------------------------------------- rate parity monitor
+/**
+ * Compares what the channel currently displays against the rate we published.
+ * Anything beyond the tolerance is stored as a mismatch and alerted on.
+ */
+export async function runRateParity(db: DB, connection: any, connector: any, ctx: ConnectorContext) {
+  if (typeof connector.fetchPublicRates !== "function") {
+    return { checked: 0, mismatches: 0, note: "This partner does not expose displayed rates." };
+  }
+  const published = (await buildRatePush(db, connection)).slice(0, 120);
+  if (published.length === 0) return { checked: 0, mismatches: 0, note: "Nothing published yet — map a rate plan first." };
+
+  const live: any[] = await connector.fetchPublicRates(ctx, published);
+  const liveMap = new Map(live.map((l) => [`${l.external_room_code}|${l.for_date}`, Number(l.price)]));
+  const tolerance = Number((connection.tax_settings as any)?.parity_tolerance_pct ?? 1);
+
+  const { data: maps } = await db
+    .from("ota_room_mappings")
+    .select("external_room_code, room_type_id")
+    .eq("connection_id", connection.id);
+  const typeOf = new Map((maps ?? []).map((m) => [m.external_room_code, m.room_type_id]));
+
+  const rows = published.map((p) => {
+    const channel = liveMap.get(`${p.external_room_code}|${p.for_date}`);
+    const delta = channel == null ? 0 : channel - p.price;
+    const deltaPct = channel == null || p.price === 0 ? 0 : (delta / p.price) * 100;
+    const mismatch = channel != null && Math.abs(deltaPct) > tolerance;
+    return {
+      connection_id: connection.id,
+      room_type_id: typeOf.get(p.external_room_code) ?? null,
+      external_room_code: p.external_room_code,
+      for_date: p.for_date,
+      published_price: p.price,
+      channel_price: channel ?? null,
+      delta,
+      delta_pct: Math.round(deltaPct * 100) / 100,
+      status: channel == null ? "unknown" : mismatch ? "mismatch" : "ok",
+      note: mismatch ? (delta < 0 ? "Channel is undercutting the published rate." : "Channel is selling above the published rate.") : null,
+    };
+  });
+
+  await db.from("ota_rate_parity_checks").insert(rows as never);
+  const mismatches = rows.filter((r) => r.status === "mismatch");
+  if (mismatches.length > 0) {
+    const worst = mismatches.reduce((a, b) => (Math.abs(b.delta_pct) > Math.abs(a.delta_pct) ? b : a));
+    await notifyStaff(db, "pricing_conflict", {
+      type: "ota.rate_parity",
+      title: `Rate parity mismatch · ${connection.label}`,
+      body: `${mismatches.length} date(s) out of parity. Worst: ${worst.for_date} shows ₹${worst.channel_price} vs ₹${worst.published_price} (${worst.delta_pct}%).`,
+      entity_type: "ota_connection",
+      entity_id: connection.id,
+    });
+  }
+  return { checked: rows.length, mismatches: mismatches.length };
+}
+
 const RATE_WINDOW_MS = 60_000;
 
 export async function runJob(db: DB, job: any) {
@@ -579,7 +635,12 @@ export async function runJob(db: DB, job: any) {
         const r = await ingestBooking(db, connection, b);
         summary[r.action] = (summary[r.action] ?? 0) + 1;
       }
-      return { pulled: bookings.length, ...summary };
+      // A sale here must shrink availability on every other channel right away.
+      let fanout = 0;
+      if (summary.created || summary.modified || summary.cancelled) {
+        fanout = await fanoutInventory(db, connection.id);
+      }
+      return { pulled: bookings.length, ...summary, fanout };
     }
     case "push_inventory": {
       const items = await buildInventoryPush(db, connection);
@@ -588,6 +649,8 @@ export async function runJob(db: DB, job: any) {
       await db.from("ota_inventory_overrides").update({ published_at: new Date().toISOString() } as never).is("published_at", null);
       return r;
     }
+    case "check_rate_parity":
+      return await runRateParity(db, connection, connector, ctx);
     case "push_rates": {
       const items = await buildRatePush(db, connection);
       if (items.length === 0) return { accepted: 0, note: "Nothing to push — map a rate plan first." };
@@ -701,6 +764,15 @@ export async function scheduleRecurring(db: DB) {
     if (s["pull_reservations"] !== false) kinds.push("pull_reservations");
     if (s["push_inventory"] !== false) kinds.push("push_inventory");
     if (s["push_rates"] !== false) kinds.push("push_rates");
+    if (s["check_rate_parity"] !== false) {
+      const sixHoursAgo = new Date(Date.now() - 6 * 3600_000).toISOString();
+      const { count: recent } = await db
+        .from("ota_rate_parity_checks")
+        .select("*", { count: "exact", head: true })
+        .eq("connection_id", c.id)
+        .gte("checked_at", sixHoursAgo);
+      if ((recent ?? 0) === 0) kinds.push("check_rate_parity");
+    }
     for (const kind of kinds) {
       const { count } = await db
         .from("ota_sync_jobs")
