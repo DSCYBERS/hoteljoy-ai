@@ -269,7 +269,7 @@ export const queueOtaJob = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({
       connection_id: uuid,
-      kind: z.enum(["pull_reservations", "push_inventory", "push_rates", "validate_credentials", "refresh_token", "test_sync"]),
+      kind: z.enum(["pull_reservations", "push_inventory", "push_rates", "validate_credentials", "refresh_token", "test_sync", "check_rate_parity"]),
       run: z.boolean().default(true),
     }).parse(d),
   )
@@ -733,4 +733,149 @@ export const saveOtaNotificationPrefs = createServerFn({ method: "POST" })
       .upsert({ user_id: userId, prefs: data.prefs as never } as never, { onConflict: "user_id" });
     if (error) throw error;
     return { ok: true };
+  });
+
+
+// ------------------------------------------------------------ overbooking conflicts
+export const listOtaConflicts = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ status: z.enum(["all", "open", "resolved"]).default("all") }).parse(d ?? {}))
+  .handler(async ({ data, context }) => {
+    let q = context.supabase
+      .from("ota_booking_conflicts")
+      .select("*, ota_connections(label), room_types(name), rooms(number)")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (data.status === "open") q = q.in("status", ["open", "auto_cancelled"]);
+    if (data.status === "resolved") q = q.in("status", ["resolved", "relocated", "ignored"]);
+    const { data: rows, error } = await q;
+    if (error) throw error;
+    return rows ?? [];
+  });
+
+export const resolveOtaConflict = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({
+      id: uuid,
+      status: z.enum(["relocated", "resolved", "ignored"]),
+      resolution: z.string().max(500).optional(),
+    }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { error } = await supabase
+      .from("ota_booking_conflicts")
+      .update({
+        status: data.status,
+        resolution: data.resolution ?? null,
+        resolved_by: userId,
+        resolved_at: new Date().toISOString(),
+      } as never)
+      .eq("id", data.id);
+    if (error) throw error;
+    await writeAudit(supabase, userId, "ota.conflict.resolve", "ota_booking_conflict", data.id, { status: data.status });
+    return { ok: true };
+  });
+
+// ------------------------------------------------------------ rate parity
+export const listRateParity = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ days: z.number().int().min(1).max(30).default(7) }).parse(d ?? {}))
+  .handler(async ({ data, context }) => {
+    const since = new Date(Date.now() - data.days * 86400000).toISOString();
+    const { data: rows, error } = await context.supabase
+      .from("ota_rate_parity_checks")
+      .select("*, ota_connections(label), room_types(name)")
+      .gte("checked_at", since)
+      .order("checked_at", { ascending: false })
+      .limit(600);
+    if (error) throw error;
+    const all = rows ?? [];
+    const mismatches = all.filter((r) => r.status === "mismatch");
+    const byChannel = new Map<string, { name: string; checked: number; mismatches: number; worst: number }>();
+    for (const r of all) {
+      const key = r.connection_id;
+      const cur = byChannel.get(key) ?? { name: (r as any).ota_connections?.label ?? "—", checked: 0, mismatches: 0, worst: 0 };
+      cur.checked++;
+      if (r.status === "mismatch") {
+        cur.mismatches++;
+        if (Math.abs(Number(r.delta_pct)) > Math.abs(cur.worst)) cur.worst = Number(r.delta_pct);
+      }
+      byChannel.set(key, cur);
+    }
+    return {
+      checked: all.length,
+      mismatches: mismatches.length,
+      parity_pct: all.length ? Math.round(((all.length - mismatches.length) / all.length) * 100) : 100,
+      lastCheckedAt: all[0]?.checked_at ?? null,
+      byChannel: [...byChannel.entries()].map(([connection_id, v]) => ({ connection_id, ...v })),
+      rows: mismatches.slice(0, 150),
+    };
+  });
+
+export const runRateParityNow = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    const { enqueueJob, processDueJobs } = await import("./ota/sync.server");
+    const { data: conns } = await supabase.from("ota_connections").select("id").eq("status", "connected");
+    for (const c of conns ?? []) await enqueueJob(supabase, c.id, "check_rate_parity", {}, userId);
+    const run = await processDueJobs(supabase, 25);
+    await writeAudit(supabase, userId, "ota.parity.check", "ota", null, { channels: (conns ?? []).length });
+    return { channels: (conns ?? []).length, run };
+  });
+
+// ------------------------------------------------------------ sync health SLA
+export const otaSyncHealth = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const db = context.supabase;
+    const since7d = new Date(Date.now() - 7 * 86400000).toISOString();
+    const since24h = new Date(Date.now() - 86400000).toISOString();
+    const [connRes, jobRes] = await Promise.all([
+      db.from("ota_connections").select("id,label,status,health,last_success_at,last_sync_at,last_error,consecutive_failures"),
+      db.from("ota_sync_jobs").select("connection_id,kind,status,started_at,finished_at,created_at").gte("created_at", since7d).limit(4000),
+    ]);
+    const jobs = jobRes.data ?? [];
+
+    const stats = (rows: typeof jobs) => {
+      const done = rows.filter((j) => j.status === "succeeded" || j.status === "dead" || j.status === "failed");
+      const failed = done.filter((j) => j.status !== "succeeded").length;
+      const latencies = rows
+        .filter((j) => j.started_at && j.finished_at)
+        .map((j) => new Date(j.finished_at!).getTime() - new Date(j.started_at!).getTime())
+        .filter((ms) => ms >= 0);
+      return {
+        total: rows.length,
+        succeeded: done.length - failed,
+        failed,
+        failure_rate_pct: done.length ? Math.round((failed / done.length) * 100) : 0,
+        avg_latency_ms: latencies.length ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length) : 0,
+        p95_latency_ms: latencies.length ? latencies.sort((a, b) => a - b)[Math.floor(latencies.length * 0.95)] ?? 0 : 0,
+      };
+    };
+
+    const channels = (connRes.data ?? []).map((c) => {
+      const mine = jobs.filter((j) => j.connection_id === c.id);
+      const d1 = mine.filter((j) => j.created_at >= since24h);
+      return {
+        connection_id: c.id,
+        name: c.label,
+        status: c.status,
+        health: c.health,
+        last_success_at: c.last_success_at,
+        last_sync_at: c.last_sync_at,
+        last_error: c.last_error,
+        minutes_since_success: c.last_success_at ? Math.round((Date.now() - new Date(c.last_success_at).getTime()) / 60000) : null,
+        d1: stats(d1),
+        d7: stats(mine),
+      };
+    });
+
+    return {
+      generatedAt: new Date().toISOString(),
+      overall: { d1: stats(jobs.filter((j) => j.created_at >= since24h)), d7: stats(jobs) },
+      channels,
+    };
   });
