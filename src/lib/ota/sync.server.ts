@@ -101,6 +101,40 @@ async function contextFor(db: DB, connection: any): Promise<ConnectorContext> {
   };
 }
 
+// --------------------------------------------------- inventory locking
+/**
+ * Availability holds run through the service-role client because the SQL
+ * helpers are SECURITY DEFINER and deliberately not callable by app users.
+ */
+async function inventoryRpc(
+  fn: "ota_hold_inventory" | "ota_release_inventory",
+  args: { _room_type_id: string; _check_in: string; _check_out: string; _rooms: number },
+) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await (supabaseAdmin as never as DB).rpc(fn as never, args as never);
+  if (error) throw new ConnectorError("INVENTORY_LOCK", error.message, true);
+  return (data ?? { ok: true }) as { ok: boolean; base?: number; conflict_dates?: string[] };
+}
+
+export const holdInventory = (roomTypeId: string, checkIn: string, checkOut: string, rooms = 1) =>
+  inventoryRpc("ota_hold_inventory", { _room_type_id: roomTypeId, _check_in: checkIn, _check_out: checkOut, _rooms: rooms });
+
+export const releaseInventory = (roomTypeId: string, checkIn: string, checkOut: string, rooms = 1) =>
+  inventoryRpc("ota_release_inventory", { _room_type_id: roomTypeId, _check_in: checkIn, _check_out: checkOut, _rooms: rooms });
+
+/** Push shrunken availability to every OTHER connected channel, immediately. */
+export async function fanoutInventory(db: DB, exceptConnectionId: string | null) {
+  const { data: conns } = await db.from("ota_connections").select("id, sync_settings").eq("status", "connected");
+  let queued = 0;
+  for (const c of conns ?? []) {
+    if (c.id === exceptConnectionId) continue;
+    if ((c.sync_settings as Record<string, boolean> | null)?.["push_inventory"] === false) continue;
+    await enqueueJob(db, c.id, "push_inventory");
+    queued++;
+  }
+  return queued;
+}
+
 // ------------------------------------------------------------- PMS ingest
 export async function ingestBooking(db: DB, connection: any, b: InboundBooking) {
   const commissionPct = Number(connection.commission_pct ?? 15);
@@ -120,6 +154,8 @@ export async function ingestBooking(db: DB, connection: any, b: InboundBooking) 
     if (existing.reservation_id) {
       await db.from("reservations").update({ status: "cancelled" } as never).eq("id", existing.reservation_id);
     }
+    const relType = await roomTypeOf(db, connection.id, existing.external_room_code);
+    if (relType) await releaseInventory(relType, existing.check_in, existing.check_out, existing.rooms_count ?? 1);
     await db
       .from("ota_reservations")
       .update({ external_status: "cancelled", cancelled_at: new Date().toISOString(), synced_at: new Date().toISOString() } as never)
@@ -178,14 +214,31 @@ export async function ingestBooking(db: DB, connection: any, b: InboundBooking) 
     }
   }
 
-  // ---- free room of that type (overbooking detection)
-  let roomId: string | null = null;
+  // ---- atomic availability hold (real-time overbooking protection)
+  const roomsCount = Number(b.rooms_count ?? 1);
   let overbooked = false;
+  let conflictDates: string[] = [];
   if (roomTypeId) {
+    // A date change on an existing booking releases the old hold first.
+    if (existing && (existing.check_in !== b.check_in || existing.check_out !== b.check_out)) {
+      const prevType = await roomTypeOf(db, connection.id, existing.external_room_code);
+      if (prevType) await releaseInventory(prevType, existing.check_in, existing.check_out, existing.rooms_count ?? 1);
+    }
+    if (!existing || existing.check_in !== b.check_in || existing.check_out !== b.check_out) {
+      const hold = await holdInventory(roomTypeId, b.check_in, b.check_out, roomsCount);
+      if (!hold.ok) {
+        overbooked = true;
+        conflictDates = hold.conflict_dates ?? [];
+      }
+    }
+  }
+
+  // ---- assign a physical room of that type when one is free
+  let roomId: string | null = null;
+  if (roomTypeId && !overbooked) {
     const { data: rooms } = await db.from("rooms").select("id, status").eq("room_type_id", roomTypeId);
     const candidates = (rooms ?? []).filter((r) => r.status === "available");
-    if (candidates.length === 0) overbooked = true;
-    else roomId = candidates[0]!.id;
+    roomId = candidates[0]?.id ?? null;
   }
 
   // ---- reservation (PMS)
@@ -195,7 +248,7 @@ export async function ingestBooking(db: DB, connection: any, b: InboundBooking) 
     room_id: roomId,
     check_in: b.check_in,
     check_out: b.check_out,
-    status: (connection.sync_settings?.auto_confirm === false ? "pending" : "confirmed") as never,
+    status: (overbooked || connection.sync_settings?.auto_confirm === false ? "pending" : "confirmed") as never,
     total: gross,
     booking_type: "individual",
     notes: `${connection.label} booking ${b.external_booking_id}`,
@@ -250,12 +303,22 @@ export async function ingestBooking(db: DB, connection: any, b: InboundBooking) 
   }
 
   if (overbooked) {
-    await notifyStaff(db, "overbooking_risk", {
-      type: "ota.overbooking_risk",
-      title: `Overbooking risk · ${connection.label}`,
-      body: `Booking ${b.external_booking_id} for ${b.check_in} has no free room of the mapped type. Reassign a room.`,
-      entity_type: "ota_connection",
-      entity_id: connection.id,
+    const { data: ledgerRow } = await db
+      .from("ota_reservations")
+      .select("id")
+      .eq("connection_id", connection.id)
+      .eq("external_booking_id", b.external_booking_id)
+      .maybeSingle();
+    await recordConflict(db, connection, {
+      ota_reservation_id: ledgerRow?.id ?? null,
+      reservation_id: reservationId,
+      room_type_id: roomTypeId,
+      external_booking_id: b.external_booking_id,
+      guest_name: b.guest_name,
+      check_in: b.check_in,
+      check_out: b.check_out,
+      conflict_dates: conflictDates,
+      rooms_count: roomsCount,
     });
   }
 
@@ -277,6 +340,99 @@ export async function ingestBooking(db: DB, connection: any, b: InboundBooking) 
     entity_id: connection.id,
   });
   return { action: "created" as const };
+}
+
+async function roomTypeOf(db: DB, connectionId: string, externalRoomCode: string | null) {
+  if (!externalRoomCode) return null;
+  const { data } = await db
+    .from("ota_room_mappings")
+    .select("room_type_id")
+    .eq("connection_id", connectionId)
+    .eq("external_room_code", externalRoomCode)
+    .maybeSingle();
+  return data?.room_type_id ?? null;
+}
+
+/**
+ * Race-condition resolution: try to relocate the guest into another room type
+ * that still has space; if nothing is free, auto-cancel and flag for review.
+ */
+async function recordConflict(
+  db: DB,
+  connection: any,
+  c: {
+    ota_reservation_id: string | null;
+    reservation_id: string | null;
+    room_type_id: string | null;
+    external_booking_id: string;
+    guest_name: string;
+    check_in: string;
+    check_out: string;
+    conflict_dates: string[];
+    rooms_count: number;
+  },
+) {
+  // relocation search
+  let offeredRoomId: string | null = null;
+  let offeredTypeName: string | null = null;
+  const { data: types } = await db.from("room_types").select("id, name").neq("id", c.room_type_id ?? "");
+  for (const t of types ?? []) {
+    const hold = await holdInventory(t.id, c.check_in, c.check_out, c.rooms_count);
+    if (!hold.ok) continue;
+    const { data: rooms } = await db.from("rooms").select("id, status").eq("room_type_id", t.id);
+    offeredRoomId = (rooms ?? []).find((r) => r.status === "available")?.id ?? null;
+    offeredTypeName = t.name;
+    break;
+  }
+
+  const autoCancel = !offeredTypeName && connection.sync_settings?.auto_cancel_oversell !== false;
+  if (autoCancel && c.reservation_id) {
+    await db.from("reservations").update({ status: "cancelled" } as never).eq("id", c.reservation_id);
+  }
+  if (offeredRoomId || offeredTypeName) {
+    await db
+      .from("reservations")
+      .update({ room_id: offeredRoomId, notes: `Relocation offered (${offeredTypeName}) — oversell on ${connection.label}` } as never)
+      .eq("id", c.reservation_id!);
+  }
+
+  await db.from("ota_booking_conflicts").insert({
+    connection_id: connection.id,
+    ota_reservation_id: c.ota_reservation_id,
+    reservation_id: c.reservation_id,
+    room_type_id: c.room_type_id,
+    external_booking_id: c.external_booking_id,
+    guest_name: c.guest_name,
+    check_in: c.check_in,
+    check_out: c.check_out,
+    kind: "oversell",
+    status: autoCancel ? "auto_cancelled" : "open",
+    conflict_dates: c.conflict_dates as never,
+    offered_room_id: offeredRoomId,
+    auto_action: offeredTypeName ? "relocation_offered" : autoCancel ? "auto_cancelled" : "held_for_review",
+    metadata: { rooms_count: c.rooms_count, offered_room_type: offeredTypeName } as never,
+  } as never);
+
+  await logEvent(db, {
+    connection_id: connection.id,
+    direction: "inbound",
+    kind: "overbooking",
+    level: "error",
+    message: `Oversell on ${connection.label} for booking ${c.external_booking_id}`,
+    details: { conflict_dates: c.conflict_dates, auto_action: offeredTypeName ? "relocation_offered" : autoCancel ? "auto_cancelled" : "held_for_review" },
+  });
+
+  await notifyStaff(db, "overbooking_risk", {
+    type: "ota.overbooking_risk",
+    title: `Overbooking · ${connection.label}`,
+    body: offeredTypeName
+      ? `${c.guest_name} (${c.check_in}) could not get the booked room type. A ${offeredTypeName} was offered — confirm with the guest.`
+      : autoCancel
+        ? `${c.guest_name} (${c.check_in}) was auto-cancelled: no rooms left. Review and contact the guest.`
+        : `${c.guest_name} (${c.check_in}) has no room available. Manual resolution required.`,
+    entity_type: "ota_connection",
+    entity_id: connection.id,
+  });
 }
 
 // ------------------------------------------------------------- job runner
@@ -388,6 +544,62 @@ export function applyRules(
   return { price: Math.max(0, Math.round(price)), min_stay, max_stay, stop_sell, appliedCount: applicable.length };
 }
 
+// ------------------------------------------------------- rate parity monitor
+/**
+ * Compares what the channel currently displays against the rate we published.
+ * Anything beyond the tolerance is stored as a mismatch and alerted on.
+ */
+export async function runRateParity(db: DB, connection: any, connector: any, ctx: ConnectorContext) {
+  if (typeof connector.fetchPublicRates !== "function") {
+    return { checked: 0, mismatches: 0, note: "This partner does not expose displayed rates." };
+  }
+  const published = (await buildRatePush(db, connection)).slice(0, 120);
+  if (published.length === 0) return { checked: 0, mismatches: 0, note: "Nothing published yet — map a rate plan first." };
+
+  const live: any[] = await connector.fetchPublicRates(ctx, published);
+  const liveMap = new Map(live.map((l) => [`${l.external_room_code}|${l.for_date}`, Number(l.price)]));
+  const tolerance = Number((connection.tax_settings as any)?.parity_tolerance_pct ?? 1);
+
+  const { data: maps } = await db
+    .from("ota_room_mappings")
+    .select("external_room_code, room_type_id")
+    .eq("connection_id", connection.id);
+  const typeOf = new Map((maps ?? []).map((m) => [m.external_room_code, m.room_type_id]));
+
+  const rows = published.map((p) => {
+    const channel = liveMap.get(`${p.external_room_code}|${p.for_date}`);
+    const delta = channel == null ? 0 : channel - p.price;
+    const deltaPct = channel == null || p.price === 0 ? 0 : (delta / p.price) * 100;
+    const mismatch = channel != null && Math.abs(deltaPct) > tolerance;
+    return {
+      connection_id: connection.id,
+      room_type_id: typeOf.get(p.external_room_code) ?? null,
+      external_room_code: p.external_room_code,
+      for_date: p.for_date,
+      published_price: p.price,
+      channel_price: channel ?? null,
+      delta,
+      delta_pct: Math.round(deltaPct * 100) / 100,
+      status: channel == null ? "unknown" : mismatch ? "mismatch" : "ok",
+      note: mismatch ? (delta < 0 ? "Channel is undercutting the published rate." : "Channel is selling above the published rate.") : null,
+    };
+  });
+
+  await db.from("ota_rate_parity_checks").insert(rows as never);
+  const mismatches = rows.filter((r) => r.status === "mismatch");
+  if (mismatches.length > 0) {
+    const worst = mismatches.reduce((a, b) => (Math.abs(b.delta_pct) > Math.abs(a.delta_pct) ? b : a));
+    await notifyStaff(db, "pricing_conflict", {
+      type: "ota.rate_parity",
+      title: `Rate parity mismatch · ${connection.label}`,
+      body: `${mismatches.length} date(s) out of parity. Worst: ${worst.for_date} shows ₹${worst.channel_price} vs ₹${worst.published_price} (${worst.delta_pct}%).`,
+      entity_type: "ota_connection",
+      entity_id: connection.id,
+    });
+  }
+  return { checked: rows.length, mismatches: mismatches.length };
+}
+
 const RATE_WINDOW_MS = 60_000;
 
 export async function runJob(db: DB, job: any) {
@@ -423,7 +635,12 @@ export async function runJob(db: DB, job: any) {
         const r = await ingestBooking(db, connection, b);
         summary[r.action] = (summary[r.action] ?? 0) + 1;
       }
-      return { pulled: bookings.length, ...summary };
+      // A sale here must shrink availability on every other channel right away.
+      let fanout = 0;
+      if (summary.created || summary.modified || summary.cancelled) {
+        fanout = await fanoutInventory(db, connection.id);
+      }
+      return { pulled: bookings.length, ...summary, fanout };
     }
     case "push_inventory": {
       const items = await buildInventoryPush(db, connection);
@@ -432,6 +649,8 @@ export async function runJob(db: DB, job: any) {
       await db.from("ota_inventory_overrides").update({ published_at: new Date().toISOString() } as never).is("published_at", null);
       return r;
     }
+    case "check_rate_parity":
+      return await runRateParity(db, connection, connector, ctx);
     case "push_rates": {
       const items = await buildRatePush(db, connection);
       if (items.length === 0) return { accepted: 0, note: "Nothing to push — map a rate plan first." };
@@ -545,6 +764,15 @@ export async function scheduleRecurring(db: DB) {
     if (s["pull_reservations"] !== false) kinds.push("pull_reservations");
     if (s["push_inventory"] !== false) kinds.push("push_inventory");
     if (s["push_rates"] !== false) kinds.push("push_rates");
+    if (s["check_rate_parity"] !== false) {
+      const sixHoursAgo = new Date(Date.now() - 6 * 3600_000).toISOString();
+      const { count: recent } = await db
+        .from("ota_rate_parity_checks")
+        .select("*", { count: "exact", head: true })
+        .eq("connection_id", c.id)
+        .gte("checked_at", sixHoursAgo);
+      if ((recent ?? 0) === 0) kinds.push("check_rate_parity");
+    }
     for (const kind of kinds) {
       const { count } = await db
         .from("ota_sync_jobs")

@@ -1038,6 +1038,111 @@ export type Database = {
         }
         Relationships: []
       }
+      ota_booking_conflicts: {
+        Row: {
+          auto_action: string | null
+          check_in: string | null
+          check_out: string | null
+          conflict_dates: string[]
+          connection_id: string | null
+          created_at: string
+          external_booking_id: string | null
+          guest_name: string | null
+          id: string
+          kind: string
+          metadata: Json
+          offered_room_id: string | null
+          ota_reservation_id: string | null
+          reservation_id: string | null
+          resolution: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          room_type_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          auto_action?: string | null
+          check_in?: string | null
+          check_out?: string | null
+          conflict_dates?: string[]
+          connection_id?: string | null
+          created_at?: string
+          external_booking_id?: string | null
+          guest_name?: string | null
+          id?: string
+          kind?: string
+          metadata?: Json
+          offered_room_id?: string | null
+          ota_reservation_id?: string | null
+          reservation_id?: string | null
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          room_type_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          auto_action?: string | null
+          check_in?: string | null
+          check_out?: string | null
+          conflict_dates?: string[]
+          connection_id?: string | null
+          created_at?: string
+          external_booking_id?: string | null
+          guest_name?: string | null
+          id?: string
+          kind?: string
+          metadata?: Json
+          offered_room_id?: string | null
+          ota_reservation_id?: string | null
+          reservation_id?: string | null
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          room_type_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ota_booking_conflicts_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "ota_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ota_booking_conflicts_offered_room_id_fkey"
+            columns: ["offered_room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ota_booking_conflicts_ota_reservation_id_fkey"
+            columns: ["ota_reservation_id"]
+            isOneToOne: false
+            referencedRelation: "ota_reservations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ota_booking_conflicts_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ota_booking_conflicts_room_type_id_fkey"
+            columns: ["room_type_id"]
+            isOneToOne: false
+            referencedRelation: "room_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ota_connections: {
         Row: {
           commission_pct: number
@@ -1270,6 +1375,66 @@ export type Database = {
           website?: string | null
         }
         Relationships: []
+      }
+      ota_rate_parity_checks: {
+        Row: {
+          channel_price: number | null
+          checked_at: string
+          connection_id: string
+          delta: number
+          delta_pct: number
+          external_room_code: string | null
+          for_date: string
+          id: string
+          note: string | null
+          published_price: number
+          room_type_id: string | null
+          status: string
+        }
+        Insert: {
+          channel_price?: number | null
+          checked_at?: string
+          connection_id: string
+          delta?: number
+          delta_pct?: number
+          external_room_code?: string | null
+          for_date: string
+          id?: string
+          note?: string | null
+          published_price?: number
+          room_type_id?: string | null
+          status?: string
+        }
+        Update: {
+          channel_price?: number | null
+          checked_at?: string
+          connection_id?: string
+          delta?: number
+          delta_pct?: number
+          external_room_code?: string | null
+          for_date?: string
+          id?: string
+          note?: string | null
+          published_price?: number
+          room_type_id?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ota_rate_parity_checks_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "ota_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ota_rate_parity_checks_room_type_id_fkey"
+            columns: ["room_type_id"]
+            isOneToOne: false
+            referencedRelation: "room_types"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       ota_rate_plan_mappings: {
         Row: {
@@ -2155,6 +2320,24 @@ export type Database = {
         Args: { _fy: string; _prefix: string }
         Returns: string
       }
+      ota_hold_inventory: {
+        Args: {
+          _check_in: string
+          _check_out: string
+          _room_type_id: string
+          _rooms?: number
+        }
+        Returns: Json
+      }
+      ota_release_inventory: {
+        Args: {
+          _check_in: string
+          _check_out: string
+          _room_type_id: string
+          _rooms?: number
+        }
+        Returns: Json
+      }
       role_rank: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: number
@@ -2203,6 +2386,7 @@ export type Database = {
         | "validate_credentials"
         | "refresh_token"
         | "test_sync"
+        | "check_rate_parity"
       ota_job_status: "queued" | "running" | "succeeded" | "failed" | "dead"
       ota_rule_kind:
         | "base"
@@ -2408,6 +2592,7 @@ export const Constants = {
         "validate_credentials",
         "refresh_token",
         "test_sync",
+        "check_rate_parity",
       ],
       ota_job_status: ["queued", "running", "succeeded", "failed", "dead"],
       ota_rule_kind: [

@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   listOtaConnections, listOtaEvents, updateOtaConnection, deleteOtaConnection,
   queueOtaJob, retryOtaJob, runOtaSyncNow, getOtaConnection,
+  otaSyncHealth, listOtaConflicts, resolveOtaConflict,
 } from "@/lib/ota.functions";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -17,8 +18,9 @@ import { useState } from "react";
 import { toast } from "sonner";
 import {
   Plug, RefreshCw, Play, Pause, Trash2, AlertTriangle, CheckCircle2, Store,
-  Boxes, Tags, RotateCcw, Activity, BarChart3,
+  Boxes, Tags, RotateCcw, Activity, BarChart3, ShieldAlert, Gauge, Timer,
 } from "lucide-react";
+import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/ota/")({
   head: () => ({
@@ -113,6 +115,8 @@ function OtaControlCenter() {
       <Tabs defaultValue="channels">
         <TabsList>
           <TabsTrigger value="channels">Channels</TabsTrigger>
+          <TabsTrigger value="health">Sync health (SLA)</TabsTrigger>
+          <TabsTrigger value="conflicts">Overbooking</TabsTrigger>
           <TabsTrigger value="activity">Sync activity</TabsTrigger>
         </TabsList>
 
@@ -188,6 +192,14 @@ function OtaControlCenter() {
               );
             })}
           </div>
+        </TabsContent>
+
+        <TabsContent value="health" className="mt-4">
+          <SlaPanel />
+        </TabsContent>
+
+        <TabsContent value="conflicts" className="mt-4">
+          <ConflictsPanel />
         </TabsContent>
 
         <TabsContent value="activity" className="mt-4">
@@ -306,5 +318,154 @@ function JobsDialog({ id, onClose, onChanged }: { id: string | null; onClose: ()
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function ms(v: number) {
+  if (!v) return "—";
+  return v < 1000 ? `${v} ms` : `${(v / 1000).toFixed(1)} s`;
+}
+
+function SlaPanel() {
+  const load = useServerFn(otaSyncHealth);
+  const [window, setWindow] = useState<"d1" | "d7">("d1");
+  const q = useQuery({ queryKey: ["ota-sla"], queryFn: () => load(), refetchInterval: 60_000 });
+  const d: any = q.data;
+  const o = d?.overall?.[window];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-2">
+        <Button size="sm" variant={window === "d1" ? "default" : "outline"} onClick={() => setWindow("d1")}>Last 24h</Button>
+        <Button size="sm" variant={window === "d7" ? "default" : "outline"} onClick={() => setWindow("d7")}>Last 7 days</Button>
+        <span className="ml-auto text-xs text-muted-foreground">{d ? `updated ${ago(d.generatedAt)}` : "loading…"}</span>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Kpi label="Sync jobs" value={o?.total ?? 0} icon={RefreshCw} />
+        <Kpi label="Succeeded" value={o?.succeeded ?? 0} icon={CheckCircle2} tone="text-emerald-600" />
+        <Kpi label="Failure rate %" value={o?.failure_rate_pct ?? 0} icon={AlertTriangle} tone={(o?.failure_rate_pct ?? 0) > 10 ? "text-destructive" : undefined} />
+        <div className="rounded-xl border bg-card p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs uppercase tracking-wide text-muted-foreground">Avg latency</span>
+            <Timer className="h-4 w-4 text-muted-foreground" />
+          </div>
+          <div className="mt-2 font-display text-2xl font-semibold">{ms(o?.avg_latency_ms ?? 0)}</div>
+          <div className="text-xs text-muted-foreground">p95 {ms(o?.p95_latency_ms ?? 0)}</div>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto rounded-xl border bg-card">
+        <Table>
+          <TableHeader><TableRow>
+            <TableHead>Channel</TableHead><TableHead>Last successful sync</TableHead>
+            <TableHead className="text-right">Jobs</TableHead><TableHead className="text-right">Failures</TableHead>
+            <TableHead className="text-right">Failure rate</TableHead><TableHead className="text-right">Avg latency</TableHead>
+            <TableHead className="text-right">p95</TableHead>
+          </TableRow></TableHeader>
+          <TableBody>
+            {(d?.channels ?? []).map((c: any) => {
+              const w = c[window];
+              const stale = c.minutes_since_success === null || c.minutes_since_success > 120;
+              return (
+                <TableRow key={c.connection_id}>
+                  <TableCell>
+                    <div className="font-medium">{c.name}</div>
+                    <div className="text-xs text-muted-foreground">{c.status} · {c.health}</div>
+                  </TableCell>
+                  <TableCell className={cn("text-sm", stale && "text-destructive")}>
+                    {ago(c.last_success_at)}
+                    {c.last_error && <div className="text-xs text-destructive">{c.last_error}</div>}
+                  </TableCell>
+                  <TableCell className="text-right text-sm">{w.total}</TableCell>
+                  <TableCell className="text-right text-sm">{w.failed}</TableCell>
+                  <TableCell className={cn("text-right text-sm", w.failure_rate_pct > 10 ? "text-destructive" : "text-muted-foreground")}>{w.failure_rate_pct}%</TableCell>
+                  <TableCell className="text-right text-sm">{ms(w.avg_latency_ms)}</TableCell>
+                  <TableCell className="text-right text-sm">{ms(w.p95_latency_ms)}</TableCell>
+                </TableRow>
+              );
+            })}
+            {(d?.channels ?? []).length === 0 && (
+              <TableRow><TableCell colSpan={7} className="py-8 text-center text-sm text-muted-foreground">No channels to measure yet.</TableCell></TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}
+
+function ConflictsPanel() {
+  const load = useServerFn(listOtaConflicts);
+  const resolve = useServerFn(resolveOtaConflict);
+  const qc = useQueryClient();
+  const [filter, setFilter] = useState<"open" | "all" | "resolved">("open");
+  const [note, setNote] = useState<Record<string, string>>({});
+  const q = useQuery({ queryKey: ["ota-conflicts", filter], queryFn: () => load({ data: { status: filter } }), refetchInterval: 30_000 });
+  const mut = useMutation({
+    mutationFn: (d: any) => resolve({ data: d }),
+    onSuccess: () => { toast.success("Conflict updated"); qc.invalidateQueries({ queryKey: ["ota-conflicts"] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const rows = (q.data ?? []) as any[];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-2">
+        {(["open", "resolved", "all"] as const).map((f) => (
+          <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)} className="capitalize">{f}</Button>
+        ))}
+        <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
+          <ShieldAlert className="h-3.5 w-3.5" /> Availability is locked per date before a booking is accepted; anything that still collides lands here.
+        </span>
+      </div>
+
+      {rows.length === 0 && (
+        <div className="rounded-xl border bg-card p-10 text-center text-sm text-muted-foreground">
+          No {filter === "all" ? "" : filter} overbooking conflicts. Inventory locks are holding.
+        </div>
+      )}
+
+      <div className="grid gap-3">
+        {rows.map((c) => (
+          <div key={c.id} className="rounded-xl border bg-card p-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-medium">{c.guest_name}</span>
+                  <Badge variant="secondary" className={c.status === "open" ? "bg-destructive/15 text-destructive" : c.status === "auto_cancelled" ? "bg-amber-500/15 text-amber-700" : "bg-emerald-500/15 text-emerald-700"}>
+                    {String(c.status).replace(/_/g, " ")}
+                  </Badge>
+                  <Badge variant="outline">{String(c.auto_action ?? "—").replace(/_/g, " ")}</Badge>
+                </div>
+                <div className="text-xs text-muted-foreground">
+                  {c.ota_connections?.label} · booking {c.external_booking_id} · {c.check_in} → {c.check_out} · {c.room_types?.name ?? "unmapped type"}
+                  {c.rooms?.number && ` · offered room ${c.rooms.number}`}
+                </div>
+                {(c.conflict_dates ?? []).length > 0 && (
+                  <div className="mt-1 text-xs text-destructive">Sold out on: {(c.conflict_dates as string[]).join(", ")}</div>
+                )}
+                {c.resolution && <div className="mt-1 text-xs text-muted-foreground">Resolution: {c.resolution}</div>}
+              </div>
+              <div className="text-xs text-muted-foreground">{ago(c.created_at)}</div>
+            </div>
+
+            {["open", "auto_cancelled"].includes(c.status) && (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <Input
+                  className="h-9 max-w-xs"
+                  placeholder="Resolution note (guest contacted, room swapped…)"
+                  value={note[c.id] ?? ""}
+                  onChange={(e) => setNote({ ...note, [c.id]: e.target.value })}
+                />
+                <Button size="sm" onClick={() => mut.mutate({ id: c.id, status: "relocated", resolution: note[c.id] || "Guest relocated" })}>Mark relocated</Button>
+                <Button size="sm" variant="outline" onClick={() => mut.mutate({ id: c.id, status: "resolved", resolution: note[c.id] || "Resolved manually" })}>Resolved</Button>
+                <Button size="sm" variant="ghost" onClick={() => mut.mutate({ id: c.id, status: "ignored", resolution: note[c.id] || "No action needed" })}>Ignore</Button>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

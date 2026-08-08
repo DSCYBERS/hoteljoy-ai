@@ -1,0 +1,2 @@
+REVOKE EXECUTE ON FUNCTION public.ota_hold_inventory(uuid, date, date, integer) FROM authenticated;
+REVOKE EXECUTE ON FUNCTION public.ota_release_inventory(uuid, date, date, integer) FROM authenticated;

@@ -1,72 +1,20 @@
 // Server-only connector framework. Every OTA partner is a plugin implementing
-// OtaConnector. Adding a certified partner = add a file here + register it below.
-// No core code changes are required.
+// OtaConnector. Adding a certified partner = drop one file into ./plugins
+// (named *.plugin.ts, exporting `connector`) — no core code changes required.
+import { ConnectorError } from "./connector-types";
+import type {
+  ConnectorContext,
+  ExternalRef,
+  InboundBooking,
+  InventoryPush,
+  OtaConnector,
+  PublicRate,
+  RatePush,
+} from "./connector-types";
+import { pluginConnectors } from "./plugins";
 
-export type InboundBooking = {
-  external_booking_id: string;
-  external_status: "new" | "modified" | "cancelled";
-  guest_name: string;
-  guest_email?: string | null;
-  guest_phone?: string | null;
-  check_in: string;
-  check_out: string;
-  rooms_count?: number;
-  adults?: number;
-  children?: number;
-  external_room_code?: string | null;
-  gross_amount: number;
-  currency?: string;
-  raw?: Record<string, unknown>;
-};
-
-export type ConnectorContext = {
-  connectionId: string;
-  credentials: Record<string, string>;
-  externalPropertyId: string | null;
-  commissionPct: number;
-  /** External booking ids already stored, used by simulators to modify/cancel. */
-  knownBookingIds: string[];
-};
-
-export type InventoryPush = {
-  external_room_code: string;
-  for_date: string;
-  available: number;
-  stop_sell: boolean;
-  closed_to_arrival: boolean;
-};
-
-export type RatePush = {
-  external_room_code: string;
-  external_rate_plan_code: string;
-  for_date: string;
-  price: number;
-  min_stay?: number | null;
-  max_stay?: number | null;
-};
-
-export type ExternalRef = { code: string; name: string };
-
-export interface OtaConnector {
-  slug: string;
-  validate(ctx: ConnectorContext): Promise<{ ok: boolean; message: string }>;
-  fetchProperties(ctx: ConnectorContext): Promise<ExternalRef[]>;
-  fetchRooms(ctx: ConnectorContext): Promise<ExternalRef[]>;
-  fetchRatePlans(ctx: ConnectorContext): Promise<ExternalRef[]>;
-  pullReservations(ctx: ConnectorContext): Promise<InboundBooking[]>;
-  pushInventory(ctx: ConnectorContext, items: InventoryPush[]): Promise<{ accepted: number }>;
-  pushRates(ctx: ConnectorContext, items: RatePush[]): Promise<{ accepted: number }>;
-}
-
-export class ConnectorError extends Error {
-  code: string;
-  retryable: boolean;
-  constructor(code: string, message: string, retryable = true) {
-    super(message);
-    this.code = code;
-    this.retryable = retryable;
-  }
-}
+export { ConnectorError };
+export type { ConnectorContext, ExternalRef, InboundBooking, InventoryPush, OtaConnector, PublicRate, RatePush };
 
 // ---------------------------------------------------------------- sandbox
 const FIRST = ["Aarav", "Diya", "Rohan", "Meera", "Kabir", "Ananya", "Vikram", "Isha", "Arjun", "Neha", "Liam", "Sofia"];
@@ -155,6 +103,14 @@ export const sandboxConnector: OtaConnector = {
     if (Math.random() < 0.05) throw new ConnectorError("SBX_429", "Rate limit exceeded — retry scheduled.", true);
     return { accepted: items.length };
   },
+  async fetchPublicRates(_ctx, published) {
+    // Storefront simulator: ~1 in 8 dates drifts out of parity.
+    return published.map<PublicRate>((p) => {
+      const drift = Math.random();
+      const factor = drift < 0.08 ? 0.9 : drift > 0.94 ? 1.07 : 1;
+      return { external_room_code: p.external_room_code, for_date: p.for_date, price: Math.round(p.price * factor) };
+    });
+  },
 };
 
 // ---------------------------------------------------------------- manual
@@ -239,6 +195,16 @@ export const genericRestConnector: OtaConnector = {
     await restCall(ctx, `/properties/${ctx.externalPropertyId}/rates`, { method: "POST", body: JSON.stringify({ items }) });
     return { accepted: items.length };
   },
+  async fetchPublicRates(ctx, published) {
+    const from = published.reduce((m, p) => (p.for_date < m ? p.for_date : m), published[0]?.for_date ?? "");
+    const to = published.reduce((m, p) => (p.for_date > m ? p.for_date : m), published[0]?.for_date ?? "");
+    const d = await restCall(ctx, `/properties/${ctx.externalPropertyId}/public-rates?from=${from}&to=${to}`);
+    return (d?.rates ?? []).map((r: any) => ({
+      external_room_code: String(r.external_room_code ?? r.room_code),
+      for_date: String(r.for_date ?? r.date),
+      price: Number(r.price ?? 0),
+    })) as PublicRate[];
+  },
 };
 
 // ---------------------------------------------------------------- registry
@@ -247,8 +213,14 @@ const REGISTRY: Record<string, OtaConnector> = {
   "manual-import": manualConnector,
   "travel-agency": manualConnector,
   "hotels-com": manualConnector,
+  // Auto-discovered plugin partners win over the built-ins above.
+  ...pluginConnectors,
 };
 
 export function getConnector(slug: string): OtaConnector {
   return REGISTRY[slug] ?? genericRestConnector;
+}
+
+export function registeredConnectorSlugs() {
+  return Object.keys(REGISTRY);
 }
