@@ -74,6 +74,7 @@ export const JOB_KIND_LABEL: Record<string, string> = {
   validate_credentials: "Validate credentials",
   refresh_token: "Refresh token",
   test_sync: "Test synchronisation",
+  check_rate_parity: "Rate parity check",
 };
 
 export const RULE_KIND_LABEL: Record<string, string> = {
