@@ -32,6 +32,7 @@ import { Route as AuthenticatedOtaMarketplaceRouteImport } from './routes/_authe
 import { Route as AuthenticatedOtaInventoryRouteImport } from './routes/_authenticated/ota.inventory'
 import { Route as AuthenticatedOtaConnectRouteImport } from './routes/_authenticated/ota.connect'
 import { Route as AuthenticatedOtaAnalyticsRouteImport } from './routes/_authenticated/ota.analytics'
+import { Route as AuthenticatedGuestsIdRouteImport } from './routes/_authenticated/guests.$id'
 import { Route as AuthenticatedDashboardCorporateRouteImport } from './routes/_authenticated/dashboard.corporate'
 import { Route as AuthenticatedCorporateCompaniesRouteImport } from './routes/_authenticated/corporate.companies'
 import { Route as AuthenticatedBillingInvoicesRouteImport } from './routes/_authenticated/billing.invoices'
@@ -160,6 +161,11 @@ const AuthenticatedOtaAnalyticsRoute =
     path: '/ota/analytics',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedGuestsIdRoute = AuthenticatedGuestsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AuthenticatedGuestsRoute,
+} as any)
 const AuthenticatedDashboardCorporateRoute =
   AuthenticatedDashboardCorporateRouteImport.update({
     id: '/corporate',
@@ -218,6 +224,7 @@ export interface FileRoutesByFullPath {
   '/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
   '/corporate/companies': typeof AuthenticatedCorporateCompaniesRouteWithChildren
   '/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
+  '/guests/$id': typeof AuthenticatedGuestsIdRoute
   '/ota/analytics': typeof AuthenticatedOtaAnalyticsRoute
   '/ota/connect': typeof AuthenticatedOtaConnectRoute
   '/ota/inventory': typeof AuthenticatedOtaInventoryRoute
@@ -248,6 +255,7 @@ export interface FileRoutesByTo {
   '/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
   '/corporate/companies': typeof AuthenticatedCorporateCompaniesRouteWithChildren
   '/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
+  '/guests/$id': typeof AuthenticatedGuestsIdRoute
   '/ota/analytics': typeof AuthenticatedOtaAnalyticsRoute
   '/ota/connect': typeof AuthenticatedOtaConnectRoute
   '/ota/inventory': typeof AuthenticatedOtaInventoryRoute
@@ -281,6 +289,7 @@ export interface FileRoutesById {
   '/_authenticated/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
   '/_authenticated/corporate/companies': typeof AuthenticatedCorporateCompaniesRouteWithChildren
   '/_authenticated/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
+  '/_authenticated/guests/$id': typeof AuthenticatedGuestsIdRoute
   '/_authenticated/ota/analytics': typeof AuthenticatedOtaAnalyticsRoute
   '/_authenticated/ota/connect': typeof AuthenticatedOtaConnectRoute
   '/_authenticated/ota/inventory': typeof AuthenticatedOtaInventoryRoute
@@ -314,6 +323,7 @@ export interface FileRouteTypes {
     | '/billing/invoices'
     | '/corporate/companies'
     | '/dashboard/corporate'
+    | '/guests/$id'
     | '/ota/analytics'
     | '/ota/connect'
     | '/ota/inventory'
@@ -344,6 +354,7 @@ export interface FileRouteTypes {
     | '/billing/invoices'
     | '/corporate/companies'
     | '/dashboard/corporate'
+    | '/guests/$id'
     | '/ota/analytics'
     | '/ota/connect'
     | '/ota/inventory'
@@ -376,6 +387,7 @@ export interface FileRouteTypes {
     | '/_authenticated/billing/invoices'
     | '/_authenticated/corporate/companies'
     | '/_authenticated/dashboard/corporate'
+    | '/_authenticated/guests/$id'
     | '/_authenticated/ota/analytics'
     | '/_authenticated/ota/connect'
     | '/_authenticated/ota/inventory'
@@ -565,6 +577,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOtaAnalyticsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/guests/$id': {
+      id: '/_authenticated/guests/$id'
+      path: '/$id'
+      fullPath: '/guests/$id'
+      preLoaderRoute: typeof AuthenticatedGuestsIdRouteImport
+      parentRoute: typeof AuthenticatedGuestsRoute
+    }
     '/_authenticated/dashboard/corporate': {
       id: '/_authenticated/dashboard/corporate'
       path: '/corporate'
@@ -632,10 +651,12 @@ const AuthenticatedDashboardRouteWithChildren =
   )
 
 interface AuthenticatedGuestsRouteChildren {
+  AuthenticatedGuestsIdRoute: typeof AuthenticatedGuestsIdRoute
   AuthenticatedGuestsIndexRoute: typeof AuthenticatedGuestsIndexRoute
 }
 
 const AuthenticatedGuestsRouteChildren: AuthenticatedGuestsRouteChildren = {
+  AuthenticatedGuestsIdRoute: AuthenticatedGuestsIdRoute,
   AuthenticatedGuestsIndexRoute: AuthenticatedGuestsIndexRoute,
 }
 
