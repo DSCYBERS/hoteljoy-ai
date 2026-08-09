@@ -173,7 +173,12 @@ export const createInvoice = createServerFn({ method: "POST" })
 
     const now = new Date();
     const fy = fyFor(now);
-    const { data: numRow, error: numErr } = await supabase.rpc("next_invoice_number", {
+    // Authorize the caller with their own (RLS-bound) session before using the
+    // trusted server client for gap-free sequence allocation.
+    const { data: canBill } = await supabase.rpc("has_min_role", { _user_id: userId, _min: "receptionist" });
+    if (!canBill) throw new Error("You do not have permission to issue invoices.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: numRow, error: numErr } = await supabaseAdmin.rpc("next_invoice_number", {
       _fy: fy, _prefix: settings.invoice_prefix,
     });
     if (numErr) throw numErr;
