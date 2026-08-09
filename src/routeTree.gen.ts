@@ -18,12 +18,12 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedRoomsRouteImport } from './routes/_authenticated/rooms'
 import { Route as AuthenticatedReservationsRouteImport } from './routes/_authenticated/reservations'
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
-import { Route as AuthenticatedGuestsRouteImport } from './routes/_authenticated/guests'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedAuditLogsRouteImport } from './routes/_authenticated/audit-logs'
 import { Route as AuthenticatedAiManagerRouteImport } from './routes/_authenticated/ai-manager'
 import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authenticated/staff.index'
 import { Route as AuthenticatedOtaIndexRouteImport } from './routes/_authenticated/ota.index'
+import { Route as AuthenticatedGuestsIndexRouteImport } from './routes/_authenticated/guests.index'
 import { Route as AuthenticatedStaffRolesRouteImport } from './routes/_authenticated/staff.roles'
 import { Route as AuthenticatedSettingsGstRouteImport } from './routes/_authenticated/settings.gst'
 import { Route as AuthenticatedOtaRatesRouteImport } from './routes/_authenticated/ota.rates'
@@ -31,6 +31,7 @@ import { Route as AuthenticatedOtaMarketplaceRouteImport } from './routes/_authe
 import { Route as AuthenticatedOtaInventoryRouteImport } from './routes/_authenticated/ota.inventory'
 import { Route as AuthenticatedOtaConnectRouteImport } from './routes/_authenticated/ota.connect'
 import { Route as AuthenticatedOtaAnalyticsRouteImport } from './routes/_authenticated/ota.analytics'
+import { Route as AuthenticatedGuestsIdRouteImport } from './routes/_authenticated/guests.$id'
 import { Route as AuthenticatedDashboardCorporateRouteImport } from './routes/_authenticated/dashboard.corporate'
 import { Route as AuthenticatedCorporateCompaniesRouteImport } from './routes/_authenticated/corporate.companies'
 import { Route as AuthenticatedBillingInvoicesRouteImport } from './routes/_authenticated/billing.invoices'
@@ -84,11 +85,6 @@ const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedGuestsRoute = AuthenticatedGuestsRouteImport.update({
-  id: '/guests',
-  path: '/guests',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -114,6 +110,12 @@ const AuthenticatedOtaIndexRoute = AuthenticatedOtaIndexRouteImport.update({
   path: '/ota/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedGuestsIndexRoute =
+  AuthenticatedGuestsIndexRouteImport.update({
+    id: '/guests/',
+    path: '/guests/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedStaffRolesRoute = AuthenticatedStaffRolesRouteImport.update({
   id: '/staff/roles',
   path: '/staff/roles',
@@ -153,6 +155,11 @@ const AuthenticatedOtaAnalyticsRoute =
     path: '/ota/analytics',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedGuestsIdRoute = AuthenticatedGuestsIdRouteImport.update({
+  id: '/guests/$id',
+  path: '/guests/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardCorporateRoute =
   AuthenticatedDashboardCorporateRouteImport.update({
     id: '/corporate',
@@ -202,7 +209,6 @@ export interface FileRoutesByFullPath {
   '/ai-manager': typeof AuthenticatedAiManagerRoute
   '/audit-logs': typeof AuthenticatedAuditLogsRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
-  '/guests': typeof AuthenticatedGuestsRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/reservations': typeof AuthenticatedReservationsRoute
   '/rooms': typeof AuthenticatedRoomsRoute
@@ -211,6 +217,7 @@ export interface FileRoutesByFullPath {
   '/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
   '/corporate/companies': typeof AuthenticatedCorporateCompaniesRouteWithChildren
   '/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
+  '/guests/$id': typeof AuthenticatedGuestsIdRoute
   '/ota/analytics': typeof AuthenticatedOtaAnalyticsRoute
   '/ota/connect': typeof AuthenticatedOtaConnectRoute
   '/ota/inventory': typeof AuthenticatedOtaInventoryRoute
@@ -218,6 +225,7 @@ export interface FileRoutesByFullPath {
   '/ota/rates': typeof AuthenticatedOtaRatesRoute
   '/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
+  '/guests/': typeof AuthenticatedGuestsIndexRoute
   '/ota/': typeof AuthenticatedOtaIndexRoute
   '/staff/': typeof AuthenticatedStaffIndexRoute
   '/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
@@ -232,7 +240,6 @@ export interface FileRoutesByTo {
   '/ai-manager': typeof AuthenticatedAiManagerRoute
   '/audit-logs': typeof AuthenticatedAuditLogsRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
-  '/guests': typeof AuthenticatedGuestsRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/reservations': typeof AuthenticatedReservationsRoute
   '/rooms': typeof AuthenticatedRoomsRoute
@@ -241,6 +248,7 @@ export interface FileRoutesByTo {
   '/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
   '/corporate/companies': typeof AuthenticatedCorporateCompaniesRouteWithChildren
   '/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
+  '/guests/$id': typeof AuthenticatedGuestsIdRoute
   '/ota/analytics': typeof AuthenticatedOtaAnalyticsRoute
   '/ota/connect': typeof AuthenticatedOtaConnectRoute
   '/ota/inventory': typeof AuthenticatedOtaInventoryRoute
@@ -248,6 +256,7 @@ export interface FileRoutesByTo {
   '/ota/rates': typeof AuthenticatedOtaRatesRoute
   '/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
+  '/guests': typeof AuthenticatedGuestsIndexRoute
   '/ota': typeof AuthenticatedOtaIndexRoute
   '/staff': typeof AuthenticatedStaffIndexRoute
   '/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
@@ -264,7 +273,6 @@ export interface FileRoutesById {
   '/_authenticated/ai-manager': typeof AuthenticatedAiManagerRoute
   '/_authenticated/audit-logs': typeof AuthenticatedAuditLogsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
-  '/_authenticated/guests': typeof AuthenticatedGuestsRoute
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
   '/_authenticated/reservations': typeof AuthenticatedReservationsRoute
   '/_authenticated/rooms': typeof AuthenticatedRoomsRoute
@@ -273,6 +281,7 @@ export interface FileRoutesById {
   '/_authenticated/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
   '/_authenticated/corporate/companies': typeof AuthenticatedCorporateCompaniesRouteWithChildren
   '/_authenticated/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
+  '/_authenticated/guests/$id': typeof AuthenticatedGuestsIdRoute
   '/_authenticated/ota/analytics': typeof AuthenticatedOtaAnalyticsRoute
   '/_authenticated/ota/connect': typeof AuthenticatedOtaConnectRoute
   '/_authenticated/ota/inventory': typeof AuthenticatedOtaInventoryRoute
@@ -280,6 +289,7 @@ export interface FileRoutesById {
   '/_authenticated/ota/rates': typeof AuthenticatedOtaRatesRoute
   '/_authenticated/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/_authenticated/staff/roles': typeof AuthenticatedStaffRolesRoute
+  '/_authenticated/guests/': typeof AuthenticatedGuestsIndexRoute
   '/_authenticated/ota/': typeof AuthenticatedOtaIndexRoute
   '/_authenticated/staff/': typeof AuthenticatedStaffIndexRoute
   '/_authenticated/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
@@ -296,7 +306,6 @@ export interface FileRouteTypes {
     | '/ai-manager'
     | '/audit-logs'
     | '/dashboard'
-    | '/guests'
     | '/reports'
     | '/reservations'
     | '/rooms'
@@ -305,6 +314,7 @@ export interface FileRouteTypes {
     | '/billing/invoices'
     | '/corporate/companies'
     | '/dashboard/corporate'
+    | '/guests/$id'
     | '/ota/analytics'
     | '/ota/connect'
     | '/ota/inventory'
@@ -312,6 +322,7 @@ export interface FileRouteTypes {
     | '/ota/rates'
     | '/settings/gst'
     | '/staff/roles'
+    | '/guests/'
     | '/ota/'
     | '/staff/'
     | '/billing/invoices/$id'
@@ -326,7 +337,6 @@ export interface FileRouteTypes {
     | '/ai-manager'
     | '/audit-logs'
     | '/dashboard'
-    | '/guests'
     | '/reports'
     | '/reservations'
     | '/rooms'
@@ -335,6 +345,7 @@ export interface FileRouteTypes {
     | '/billing/invoices'
     | '/corporate/companies'
     | '/dashboard/corporate'
+    | '/guests/$id'
     | '/ota/analytics'
     | '/ota/connect'
     | '/ota/inventory'
@@ -342,6 +353,7 @@ export interface FileRouteTypes {
     | '/ota/rates'
     | '/settings/gst'
     | '/staff/roles'
+    | '/guests'
     | '/ota'
     | '/staff'
     | '/billing/invoices/$id'
@@ -357,7 +369,6 @@ export interface FileRouteTypes {
     | '/_authenticated/ai-manager'
     | '/_authenticated/audit-logs'
     | '/_authenticated/dashboard'
-    | '/_authenticated/guests'
     | '/_authenticated/reports'
     | '/_authenticated/reservations'
     | '/_authenticated/rooms'
@@ -366,6 +377,7 @@ export interface FileRouteTypes {
     | '/_authenticated/billing/invoices'
     | '/_authenticated/corporate/companies'
     | '/_authenticated/dashboard/corporate'
+    | '/_authenticated/guests/$id'
     | '/_authenticated/ota/analytics'
     | '/_authenticated/ota/connect'
     | '/_authenticated/ota/inventory'
@@ -373,6 +385,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ota/rates'
     | '/_authenticated/settings/gst'
     | '/_authenticated/staff/roles'
+    | '/_authenticated/guests/'
     | '/_authenticated/ota/'
     | '/_authenticated/staff/'
     | '/_authenticated/billing/invoices/$id'
@@ -456,13 +469,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReportsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/guests': {
-      id: '/_authenticated/guests'
-      path: '/guests'
-      fullPath: '/guests'
-      preLoaderRoute: typeof AuthenticatedGuestsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -496,6 +502,13 @@ declare module '@tanstack/react-router' {
       path: '/ota'
       fullPath: '/ota/'
       preLoaderRoute: typeof AuthenticatedOtaIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/guests/': {
+      id: '/_authenticated/guests/'
+      path: '/guests'
+      fullPath: '/guests/'
+      preLoaderRoute: typeof AuthenticatedGuestsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/staff/roles': {
@@ -545,6 +558,13 @@ declare module '@tanstack/react-router' {
       path: '/ota/analytics'
       fullPath: '/ota/analytics'
       preLoaderRoute: typeof AuthenticatedOtaAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/guests/$id': {
+      id: '/_authenticated/guests/$id'
+      path: '/guests/$id'
+      fullPath: '/guests/$id'
+      preLoaderRoute: typeof AuthenticatedGuestsIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard/corporate': {
@@ -659,19 +679,20 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAiManagerRoute: typeof AuthenticatedAiManagerRoute
   AuthenticatedAuditLogsRoute: typeof AuthenticatedAuditLogsRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRouteWithChildren
-  AuthenticatedGuestsRoute: typeof AuthenticatedGuestsRoute
   AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
   AuthenticatedReservationsRoute: typeof AuthenticatedReservationsRoute
   AuthenticatedRoomsRoute: typeof AuthenticatedRoomsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRouteWithChildren
   AuthenticatedBillingInvoicesRoute: typeof AuthenticatedBillingInvoicesRouteWithChildren
   AuthenticatedCorporateCompaniesRoute: typeof AuthenticatedCorporateCompaniesRouteWithChildren
+  AuthenticatedGuestsIdRoute: typeof AuthenticatedGuestsIdRoute
   AuthenticatedOtaAnalyticsRoute: typeof AuthenticatedOtaAnalyticsRoute
   AuthenticatedOtaConnectRoute: typeof AuthenticatedOtaConnectRoute
   AuthenticatedOtaInventoryRoute: typeof AuthenticatedOtaInventoryRoute
   AuthenticatedOtaMarketplaceRoute: typeof AuthenticatedOtaMarketplaceRoute
   AuthenticatedOtaRatesRoute: typeof AuthenticatedOtaRatesRoute
   AuthenticatedStaffRolesRoute: typeof AuthenticatedStaffRolesRoute
+  AuthenticatedGuestsIndexRoute: typeof AuthenticatedGuestsIndexRoute
   AuthenticatedOtaIndexRoute: typeof AuthenticatedOtaIndexRoute
   AuthenticatedStaffIndexRoute: typeof AuthenticatedStaffIndexRoute
 }
@@ -680,7 +701,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAiManagerRoute: AuthenticatedAiManagerRoute,
   AuthenticatedAuditLogsRoute: AuthenticatedAuditLogsRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRouteWithChildren,
-  AuthenticatedGuestsRoute: AuthenticatedGuestsRoute,
   AuthenticatedReportsRoute: AuthenticatedReportsRoute,
   AuthenticatedReservationsRoute: AuthenticatedReservationsRoute,
   AuthenticatedRoomsRoute: AuthenticatedRoomsRoute,
@@ -689,12 +709,14 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedBillingInvoicesRouteWithChildren,
   AuthenticatedCorporateCompaniesRoute:
     AuthenticatedCorporateCompaniesRouteWithChildren,
+  AuthenticatedGuestsIdRoute: AuthenticatedGuestsIdRoute,
   AuthenticatedOtaAnalyticsRoute: AuthenticatedOtaAnalyticsRoute,
   AuthenticatedOtaConnectRoute: AuthenticatedOtaConnectRoute,
   AuthenticatedOtaInventoryRoute: AuthenticatedOtaInventoryRoute,
   AuthenticatedOtaMarketplaceRoute: AuthenticatedOtaMarketplaceRoute,
   AuthenticatedOtaRatesRoute: AuthenticatedOtaRatesRoute,
   AuthenticatedStaffRolesRoute: AuthenticatedStaffRolesRoute,
+  AuthenticatedGuestsIndexRoute: AuthenticatedGuestsIndexRoute,
   AuthenticatedOtaIndexRoute: AuthenticatedOtaIndexRoute,
   AuthenticatedStaffIndexRoute: AuthenticatedStaffIndexRoute,
 }
@@ -714,13 +736,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

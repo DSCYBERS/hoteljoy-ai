@@ -409,6 +409,8 @@ export type Database = {
       }
       guests: {
         Row: {
+          company_contact_id: string | null
+          company_id: string | null
           created_at: string
           email: string | null
           full_name: string
@@ -425,6 +427,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          company_contact_id?: string | null
+          company_id?: string | null
           created_at?: string
           email?: string | null
           full_name: string
@@ -441,6 +445,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          company_contact_id?: string | null
+          company_id?: string | null
           created_at?: string
           email?: string | null
           full_name?: string
@@ -456,7 +462,22 @@ export type Database = {
           preferences?: Json
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "guests_company_contact_id_fkey"
+            columns: ["company_contact_id"]
+            isOneToOne: false
+            referencedRelation: "company_contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guests_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       hotel_settings: {
         Row: {
