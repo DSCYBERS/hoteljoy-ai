@@ -23,7 +23,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { AlertCircle, Ban, Crown, MoreHorizontal, Pencil, Plus, Search, UserRound } from "lucide-react";
 
-export const Route = createFileRoute("/_authenticated/guests")({
+export const Route = createFileRoute("/_authenticated/guests/")({
   component: GuestsPage,
   head: () => ({
     meta: [
