@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   Building2, LayoutDashboard, Users, ShieldCheck, ScrollText,
   BedDouble, UserRound, CalendarDays, Settings, LogOut, Menu, Sparkles,
-  Receipt, Percent, Briefcase, BarChart3, LineChart, Plug,
+  Receipt, Percent, Briefcase, BarChart3, LineChart, Plug, TrendingUp,
 } from "lucide-react";
 import { NotificationBell } from "./notification-bell";
 import { AiChatFloating } from "./ai-chat-floating";
@@ -25,6 +25,7 @@ const NAV: NavItem[] = [
   { to: "/guests", label: "Guests", icon: UserRound, minRole: "receptionist" },
   { to: "/billing/invoices", label: "Invoices", icon: Receipt, minRole: "receptionist" },
   { to: "/corporate/companies", label: "Corporate", icon: Briefcase, minRole: "receptionist" },
+  { to: "/revenue", label: "Revenue", icon: TrendingUp, minRole: "general_manager" },
   { to: "/ota", label: "OTA Channels", icon: Plug, minRole: "general_manager" },
   { to: "/dashboard/corporate", label: "Corporate KPIs", icon: LineChart, minRole: "accountant" },
   { to: "/reports", label: "Reports", icon: BarChart3, minRole: "accountant" },

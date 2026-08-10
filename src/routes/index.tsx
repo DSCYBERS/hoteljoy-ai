@@ -18,6 +18,7 @@ function Landing() {
             <span className="font-display text-lg font-semibold">AI Hotel OS</span>
           </div>
           <div className="flex gap-2">
+            <Button asChild variant="ghost"><Link to="/book">Book a room</Link></Button>
             <Button asChild variant="ghost"><Link to="/auth">Sign in</Link></Button>
             <Button asChild><Link to="/auth">Get started</Link></Button>
           </div>
@@ -37,6 +38,7 @@ function Landing() {
           </p>
           <div className="mt-8 flex justify-center gap-3">
             <Button asChild size="lg"><Link to="/auth">Open the dashboard</Link></Button>
+            <Button asChild size="lg" variant="outline"><Link to="/book">Book direct</Link></Button>
           </div>
         </section>
 

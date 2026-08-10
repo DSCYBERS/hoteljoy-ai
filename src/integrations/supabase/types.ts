@@ -2008,10 +2008,13 @@ export type Database = {
       }
       reservations: {
         Row: {
+          adults: number
           billing_instructions: string | null
+          booking_reference: string | null
           booking_type: string
           check_in: string
           check_out: string
+          children: number
           company_id: string | null
           cost_center: string | null
           created_at: string
@@ -2024,15 +2027,20 @@ export type Database = {
           notes: string | null
           po_number: string | null
           room_id: string | null
+          room_type_id: string | null
+          source: string
           status: Database["public"]["Enums"]["reservation_status"]
           total: number
           updated_at: string
         }
         Insert: {
+          adults?: number
           billing_instructions?: string | null
+          booking_reference?: string | null
           booking_type?: string
           check_in: string
           check_out: string
+          children?: number
           company_id?: string | null
           cost_center?: string | null
           created_at?: string
@@ -2045,15 +2053,20 @@ export type Database = {
           notes?: string | null
           po_number?: string | null
           room_id?: string | null
+          room_type_id?: string | null
+          source?: string
           status?: Database["public"]["Enums"]["reservation_status"]
           total?: number
           updated_at?: string
         }
         Update: {
+          adults?: number
           billing_instructions?: string | null
+          booking_reference?: string | null
           booking_type?: string
           check_in?: string
           check_out?: string
+          children?: number
           company_id?: string | null
           cost_center?: string | null
           created_at?: string
@@ -2066,6 +2079,8 @@ export type Database = {
           notes?: string | null
           po_number?: string | null
           room_id?: string | null
+          room_type_id?: string | null
+          source?: string
           status?: Database["public"]["Enums"]["reservation_status"]
           total?: number
           updated_at?: string
@@ -2090,6 +2105,13 @@ export type Database = {
             columns: ["room_id"]
             isOneToOne: false
             referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reservations_room_type_id_fkey"
+            columns: ["room_type_id"]
+            isOneToOne: false
+            referencedRelation: "room_types"
             referencedColumns: ["id"]
           },
         ]
@@ -2147,6 +2169,112 @@ export type Database = {
             columns: ["room_id"]
             isOneToOne: false
             referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      revenue_recommendations: {
+        Row: {
+          applied_at: string | null
+          applied_by: string | null
+          created_at: string
+          current_price: number
+          for_date: string
+          id: string
+          occupancy_pct: number
+          pace_delta: number
+          reason: string
+          recommended_price: number
+          room_type_id: string
+          source: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          applied_at?: string | null
+          applied_by?: string | null
+          created_at?: string
+          current_price: number
+          for_date: string
+          id?: string
+          occupancy_pct?: number
+          pace_delta?: number
+          reason: string
+          recommended_price: number
+          room_type_id: string
+          source?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          applied_at?: string | null
+          applied_by?: string | null
+          created_at?: string
+          current_price?: number
+          for_date?: string
+          id?: string
+          occupancy_pct?: number
+          pace_delta?: number
+          reason?: string
+          recommended_price?: number
+          room_type_id?: string
+          source?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "revenue_recommendations_room_type_id_fkey"
+            columns: ["room_type_id"]
+            isOneToOne: false
+            referencedRelation: "room_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      revenue_settings: {
+        Row: {
+          aggressiveness: number
+          auto_publish: boolean
+          created_at: string
+          enabled: boolean
+          id: string
+          max_price: number
+          min_price: number
+          room_type_id: string
+          target_occupancy: number
+          updated_at: string
+        }
+        Insert: {
+          aggressiveness?: number
+          auto_publish?: boolean
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          max_price?: number
+          min_price?: number
+          room_type_id: string
+          target_occupancy?: number
+          updated_at?: string
+        }
+        Update: {
+          aggressiveness?: number
+          auto_publish?: boolean
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          max_price?: number
+          min_price?: number
+          room_type_id?: string
+          target_occupancy?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "revenue_settings_room_type_id_fkey"
+            columns: ["room_type_id"]
+            isOneToOne: true
+            referencedRelation: "room_types"
             referencedColumns: ["id"]
           },
         ]
@@ -2319,6 +2447,24 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_direct_booking: {
+        Args: {
+          _adults?: number
+          _check_in: string
+          _check_out: string
+          _children?: number
+          _email: string
+          _full_name: string
+          _notes?: string
+          _phone: string
+          _room_type_id: string
+        }
+        Returns: Json
+      }
+      effective_nightly_price: {
+        Args: { _for_date: string; _room_type_id: string }
+        Returns: number
+      }
       has_min_role: {
         Args: {
           _min: Database["public"]["Enums"]["app_role"]
@@ -2358,6 +2504,20 @@ export type Database = {
           _rooms?: number
         }
         Returns: Json
+      }
+      public_availability: {
+        Args: { _check_in: string; _check_out: string; _guests?: number }
+        Returns: {
+          available: number
+          base_price: number
+          capacity: number
+          description: string
+          name: string
+          nightly_price: number
+          nights: number
+          room_type_id: string
+          total: number
+        }[]
       }
       role_rank: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
