@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
+import { DeskBookingDialog } from "@/components/booking/desk-booking-dialog";
 
 
 export const Route = createFileRoute("/_authenticated/reservations")({
@@ -55,11 +56,14 @@ function ReservationsPage() {
     <div>
       <PageHeader title="Reservations" description="Bookings across your rooms."
         actions={
+          <div className="flex flex-wrap gap-2">
+          <DeskBookingDialog />
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild><Button><Plus className="mr-2 h-4 w-4" /> New booking</Button></DialogTrigger>
             <ResForm guests={guestList ?? []} rooms={roomList ?? []} companies={companyList ?? []} onSubmit={(d) => mut.mutate(d)} loading={mut.isPending} />
 
           </Dialog>
+          </div>
         }
       />
       <div className="rounded-xl border bg-card overflow-x-auto">
@@ -67,7 +71,7 @@ function ReservationsPage() {
           <TableHeader><TableRow>
             <TableHead>Guest</TableHead><TableHead>Room</TableHead>
             <TableHead>Check-in</TableHead><TableHead>Check-out</TableHead>
-            <TableHead>Total</TableHead><TableHead>Status</TableHead>
+            <TableHead>Total</TableHead><TableHead>Source</TableHead><TableHead>Status</TableHead>
           </TableRow></TableHeader>
           <TableBody>
             {(data ?? []).map((r: any) => (
@@ -76,7 +80,8 @@ function ReservationsPage() {
                 <TableCell>{r.rooms?.number ?? "—"}</TableCell>
                 <TableCell>{r.check_in}</TableCell>
                 <TableCell>{r.check_out}</TableCell>
-                <TableCell>${Number(r.total).toFixed(2)}</TableCell>
+                <TableCell>₹{Number(r.total).toLocaleString("en-IN")}</TableCell>
+                <TableCell className="capitalize text-xs text-muted-foreground">{String(r.source ?? "front_desk").replace(/_/g, " ")}{r.booking_reference ? ` · ${r.booking_reference}` : ""}</TableCell>
                 <TableCell><Badge className={S_CLASS[r.status]}>{r.status.replace("_", " ")}</Badge></TableCell>
               </TableRow>
             ))}
