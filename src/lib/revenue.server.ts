@@ -55,7 +55,7 @@ export function channelOf(r: { source?: string | null; booking_type?: string | n
   return "Front desk";
 }
 
-async function applyPrice(db: any, userId: string, roomTypeId: string, forDate: string, price: number, mode: string) {
+export async function applyPrice(db: any, userId: string, roomTypeId: string, forDate: string, price: number, mode: string) {
   const name = `Revenue engine ${forDate}`;
   const { data: existing } = await db
     .from("ota_rate_rules")
@@ -75,7 +75,7 @@ async function applyPrice(db: any, userId: string, roomTypeId: string, forDate: 
   return mode;
 }
 
-async function pushRates(db: any, userId: string) {
+export async function pushRates(db: any, userId: string) {
   const { enqueueJob, processDueJobs } = await import("./ota/sync.server");
   const { data: conns } = await db.from("ota_connections").select("id, sync_settings").eq("status", "connected");
   for (const c of conns ?? []) {
