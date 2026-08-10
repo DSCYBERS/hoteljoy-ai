@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { writeAudit } from "./audit.server";
+import { applyPrice, pushRates } from "./revenue.server";
 
 const uuid = z.string().uuid();
 
@@ -295,36 +296,6 @@ export const decideRecommendation = createServerFn({ method: "POST" })
     });
     return { ok: true };
   });
-
-async function applyPrice(db: any, userId: string, roomTypeId: string, forDate: string, price: number, mode: string) {
-  const name = `Revenue engine ${forDate}`;
-  const { data: existing } = await db
-    .from("ota_rate_rules")
-    .select("id")
-    .eq("kind", "promotional")
-    .eq("room_type_id", roomTypeId)
-    .eq("start_date", forDate)
-    .eq("end_date", forDate)
-    .maybeSingle();
-  const payload = {
-    name, kind: "promotional", room_type_id: roomTypeId, connection_id: null,
-    start_date: forDate, end_date: forDate, days_of_week: [], adjustment_type: "amount",
-    adjustment_value: 0, fixed_price: price, priority: 90, active: true, created_by: userId,
-  };
-  if (existing?.id) await db.from("ota_rate_rules").update(payload).eq("id", existing.id);
-  else await db.from("ota_rate_rules").insert(payload);
-  return mode;
-}
-
-async function pushRates(db: any, userId: string) {
-  const { enqueueJob, processDueJobs } = await import("./ota/sync.server");
-  const { data: conns } = await db.from("ota_connections").select("id, sync_settings").eq("status", "connected");
-  for (const c of conns ?? []) {
-    if ((c.sync_settings as any)?.push_rates === false) continue;
-    await enqueueJob(db, c.id, "push_rates", {}, userId);
-  }
-  await processDueJobs(db, 20);
-}
 
 // --------------------------------------------------------------- AI advisor
 export const revenueAiAdvice = createServerFn({ method: "POST" })
