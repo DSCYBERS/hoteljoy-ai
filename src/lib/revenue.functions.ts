@@ -2,7 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { writeAudit } from "./audit.server";
-import { applyPrice, pushRates } from "./revenue.server";
 
 const uuid = z.string().uuid();
 
@@ -160,7 +159,7 @@ export const generateRecommendations = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ days: z.number().int().min(7).max(90).default(30) }).parse(d ?? {}))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { recommendPrice, isoDay, nightsBetween } = await import("./revenue.server");
+    const { recommendPrice, isoDay, applyPrice, pushRates } = await import("./revenue.server");
 
     const [{ data: types }, { data: settings }, { data: rooms }, { data: res }] = await Promise.all([
       supabase.from("room_types").select("id,name,base_price"),
@@ -277,6 +276,7 @@ export const decideRecommendation = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ id: uuid, action: z.enum(["apply", "dismiss"]) }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    const { applyPrice, pushRates } = await import("./revenue.server");
     const { data: rec, error } = await supabase.from("revenue_recommendations").select("*").eq("id", data.id).single();
     if (error) throw error;
     if (data.action === "apply") {
