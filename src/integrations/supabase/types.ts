@@ -1020,6 +1020,153 @@ export type Database = {
           },
         ]
       }
+      market_event_scans: {
+        Row: {
+          city: string
+          created_at: string
+          error: string | null
+          events_found: number
+          events_new: number
+          id: string
+          model: string | null
+          ran_by: string | null
+          status: string
+        }
+        Insert: {
+          city?: string
+          created_at?: string
+          error?: string | null
+          events_found?: number
+          events_new?: number
+          id?: string
+          model?: string | null
+          ran_by?: string | null
+          status?: string
+        }
+        Update: {
+          city?: string
+          created_at?: string
+          error?: string | null
+          events_found?: number
+          events_new?: number
+          id?: string
+          model?: string | null
+          ran_by?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      market_events: {
+        Row: {
+          applied_at: string | null
+          applied_by: string | null
+          category: string
+          city: string
+          created_at: string
+          created_by: string | null
+          demand_level: string
+          end_date: string
+          expected_attendance: number | null
+          id: string
+          impact_score: number
+          is_manual: boolean
+          source_name: string | null
+          source_url: string | null
+          start_date: string
+          status: string
+          suggested_multiplier: number
+          summary: string | null
+          title: string
+          updated_at: string
+          venue: string | null
+        }
+        Insert: {
+          applied_at?: string | null
+          applied_by?: string | null
+          category?: string
+          city?: string
+          created_at?: string
+          created_by?: string | null
+          demand_level?: string
+          end_date: string
+          expected_attendance?: number | null
+          id?: string
+          impact_score?: number
+          is_manual?: boolean
+          source_name?: string | null
+          source_url?: string | null
+          start_date: string
+          status?: string
+          suggested_multiplier?: number
+          summary?: string | null
+          title: string
+          updated_at?: string
+          venue?: string | null
+        }
+        Update: {
+          applied_at?: string | null
+          applied_by?: string | null
+          category?: string
+          city?: string
+          created_at?: string
+          created_by?: string | null
+          demand_level?: string
+          end_date?: string
+          expected_attendance?: number | null
+          id?: string
+          impact_score?: number
+          is_manual?: boolean
+          source_name?: string | null
+          source_url?: string | null
+          start_date?: string
+          status?: string
+          suggested_multiplier?: number
+          summary?: string | null
+          title?: string
+          updated_at?: string
+          venue?: string | null
+        }
+        Relationships: []
+      }
+      market_settings: {
+        Row: {
+          auto_scan_enabled: boolean
+          city: string
+          country: string
+          created_at: string
+          id: string
+          last_scan_at: string | null
+          notify_min_impact: number
+          singleton: boolean
+          state: string | null
+          updated_at: string
+        }
+        Insert: {
+          auto_scan_enabled?: boolean
+          city?: string
+          country?: string
+          created_at?: string
+          id?: string
+          last_scan_at?: string | null
+          notify_min_impact?: number
+          singleton?: boolean
+          state?: string | null
+          updated_at?: string
+        }
+        Update: {
+          auto_scan_enabled?: boolean
+          city?: string
+          country?: string
+          created_at?: string
+          id?: string
+          last_scan_at?: string | null
+          notify_min_impact?: number
+          singleton?: boolean
+          state?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           body: string | null
@@ -2616,12 +2763,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2645,11 +2792,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2670,11 +2817,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2695,11 +2842,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2712,11 +2859,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
