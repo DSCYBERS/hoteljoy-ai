@@ -407,6 +407,95 @@ export type Database = {
         }
         Relationships: []
       }
+      folio_charges: {
+        Row: {
+          amount: number
+          category: string
+          charge_date: string
+          created_at: string
+          description: string
+          guest_id: string | null
+          hsn_sac: string
+          id: string
+          invoice_id: string | null
+          notes: string | null
+          posted_by: string | null
+          quantity: number
+          rate: number
+          reservation_id: string
+          service_id: string | null
+          unit_price: number
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          category?: string
+          charge_date?: string
+          created_at?: string
+          description: string
+          guest_id?: string | null
+          hsn_sac?: string
+          id?: string
+          invoice_id?: string | null
+          notes?: string | null
+          posted_by?: string | null
+          quantity?: number
+          rate?: number
+          reservation_id: string
+          service_id?: string | null
+          unit_price?: number
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          charge_date?: string
+          created_at?: string
+          description?: string
+          guest_id?: string | null
+          hsn_sac?: string
+          id?: string
+          invoice_id?: string | null
+          notes?: string | null
+          posted_by?: string | null
+          quantity?: number
+          rate?: number
+          reservation_id?: string
+          service_id?: string | null
+          unit_price?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "folio_charges_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "guests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "folio_charges_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "folio_charges_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "folio_charges_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "service_catalog"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guests: {
         Row: {
           company_contact_id: string | null
@@ -2042,6 +2131,7 @@ export type Database = {
           discount: number
           id: string
           method: string
+          notes: string | null
           received_by: string | null
           reference: string | null
           reservation_id: string | null
@@ -2056,6 +2146,7 @@ export type Database = {
           discount?: number
           id?: string
           method: string
+          notes?: string | null
           received_by?: string | null
           reference?: string | null
           reservation_id?: string | null
@@ -2070,6 +2161,7 @@ export type Database = {
           discount?: number
           id?: string
           method?: string
+          notes?: string | null
           received_by?: string | null
           reference?: string | null
           reservation_id?: string | null
