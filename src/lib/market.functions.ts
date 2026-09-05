@@ -102,7 +102,7 @@ export const scanCityEvents = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase: db, userId } = context;
-    const { data: allowed } = await db.rpc("has_min_role", { _user_id: userId, _role: "general_manager" });
+    const { data: allowed } = await db.rpc("has_min_role", { _user_id: userId, _min: "general_manager" });
     if (!allowed) throw new Error("Only a General Manager or above can run a market scan.");
 
     const { data: settings } = await db.from("market_settings").select("*").limit(1).maybeSingle();
@@ -339,7 +339,7 @@ export const applyEventPricing = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase: db, userId } = context;
-    const { data: allowed } = await db.rpc("has_min_role", { _user_id: userId, _role: "general_manager" });
+    const { data: allowed } = await db.rpc("has_min_role", { _user_id: userId, _min: "general_manager" });
     if (!allowed) throw new Error("Only a General Manager or above can publish rates.");
 
     const { data: event, error: evErr } = await db.from("market_events").select("*").eq("id", data.id).maybeSingle();
