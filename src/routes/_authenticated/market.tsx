@@ -274,7 +274,7 @@ function EventCard({ event: e, onApply, onEdit }: { event: any; onApply: () => v
             <X className="mr-2 h-4 w-4" /> Dismiss
           </Button>
         )}
-        <Button size="sm" variant="ghost" onClick={onEdit}>Edit</Button>
+        <Button size="sm" variant="ghost" className="ml-auto" onClick={onEdit}>Edit</Button>
         <Button size="sm" variant="ghost" className="text-destructive" onClick={() => deleteMut.mutate()} disabled={deleteMut.isPending}>
           <Trash2 className="h-4 w-4" />
         </Button>
