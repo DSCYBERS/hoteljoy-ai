@@ -262,7 +262,7 @@ function EventCard({ event: e, onApply, onEdit }: { event: any; onApply: () => v
         </div>
       )}
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
         <Button size="sm" onClick={onApply}><Rocket className="mr-2 h-4 w-4" /> Apply pricing</Button>
         {e.status !== "confirmed" && (
           <Button size="sm" variant="outline" onClick={() => statusMut.mutate("confirmed")} disabled={statusMut.isPending}>
