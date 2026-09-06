@@ -16,6 +16,7 @@ import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
 } from "recharts";
 import { cn } from "@/lib/utils";
+import { CityEventsWidget } from "@/components/market/city-events-widget";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: DashboardPage,
@@ -170,6 +171,8 @@ function DashboardPage() {
           </div>
         </div>
       </div>
+
+      <CityEventsWidget />
 
       {/* Alerts + activity */}
       <div className="grid gap-4 lg:grid-cols-2">
