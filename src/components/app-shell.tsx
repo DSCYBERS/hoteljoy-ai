@@ -43,7 +43,7 @@ export function useMe() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { data: me } = useMe();
+  const { data: me, isLoading: meLoading } = useMe();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -71,7 +71,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="text-[11px] uppercase tracking-wider text-sidebar-foreground/60">Front desk</div>
         </div>
       </div>
-      <nav className="flex-1 space-y-1 p-3">
+      <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+        {meLoading && Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className="mx-1 my-2 h-5 animate-pulse rounded bg-sidebar-accent/70" />
+        ))}
         {items.map((it) => {
           const active = location === it.to || (it.to !== "/dashboard" && location.startsWith(it.to));
           const Icon = it.icon;
@@ -90,8 +93,17 @@ export function AppShell({ children }: { children: ReactNode }) {
       </nav>
       <div className="border-t border-sidebar-border p-4">
         <div className="mb-3 text-sm">
-          <div className="font-medium truncate">{me?.profile?.full_name ?? "…"}</div>
-          <div className="text-xs text-sidebar-foreground/60">{primaryRole ? roleLabel(primaryRole) : "—"}</div>
+          {meLoading ? (
+            <div className="space-y-1.5">
+              <div className="h-4 w-32 animate-pulse rounded bg-sidebar-accent/70" />
+              <div className="h-3 w-20 animate-pulse rounded bg-sidebar-accent/50" />
+            </div>
+          ) : (
+            <>
+              <div className="font-medium truncate">{me?.profile?.full_name ?? "Signed in"}</div>
+              <div className="text-xs text-sidebar-foreground/60">{primaryRole ? roleLabel(primaryRole) : "—"}</div>
+            </>
+          )}
         </div>
         <Button variant="secondary" size="sm" className="w-full" onClick={signOut}>
           <LogOut className="mr-2 h-4 w-4" /> Sign out

@@ -225,7 +225,7 @@ function EventCard({ event: e, onApply, onEdit }: { event: any; onApply: () => v
   });
 
   return (
-    <div className="rounded-xl border bg-card p-5 shadow-sm">
+    <div className="flex h-full flex-col rounded-xl border bg-card p-5 shadow-sm transition-shadow hover:shadow-md">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="font-display text-base font-semibold">{e.title}</h3>
@@ -262,7 +262,7 @@ function EventCard({ event: e, onApply, onEdit }: { event: any; onApply: () => v
         </div>
       )}
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
         <Button size="sm" onClick={onApply}><Rocket className="mr-2 h-4 w-4" /> Apply pricing</Button>
         {e.status !== "confirmed" && (
           <Button size="sm" variant="outline" onClick={() => statusMut.mutate("confirmed")} disabled={statusMut.isPending}>
@@ -274,7 +274,7 @@ function EventCard({ event: e, onApply, onEdit }: { event: any; onApply: () => v
             <X className="mr-2 h-4 w-4" /> Dismiss
           </Button>
         )}
-        <Button size="sm" variant="ghost" onClick={onEdit}>Edit</Button>
+        <Button size="sm" variant="ghost" className="ml-auto" onClick={onEdit}>Edit</Button>
         <Button size="sm" variant="ghost" className="text-destructive" onClick={() => deleteMut.mutate()} disabled={deleteMut.isPending}>
           <Trash2 className="h-4 w-4" />
         </Button>

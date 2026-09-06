@@ -26,9 +26,9 @@ function inr(n: number) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 }
 
-function Kpi({ icon: Icon, label, value, sub, tone = "default" }: {
+function Kpi({ icon: Icon, label, value, sub, tone = "default", loading = false }: {
   icon: any; label: string; value: string | number; sub?: string;
-  tone?: "default" | "success" | "warn" | "critical";
+  tone?: "default" | "success" | "warn" | "critical"; loading?: boolean;
 }) {
   const tones = {
     default: "bg-secondary text-primary",
@@ -37,15 +37,23 @@ function Kpi({ icon: Icon, label, value, sub, tone = "default" }: {
     critical: "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-100",
   };
   return (
-    <div className="rounded-xl border bg-card p-4 shadow-sm">
+    <div className="rounded-xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md">
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</span>
         <div className={cn("grid h-8 w-8 place-items-center rounded-lg", tones[tone])}>
           <Icon className="h-4 w-4" />
         </div>
       </div>
-      <div className="mt-3 font-display text-2xl font-semibold">{value}</div>
-      {sub && <div className="mt-1 text-xs text-muted-foreground">{sub}</div>}
+      {loading ? (
+        <div className="mt-4 h-6 w-20 animate-pulse rounded bg-muted" />
+      ) : (
+        <div className="mt-3 font-display text-2xl font-semibold">{value}</div>
+      )}
+      {loading ? (
+        <div className="mt-2 h-3 w-24 animate-pulse rounded bg-muted" />
+      ) : (
+        sub && <div className="mt-1 text-xs text-muted-foreground">{sub}</div>
+      )}
     </div>
   );
 }
@@ -94,21 +102,21 @@ function DashboardPage() {
 
       {/* KPI grid */}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi icon={BedDouble} label="Occupancy"
-          value={isLoading ? "…" : `${k?.occupancyPct ?? 0}%`}
+        <Kpi icon={BedDouble} label="Occupancy" loading={isLoading}
+          value={`${k?.occupancyPct ?? 0}%`}
           sub={`${k?.occupied ?? 0} / ${k?.totalRooms ?? 0} rooms`}
           tone={(k?.occupancyPct ?? 0) >= 75 ? "success" : (k?.occupancyPct ?? 0) < 40 ? "warn" : "default"}
         />
-        <Kpi icon={Wallet} label="Today's revenue"
-          value={isLoading ? "…" : inr(k?.todayRevenue ?? 0)}
+        <Kpi icon={Wallet} label="Today's revenue" loading={isLoading}
+          value={inr(k?.todayRevenue ?? 0)}
           sub={`Month: ${inr(k?.monthRevenue ?? 0)}`} tone="success"
         />
-        <Kpi icon={CalendarCheck} label="Check-ins today" value={k?.checkinsToday ?? 0} />
-        <Kpi icon={CalendarX} label="Check-outs today" value={k?.checkoutsToday ?? 0} />
-        <Kpi icon={BedDouble} label="Available rooms" value={k?.availableRooms ?? 0} />
-        <Kpi icon={Brush} label="Cleaning in progress" value={k?.cleaningRooms ?? 0} tone={((k?.cleaningRooms ?? 0) + (k?.pendingHousekeeping ?? 0)) > 0 ? "warn" : "default"} />
-        <Kpi icon={Wrench} label="Maintenance alerts" value={k?.maintenanceRooms ?? 0} tone={(k?.maintenanceRooms ?? 0) > 0 ? "critical" : "default"} />
-        <Kpi icon={UtensilsCrossed} label="Restaurant sales" value={isLoading ? "…" : inr(k?.restaurantSales ?? 0)} />
+        <Kpi icon={CalendarCheck} label="Check-ins today" loading={isLoading} value={k?.checkinsToday ?? 0} />
+        <Kpi icon={CalendarX} label="Check-outs today" loading={isLoading} value={k?.checkoutsToday ?? 0} />
+        <Kpi icon={BedDouble} label="Available rooms" loading={isLoading} value={k?.availableRooms ?? 0} />
+        <Kpi icon={Brush} label="Cleaning in progress" loading={isLoading} value={k?.cleaningRooms ?? 0} tone={((k?.cleaningRooms ?? 0) + (k?.pendingHousekeeping ?? 0)) > 0 ? "warn" : "default"} />
+        <Kpi icon={Wrench} label="Maintenance alerts" loading={isLoading} value={k?.maintenanceRooms ?? 0} tone={(k?.maintenanceRooms ?? 0) > 0 ? "critical" : "default"} />
+        <Kpi icon={UtensilsCrossed} label="Restaurant sales" loading={isLoading} value={inr(k?.restaurantSales ?? 0)} />
       </div>
 
       {/* Revenue chart */}
