@@ -71,7 +71,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="text-[11px] uppercase tracking-wider text-sidebar-foreground/60">Front desk</div>
         </div>
       </div>
-      <nav className="flex-1 space-y-1 p-3">
+      <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+        {meLoading && Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className="mx-1 my-2 h-5 animate-pulse rounded bg-sidebar-accent/70" />
+        ))}
         {items.map((it) => {
           const active = location === it.to || (it.to !== "/dashboard" && location.startsWith(it.to));
           const Icon = it.icon;
