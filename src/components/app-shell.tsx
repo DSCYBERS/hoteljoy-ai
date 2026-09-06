@@ -43,7 +43,7 @@ export function useMe() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { data: me } = useMe();
+  const { data: me, isLoading: meLoading } = useMe();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
