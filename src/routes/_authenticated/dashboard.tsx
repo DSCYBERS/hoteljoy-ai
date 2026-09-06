@@ -172,6 +172,8 @@ function DashboardPage() {
         </div>
       </div>
 
+      <CityEventsWidget />
+
       {/* Alerts + activity */}
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border bg-card p-5 shadow-sm">
