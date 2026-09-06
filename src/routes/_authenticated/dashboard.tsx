@@ -26,9 +26,9 @@ function inr(n: number) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 }
 
-function Kpi({ icon: Icon, label, value, sub, tone = "default" }: {
+function Kpi({ icon: Icon, label, value, sub, tone = "default", loading = false }: {
   icon: any; label: string; value: string | number; sub?: string;
-  tone?: "default" | "success" | "warn" | "critical";
+  tone?: "default" | "success" | "warn" | "critical"; loading?: boolean;
 }) {
   const tones = {
     default: "bg-secondary text-primary",
