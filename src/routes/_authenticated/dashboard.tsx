@@ -37,15 +37,23 @@ function Kpi({ icon: Icon, label, value, sub, tone = "default", loading = false 
     critical: "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-100",
   };
   return (
-    <div className="rounded-xl border bg-card p-4 shadow-sm">
+    <div className="rounded-xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md">
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</span>
         <div className={cn("grid h-8 w-8 place-items-center rounded-lg", tones[tone])}>
           <Icon className="h-4 w-4" />
         </div>
       </div>
-      <div className="mt-3 font-display text-2xl font-semibold">{value}</div>
-      {sub && <div className="mt-1 text-xs text-muted-foreground">{sub}</div>}
+      {loading ? (
+        <div className="mt-4 h-6 w-20 animate-pulse rounded bg-muted" />
+      ) : (
+        <div className="mt-3 font-display text-2xl font-semibold">{value}</div>
+      )}
+      {loading ? (
+        <div className="mt-2 h-3 w-24 animate-pulse rounded bg-muted" />
+      ) : (
+        sub && <div className="mt-1 text-xs text-muted-foreground">{sub}</div>
+      )}
     </div>
   );
 }
