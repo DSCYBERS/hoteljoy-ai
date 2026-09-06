@@ -102,21 +102,21 @@ function DashboardPage() {
 
       {/* KPI grid */}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi icon={BedDouble} label="Occupancy"
-          value={isLoading ? "…" : `${k?.occupancyPct ?? 0}%`}
+        <Kpi icon={BedDouble} label="Occupancy" loading={isLoading}
+          value={`${k?.occupancyPct ?? 0}%`}
           sub={`${k?.occupied ?? 0} / ${k?.totalRooms ?? 0} rooms`}
           tone={(k?.occupancyPct ?? 0) >= 75 ? "success" : (k?.occupancyPct ?? 0) < 40 ? "warn" : "default"}
         />
-        <Kpi icon={Wallet} label="Today's revenue"
-          value={isLoading ? "…" : inr(k?.todayRevenue ?? 0)}
+        <Kpi icon={Wallet} label="Today's revenue" loading={isLoading}
+          value={inr(k?.todayRevenue ?? 0)}
           sub={`Month: ${inr(k?.monthRevenue ?? 0)}`} tone="success"
         />
-        <Kpi icon={CalendarCheck} label="Check-ins today" value={k?.checkinsToday ?? 0} />
-        <Kpi icon={CalendarX} label="Check-outs today" value={k?.checkoutsToday ?? 0} />
-        <Kpi icon={BedDouble} label="Available rooms" value={k?.availableRooms ?? 0} />
-        <Kpi icon={Brush} label="Cleaning in progress" value={k?.cleaningRooms ?? 0} tone={((k?.cleaningRooms ?? 0) + (k?.pendingHousekeeping ?? 0)) > 0 ? "warn" : "default"} />
-        <Kpi icon={Wrench} label="Maintenance alerts" value={k?.maintenanceRooms ?? 0} tone={(k?.maintenanceRooms ?? 0) > 0 ? "critical" : "default"} />
-        <Kpi icon={UtensilsCrossed} label="Restaurant sales" value={isLoading ? "…" : inr(k?.restaurantSales ?? 0)} />
+        <Kpi icon={CalendarCheck} label="Check-ins today" loading={isLoading} value={k?.checkinsToday ?? 0} />
+        <Kpi icon={CalendarX} label="Check-outs today" loading={isLoading} value={k?.checkoutsToday ?? 0} />
+        <Kpi icon={BedDouble} label="Available rooms" loading={isLoading} value={k?.availableRooms ?? 0} />
+        <Kpi icon={Brush} label="Cleaning in progress" loading={isLoading} value={k?.cleaningRooms ?? 0} tone={((k?.cleaningRooms ?? 0) + (k?.pendingHousekeeping ?? 0)) > 0 ? "warn" : "default"} />
+        <Kpi icon={Wrench} label="Maintenance alerts" loading={isLoading} value={k?.maintenanceRooms ?? 0} tone={(k?.maintenanceRooms ?? 0) > 0 ? "critical" : "default"} />
+        <Kpi icon={UtensilsCrossed} label="Restaurant sales" loading={isLoading} value={inr(k?.restaurantSales ?? 0)} />
       </div>
 
       {/* Revenue chart */}
