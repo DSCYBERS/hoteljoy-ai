@@ -197,15 +197,25 @@ function ConnectWizard() {
           <div className="max-w-xl space-y-4">
             <p className="text-sm text-muted-foreground">Run a live credential check against the partner. Errors are logged to the sync history with a plain-language explanation.</p>
             <div className="flex gap-2">
-              <Button onClick={() => probe.mutate("validate")} disabled={probe.isPending}>
+              <Button
+                variant={connection.health === "healthy" ? "outline" : "default"}
+                onClick={async () => {
+                  const r: any = await probe.mutateAsync("validate");
+                  if (r?.ok) goto("property");
+                }}
+                disabled={probe.isPending}
+              >
                 {probe.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Validate credentials
               </Button>
-              <Button variant="outline" onClick={() => goto("property")}>Skip <ChevronRight className="ml-1 h-4 w-4" /></Button>
+              <Button variant={connection.health === "healthy" ? "default" : "outline"} onClick={() => goto("property")}>
+                {connection.health === "healthy" ? "Continue" : "Skip"} <ChevronRight className="ml-1 h-4 w-4" />
+              </Button>
             </div>
             {connection.last_error && <div className="rounded-lg bg-destructive/10 p-3 text-xs text-destructive">{connection.last_error}</div>}
             {connection.health === "healthy" && <div className="rounded-lg bg-emerald-500/10 p-3 text-xs text-emerald-700">Partner reachable and credentials accepted.</div>}
           </div>
         )}
+
 
         {/* PROPERTY */}
         {current === "property" && connection && (
