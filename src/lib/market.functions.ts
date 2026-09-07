@@ -116,12 +116,20 @@ export const scanCityEvents = createServerFn({ method: "POST" })
 
     const today = isoDay(0);
     const until = isoDay(data.horizonDays);
+    const SOURCE_SITES = [
+      "AllEvents.in", "BookMyShow", "District (Zomato)", "Townscript", "Insider.in", "Paytm Insider",
+      "MeraEvents", "Explara", "10Times", "Meetup", "Fever", "Cvent", "Ticketmaster", "Universe",
+      "Tixr", "Eventbrite",
+    ];
     const prompt = `You are a hotel revenue-management market analyst. Research publicly known upcoming events, conferences, concerts, sports fixtures, exhibitions, festivals, religious gatherings, wedding-season peaks and public holidays in and around ${city}${state ? `, ${state}` : ""}, India that fall between ${today} and ${until} and that would raise hotel demand.
 
-Return ONLY a JSON array (no prose) of up to 15 objects with exactly these keys:
-{"title": string, "category": one of ${EVENT_CATEGORIES.join("|")}, "venue": string|null, "start_date": "YYYY-MM-DD", "end_date": "YYYY-MM-DD", "expected_attendance": number|null, "impact_score": integer 0-100 (hotel demand impact), "summary": string (max 220 chars, why it moves demand and which guest segment), "source_name": string (e.g. official organiser, tourism board, news outlet), "source_url": string|null}
+Draw on the kinds of listings published by these event/ticketing platforms and set source_name to the platform or organiser you associate the event with: ${SOURCE_SITES.join(", ")}. Also consider official tourism boards, convention centres and news coverage. Where you know the typical listing page, put it in source_url.
 
-Rules: dates must be inside the window; skip anything you are not reasonably confident about; prefer high-impact, multi-day or large-attendance events; annual recurring festivals and holidays are valid when their date is well established.`;
+Return ONLY a JSON array (no prose) of up to 15 objects with exactly these keys:
+{"title": string, "category": one of ${EVENT_CATEGORIES.join("|")}, "venue": string|null, "start_date": "YYYY-MM-DD", "end_date": "YYYY-MM-DD", "expected_attendance": number|null, "impact_score": integer 0-100 (hotel demand impact), "summary": string (max 220 chars, why it moves demand and which guest segment), "source_name": string (platform, organiser, tourism board or news outlet), "source_url": string|null}
+
+Rules: dates must be inside the window; skip anything you are not reasonably confident about; never list the same event twice under different names; prefer high-impact, multi-day or large-attendance events; annual recurring festivals and holidays are valid when their date is well established.`;
+
 
     const gateway = createLovableAiGatewayProvider(key);
     let raw = "";
@@ -152,11 +160,20 @@ Rules: dates must be inside the window; skip anything you are not reasonably con
       source_url: z.string().trim().max(500).nullish(),
     });
 
-    const existing = new Set(
-      ((await db.from("market_events").select("title,start_date").gte("end_date", today)).data ?? []).map(
-        (e: any) => `${String(e.title).toLowerCase()}|${e.start_date}`,
-      ),
-    );
+    // Fuzzy duplicate guard: same normalised name with overlapping dates counts as one event.
+    const normTitle = (t: string) =>
+      t
+        .toLowerCase()
+        .replace(/\b(19|20)\d{2}\b/g, " ")
+        .replace(/[^a-z0-9]+/g, " ")
+        .replace(/\b(festival|fest|the|of|and|in|at|period|edition|season)\b/g, " ")
+        .trim()
+        .replace(/\s+/g, " ");
+    const existing: { key: string; start: string; end: string }[] = (
+      (await db.from("market_events").select("title,start_date,end_date").gte("end_date", today)).data ?? []
+    ).map((e: any) => ({ key: normTitle(String(e.title)), start: e.start_date, end: e.end_date }));
+    const isDuplicate = (key: string, start: string, end: string) =>
+      existing.some((x) => x.key === key && start <= x.end && end >= x.start);
 
     let created = 0;
     const highImpact: { title: string; start_date: string; impact_score: number }[] = [];
@@ -167,7 +184,8 @@ Rules: dates must be inside the window; skip anything you are not reasonably con
       const e = p.data;
       if (e.start_date < today || e.start_date > until) continue;
       const end = e.end_date < e.start_date ? e.start_date : e.end_date;
-      if (existing.has(`${e.title.toLowerCase()}|${e.start_date}`)) continue;
+      const key = normTitle(e.title);
+      if (!key || isDuplicate(key, e.start_date, end)) continue;
 
       const { error } = await db.from("market_events").insert({
         title: e.title,
@@ -189,11 +207,12 @@ Rules: dates must be inside the window; skip anything you are not reasonably con
       } as never);
       if (error) continue;
       created++;
-      existing.add(`${e.title.toLowerCase()}|${e.start_date}`);
+      existing.push({ key, start: e.start_date, end });
       if (e.impact_score >= Number((settings as any)?.notify_min_impact ?? 60)) {
         highImpact.push({ title: e.title, start_date: e.start_date, impact_score: e.impact_score });
       }
     }
+
 
     // Notify managers about high-impact finds.
     if (highImpact.length) {
