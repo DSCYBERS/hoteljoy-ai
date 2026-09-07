@@ -116,12 +116,20 @@ export const scanCityEvents = createServerFn({ method: "POST" })
 
     const today = isoDay(0);
     const until = isoDay(data.horizonDays);
+    const SOURCE_SITES = [
+      "AllEvents.in", "BookMyShow", "District (Zomato)", "Townscript", "Insider.in", "Paytm Insider",
+      "MeraEvents", "Explara", "10Times", "Meetup", "Fever", "Cvent", "Ticketmaster", "Universe",
+      "Tixr", "Eventbrite",
+    ];
     const prompt = `You are a hotel revenue-management market analyst. Research publicly known upcoming events, conferences, concerts, sports fixtures, exhibitions, festivals, religious gatherings, wedding-season peaks and public holidays in and around ${city}${state ? `, ${state}` : ""}, India that fall between ${today} and ${until} and that would raise hotel demand.
 
-Return ONLY a JSON array (no prose) of up to 15 objects with exactly these keys:
-{"title": string, "category": one of ${EVENT_CATEGORIES.join("|")}, "venue": string|null, "start_date": "YYYY-MM-DD", "end_date": "YYYY-MM-DD", "expected_attendance": number|null, "impact_score": integer 0-100 (hotel demand impact), "summary": string (max 220 chars, why it moves demand and which guest segment), "source_name": string (e.g. official organiser, tourism board, news outlet), "source_url": string|null}
+Draw on the kinds of listings published by these event/ticketing platforms and set source_name to the platform or organiser you associate the event with: ${SOURCE_SITES.join(", ")}. Also consider official tourism boards, convention centres and news coverage. Where you know the typical listing page, put it in source_url.
 
-Rules: dates must be inside the window; skip anything you are not reasonably confident about; prefer high-impact, multi-day or large-attendance events; annual recurring festivals and holidays are valid when their date is well established.`;
+Return ONLY a JSON array (no prose) of up to 15 objects with exactly these keys:
+{"title": string, "category": one of ${EVENT_CATEGORIES.join("|")}, "venue": string|null, "start_date": "YYYY-MM-DD", "end_date": "YYYY-MM-DD", "expected_attendance": number|null, "impact_score": integer 0-100 (hotel demand impact), "summary": string (max 220 chars, why it moves demand and which guest segment), "source_name": string (platform, organiser, tourism board or news outlet), "source_url": string|null}
+
+Rules: dates must be inside the window; skip anything you are not reasonably confident about; never list the same event twice under different names; prefer high-impact, multi-day or large-attendance events; annual recurring festivals and holidays are valid when their date is well established.`;
+
 
     const gateway = createLovableAiGatewayProvider(key);
     let raw = "";
