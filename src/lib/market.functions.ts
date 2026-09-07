@@ -160,11 +160,20 @@ Rules: dates must be inside the window; skip anything you are not reasonably con
       source_url: z.string().trim().max(500).nullish(),
     });
 
-    const existing = new Set(
-      ((await db.from("market_events").select("title,start_date").gte("end_date", today)).data ?? []).map(
-        (e: any) => `${String(e.title).toLowerCase()}|${e.start_date}`,
-      ),
-    );
+    // Fuzzy duplicate guard: same normalised name with overlapping dates counts as one event.
+    const normTitle = (t: string) =>
+      t
+        .toLowerCase()
+        .replace(/\b(19|20)\d{2}\b/g, " ")
+        .replace(/[^a-z0-9]+/g, " ")
+        .replace(/\b(festival|fest|the|of|and|in|at|period|edition|season)\b/g, " ")
+        .trim()
+        .replace(/\s+/g, " ");
+    const existing: { key: string; start: string; end: string }[] = (
+      (await db.from("market_events").select("title,start_date,end_date").gte("end_date", today)).data ?? []
+    ).map((e: any) => ({ key: normTitle(String(e.title)), start: e.start_date, end: e.end_date }));
+    const isDuplicate = (key: string, start: string, end: string) =>
+      existing.some((x) => x.key === key && start <= x.end && end >= x.start);
 
     let created = 0;
     const highImpact: { title: string; start_date: string; impact_score: number }[] = [];
@@ -175,7 +184,8 @@ Rules: dates must be inside the window; skip anything you are not reasonably con
       const e = p.data;
       if (e.start_date < today || e.start_date > until) continue;
       const end = e.end_date < e.start_date ? e.start_date : e.end_date;
-      if (existing.has(`${e.title.toLowerCase()}|${e.start_date}`)) continue;
+      const key = normTitle(e.title);
+      if (!key || isDuplicate(key, e.start_date, end)) continue;
 
       const { error } = await db.from("market_events").insert({
         title: e.title,
@@ -197,11 +207,12 @@ Rules: dates must be inside the window; skip anything you are not reasonably con
       } as never);
       if (error) continue;
       created++;
-      existing.add(`${e.title.toLowerCase()}|${e.start_date}`);
+      existing.push({ key, start: e.start_date, end });
       if (e.impact_score >= Number((settings as any)?.notify_min_impact ?? 60)) {
         highImpact.push({ title: e.title, start_date: e.start_date, impact_score: e.impact_score });
       }
     }
+
 
     // Notify managers about high-impact finds.
     if (highImpact.length) {
