@@ -42,6 +42,7 @@ import { Route as ApiPublicHooksOtaSyncRouteImport } from './routes/api/public/h
 import { Route as ApiPublicHooksOtaBookingRouteImport } from './routes/api/public/hooks/ota-booking'
 import { Route as AuthenticatedCorporateCompaniesIdRouteImport } from './routes/_authenticated/corporate.companies.$id'
 import { Route as AuthenticatedBillingInvoicesIdRouteImport } from './routes/_authenticated/billing.invoices.$id'
+import { Route as ApiPublicMockChannexSplatRouteImport } from './routes/api/public/mock/channex/$'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
@@ -219,6 +220,12 @@ const AuthenticatedBillingInvoicesIdRoute =
     path: '/$id',
     getParentRoute: () => AuthenticatedBillingInvoicesRoute,
   } as any)
+const ApiPublicMockChannexSplatRoute =
+  ApiPublicMockChannexSplatRouteImport.update({
+    id: '/api/public/mock/channex/$',
+    path: '/api/public/mock/channex/$',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -253,6 +260,7 @@ export interface FileRoutesByFullPath {
   '/corporate/companies/$id': typeof AuthenticatedCorporateCompaniesIdRoute
   '/api/public/hooks/ota-booking': typeof ApiPublicHooksOtaBookingRoute
   '/api/public/hooks/ota-sync': typeof ApiPublicHooksOtaSyncRoute
+  '/api/public/mock/channex/$': typeof ApiPublicMockChannexSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -287,6 +295,7 @@ export interface FileRoutesByTo {
   '/corporate/companies/$id': typeof AuthenticatedCorporateCompaniesIdRoute
   '/api/public/hooks/ota-booking': typeof ApiPublicHooksOtaBookingRoute
   '/api/public/hooks/ota-sync': typeof ApiPublicHooksOtaSyncRoute
+  '/api/public/mock/channex/$': typeof ApiPublicMockChannexSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -323,6 +332,7 @@ export interface FileRoutesById {
   '/_authenticated/corporate/companies/$id': typeof AuthenticatedCorporateCompaniesIdRoute
   '/api/public/hooks/ota-booking': typeof ApiPublicHooksOtaBookingRoute
   '/api/public/hooks/ota-sync': typeof ApiPublicHooksOtaSyncRoute
+  '/api/public/mock/channex/$': typeof ApiPublicMockChannexSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -359,6 +369,7 @@ export interface FileRouteTypes {
     | '/corporate/companies/$id'
     | '/api/public/hooks/ota-booking'
     | '/api/public/hooks/ota-sync'
+    | '/api/public/mock/channex/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -393,6 +404,7 @@ export interface FileRouteTypes {
     | '/corporate/companies/$id'
     | '/api/public/hooks/ota-booking'
     | '/api/public/hooks/ota-sync'
+    | '/api/public/mock/channex/$'
   id:
     | '__root__'
     | '/'
@@ -428,6 +440,7 @@ export interface FileRouteTypes {
     | '/_authenticated/corporate/companies/$id'
     | '/api/public/hooks/ota-booking'
     | '/api/public/hooks/ota-sync'
+    | '/api/public/mock/channex/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -439,6 +452,7 @@ export interface RootRouteChildren {
   ApiChatRoute: typeof ApiChatRoute
   ApiPublicHooksOtaBookingRoute: typeof ApiPublicHooksOtaBookingRoute
   ApiPublicHooksOtaSyncRoute: typeof ApiPublicHooksOtaSyncRoute
+  ApiPublicMockChannexSplatRoute: typeof ApiPublicMockChannexSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -674,6 +688,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBillingInvoicesIdRouteImport
       parentRoute: typeof AuthenticatedBillingInvoicesRoute
     }
+    '/api/public/mock/channex/$': {
+      id: '/api/public/mock/channex/$'
+      path: '/api/public/mock/channex/$'
+      fullPath: '/api/public/mock/channex/$'
+      preLoaderRoute: typeof ApiPublicMockChannexSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -795,6 +816,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiChatRoute: ApiChatRoute,
   ApiPublicHooksOtaBookingRoute: ApiPublicHooksOtaBookingRoute,
   ApiPublicHooksOtaSyncRoute: ApiPublicHooksOtaSyncRoute,
+  ApiPublicMockChannexSplatRoute: ApiPublicMockChannexSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
