@@ -30,7 +30,9 @@ import { Route as AuthenticatedAiManagerRouteImport } from './routes/_authentica
 import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authenticated/staff.index'
 import { Route as AuthenticatedOtaIndexRouteImport } from './routes/_authenticated/ota.index'
 import { Route as AuthenticatedGuestsIndexRouteImport } from './routes/_authenticated/guests.index'
+import { Route as AuthenticatedStaffSchedulesRouteImport } from './routes/_authenticated/staff.schedules'
 import { Route as AuthenticatedStaffRolesRouteImport } from './routes/_authenticated/staff.roles'
+import { Route as AuthenticatedStaffAttendanceRouteImport } from './routes/_authenticated/staff.attendance'
 import { Route as AuthenticatedSettingsGstRouteImport } from './routes/_authenticated/settings.gst'
 import { Route as AuthenticatedOtaRatesRouteImport } from './routes/_authenticated/ota.rates'
 import { Route as AuthenticatedOtaMarketplaceRouteImport } from './routes/_authenticated/ota.marketplace'
@@ -160,11 +162,23 @@ const AuthenticatedGuestsIndexRoute =
     path: '/guests/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedStaffSchedulesRoute =
+  AuthenticatedStaffSchedulesRouteImport.update({
+    id: '/staff/schedules',
+    path: '/staff/schedules',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedStaffRolesRoute = AuthenticatedStaffRolesRouteImport.update({
   id: '/staff/roles',
   path: '/staff/roles',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedStaffAttendanceRoute =
+  AuthenticatedStaffAttendanceRouteImport.update({
+    id: '/staff/attendance',
+    path: '/staff/attendance',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSettingsGstRoute =
   AuthenticatedSettingsGstRouteImport.update({
     id: '/gst',
@@ -313,7 +327,9 @@ export interface FileRoutesByFullPath {
   '/ota/marketplace': typeof AuthenticatedOtaMarketplaceRoute
   '/ota/rates': typeof AuthenticatedOtaRatesRoute
   '/settings/gst': typeof AuthenticatedSettingsGstRoute
+  '/staff/attendance': typeof AuthenticatedStaffAttendanceRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
+  '/staff/schedules': typeof AuthenticatedStaffSchedulesRoute
   '/guests/': typeof AuthenticatedGuestsIndexRoute
   '/ota/': typeof AuthenticatedOtaIndexRoute
   '/staff/': typeof AuthenticatedStaffIndexRoute
@@ -356,7 +372,9 @@ export interface FileRoutesByTo {
   '/ota/marketplace': typeof AuthenticatedOtaMarketplaceRoute
   '/ota/rates': typeof AuthenticatedOtaRatesRoute
   '/settings/gst': typeof AuthenticatedSettingsGstRoute
+  '/staff/attendance': typeof AuthenticatedStaffAttendanceRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
+  '/staff/schedules': typeof AuthenticatedStaffSchedulesRoute
   '/guests': typeof AuthenticatedGuestsIndexRoute
   '/ota': typeof AuthenticatedOtaIndexRoute
   '/staff': typeof AuthenticatedStaffIndexRoute
@@ -401,7 +419,9 @@ export interface FileRoutesById {
   '/_authenticated/ota/marketplace': typeof AuthenticatedOtaMarketplaceRoute
   '/_authenticated/ota/rates': typeof AuthenticatedOtaRatesRoute
   '/_authenticated/settings/gst': typeof AuthenticatedSettingsGstRoute
+  '/_authenticated/staff/attendance': typeof AuthenticatedStaffAttendanceRoute
   '/_authenticated/staff/roles': typeof AuthenticatedStaffRolesRoute
+  '/_authenticated/staff/schedules': typeof AuthenticatedStaffSchedulesRoute
   '/_authenticated/guests/': typeof AuthenticatedGuestsIndexRoute
   '/_authenticated/ota/': typeof AuthenticatedOtaIndexRoute
   '/_authenticated/staff/': typeof AuthenticatedStaffIndexRoute
@@ -446,7 +466,9 @@ export interface FileRouteTypes {
     | '/ota/marketplace'
     | '/ota/rates'
     | '/settings/gst'
+    | '/staff/attendance'
     | '/staff/roles'
+    | '/staff/schedules'
     | '/guests/'
     | '/ota/'
     | '/staff/'
@@ -489,7 +511,9 @@ export interface FileRouteTypes {
     | '/ota/marketplace'
     | '/ota/rates'
     | '/settings/gst'
+    | '/staff/attendance'
     | '/staff/roles'
+    | '/staff/schedules'
     | '/guests'
     | '/ota'
     | '/staff'
@@ -533,7 +557,9 @@ export interface FileRouteTypes {
     | '/_authenticated/ota/marketplace'
     | '/_authenticated/ota/rates'
     | '/_authenticated/settings/gst'
+    | '/_authenticated/staff/attendance'
     | '/_authenticated/staff/roles'
+    | '/_authenticated/staff/schedules'
     | '/_authenticated/guests/'
     | '/_authenticated/ota/'
     | '/_authenticated/staff/'
@@ -705,11 +731,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGuestsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/staff/schedules': {
+      id: '/_authenticated/staff/schedules'
+      path: '/staff/schedules'
+      fullPath: '/staff/schedules'
+      preLoaderRoute: typeof AuthenticatedStaffSchedulesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/staff/roles': {
       id: '/_authenticated/staff/roles'
       path: '/staff/roles'
       fullPath: '/staff/roles'
       preLoaderRoute: typeof AuthenticatedStaffRolesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/staff/attendance': {
+      id: '/_authenticated/staff/attendance'
+      path: '/staff/attendance'
+      fullPath: '/staff/attendance'
+      preLoaderRoute: typeof AuthenticatedStaffAttendanceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/gst': {
@@ -937,7 +977,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOtaInventoryRoute: typeof AuthenticatedOtaInventoryRoute
   AuthenticatedOtaMarketplaceRoute: typeof AuthenticatedOtaMarketplaceRoute
   AuthenticatedOtaRatesRoute: typeof AuthenticatedOtaRatesRoute
+  AuthenticatedStaffAttendanceRoute: typeof AuthenticatedStaffAttendanceRoute
   AuthenticatedStaffRolesRoute: typeof AuthenticatedStaffRolesRoute
+  AuthenticatedStaffSchedulesRoute: typeof AuthenticatedStaffSchedulesRoute
   AuthenticatedGuestsIndexRoute: typeof AuthenticatedGuestsIndexRoute
   AuthenticatedOtaIndexRoute: typeof AuthenticatedOtaIndexRoute
   AuthenticatedStaffIndexRoute: typeof AuthenticatedStaffIndexRoute
@@ -971,7 +1013,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOtaInventoryRoute: AuthenticatedOtaInventoryRoute,
   AuthenticatedOtaMarketplaceRoute: AuthenticatedOtaMarketplaceRoute,
   AuthenticatedOtaRatesRoute: AuthenticatedOtaRatesRoute,
+  AuthenticatedStaffAttendanceRoute: AuthenticatedStaffAttendanceRoute,
   AuthenticatedStaffRolesRoute: AuthenticatedStaffRolesRoute,
+  AuthenticatedStaffSchedulesRoute: AuthenticatedStaffSchedulesRoute,
   AuthenticatedGuestsIndexRoute: AuthenticatedGuestsIndexRoute,
   AuthenticatedOtaIndexRoute: AuthenticatedOtaIndexRoute,
   AuthenticatedStaffIndexRoute: AuthenticatedStaffIndexRoute,

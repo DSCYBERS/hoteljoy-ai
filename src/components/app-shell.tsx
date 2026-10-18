@@ -27,8 +27,10 @@ import {
   Mail,
   Award,
   MessageCircle,
+  Clock,
   Wrench,
   Package,
+  CalendarClock,
 } from "lucide-react";
 import { NotificationBell } from "./notification-bell";
 import { AiChatFloating } from "./ai-chat-floating";
@@ -66,6 +68,8 @@ const NAV: NavItem[] = [
   { to: "/reports", label: "Reports", icon: BarChart3, minRole: "accountant" },
   { to: "/staff", label: "Staff", icon: Users, minRole: "general_manager" },
   { to: "/staff/roles", label: "Roles & Permissions", icon: ShieldCheck, minRole: "super_admin" },
+  { to: "/staff/schedules", label: "Schedules", icon: CalendarClock, minRole: "general_manager" },
+  { to: "/staff/attendance", label: "Attendance", icon: Clock, minRole: "general_manager" },
   { to: "/audit-logs", label: "Audit logs", icon: ScrollText, minRole: "general_manager" },
   { to: "/settings/gst", label: "GST Settings", icon: Percent, minRole: "hotel_owner" },
   { to: "/settings", label: "Settings", icon: Settings, minRole: "maintenance" },
