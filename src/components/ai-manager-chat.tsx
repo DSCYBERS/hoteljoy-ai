@@ -3,7 +3,11 @@ import { DefaultChatTransport, type UIMessage } from "ai";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { getOrCreateConversation, loadConversationMessages, clearConversation } from "@/lib/ai.functions";
+import {
+  getOrCreateConversation,
+  loadConversationMessages,
+  clearConversation,
+} from "@/lib/ai.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,7 +17,11 @@ import { toast } from "sonner";
 
 function messageText(m: UIMessage): string {
   const parts = (m as any).parts as Array<{ type: string; text?: string }> | undefined;
-  if (parts?.length) return parts.filter((p) => p.type === "text").map((p) => p.text ?? "").join("");
+  if (parts?.length)
+    return parts
+      .filter((p) => p.type === "text")
+      .map((p) => p.text ?? "")
+      .join("");
   return (m as any).content ?? "";
 }
 
@@ -24,13 +32,22 @@ function dbRowToUIMessage(row: any): UIMessage {
   return { id: row.id, role: row.role, parts: [{ type: "text", text }] } as UIMessage;
 }
 
-export function AiManagerChat({ className, autoFocus = false }: { className?: string; autoFocus?: boolean }) {
+export function AiManagerChat({
+  className,
+  autoFocus = false,
+}: {
+  className?: string;
+  autoFocus?: boolean;
+}) {
   const getConv = useServerFn(getOrCreateConversation);
   const loadMsgs = useServerFn(loadConversationMessages);
   const clearConv = useServerFn(clearConversation);
   const qc = useQueryClient();
 
-  const { data: conv } = useQuery({ queryKey: ["ai-conversation"], queryFn: () => getConv({ data: {} as any }) });
+  const { data: conv } = useQuery({
+    queryKey: ["ai-conversation"],
+    queryFn: () => getConv({ data: {} as any }),
+  });
   const conversationId = conv?.id;
 
   const { data: history } = useQuery({
@@ -41,20 +58,21 @@ export function AiManagerChat({ className, autoFocus = false }: { className?: st
 
   const initialMessages: UIMessage[] = (history ?? []).map(dbRowToUIMessage);
 
-  const [transport] = useState(() =>
-    new DefaultChatTransport({
-      api: "/api/chat",
-      fetch: async (url, init) => {
-        const { data } = await supabase.auth.getSession();
-        const token = data.session?.access_token;
-        const headers = new Headers(init?.headers);
-        if (token) headers.set("Authorization", `Bearer ${token}`);
-        return fetch(url, { ...init, headers });
-      },
-      prepareSendMessagesRequest: ({ messages, id }) => ({
-        body: { messages, conversationId: id },
+  const [transport] = useState(
+    () =>
+      new DefaultChatTransport({
+        api: "/api/chat",
+        fetch: async (url, init) => {
+          const { data } = await supabase.auth.getSession();
+          const token = data.session?.access_token;
+          const headers = new Headers(init?.headers);
+          if (token) headers.set("Authorization", `Bearer ${token}`);
+          return fetch(url, { ...init, headers });
+        },
+        prepareSendMessagesRequest: ({ messages, id }) => ({
+          body: { messages, conversationId: id },
+        }),
       }),
-    }),
   );
 
   const { messages, sendMessage, status, setMessages } = useChat({
@@ -115,7 +133,8 @@ export function AiManagerChat({ className, autoFocus = false }: { className?: st
             </div>
             <h3 className="font-display text-lg font-semibold">AI Hotel Manager</h3>
             <p className="text-sm text-muted-foreground">
-              Ask about occupancy, revenue, staff assignments, complaint trends, or request a daily briefing.
+              Ask about occupancy, revenue, staff assignments, complaint trends, or request a daily
+              briefing.
             </p>
             <div className="mt-4 grid gap-2 text-left text-sm">
               {[
@@ -124,8 +143,11 @@ export function AiManagerChat({ className, autoFocus = false }: { className?: st
                 "Suggest a pricing move for this weekend",
                 "Analyze the most recent complaints",
               ].map((s) => (
-                <button key={s} onClick={() => setInput(s)}
-                  className="rounded-lg border bg-card px-3 py-2 text-left hover:bg-accent hover:text-accent-foreground">
+                <button
+                  key={s}
+                  onClick={() => setInput(s)}
+                  className="rounded-lg border bg-card px-3 py-2 text-left hover:bg-accent hover:text-accent-foreground"
+                >
                   {s}
                 </button>
               ))}
@@ -133,13 +155,18 @@ export function AiManagerChat({ className, autoFocus = false }: { className?: st
           </div>
         )}
         {messages.map((m) => (
-          <div key={m.id} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
-            <div className={cn(
-              "max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
-              m.role === "user"
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-foreground",
-            )}>
+          <div
+            key={m.id}
+            className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}
+          >
+            <div
+              className={cn(
+                "max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
+                m.role === "user"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-foreground",
+              )}
+            >
               {messageText(m)}
             </div>
           </div>
@@ -157,7 +184,10 @@ export function AiManagerChat({ className, autoFocus = false }: { className?: st
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); }
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                submit();
+              }
             }}
             placeholder="Ask the AI Manager…"
             rows={1}
@@ -168,7 +198,13 @@ export function AiManagerChat({ className, autoFocus = false }: { className?: st
             <Send className="h-4 w-4" />
           </Button>
           {messages.length > 0 && (
-            <Button type="button" size="icon" variant="ghost" onClick={() => clearMut.mutate()} title="Clear conversation">
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              onClick={() => clearMut.mutate()}
+              title="Clear conversation"
+            >
               <Trash2 className="h-4 w-4" />
             </Button>
           )}

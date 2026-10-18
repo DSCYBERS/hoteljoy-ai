@@ -5,12 +5,13 @@ export const getMe = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
-    const [{ data: profile }, { data: roles }, { data: rolePerms }, { data: allPerms }] = await Promise.all([
-      supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
-      supabase.from("user_roles").select("role").eq("user_id", userId),
-      supabase.from("role_permissions").select("role, permissions(key)"),
-      supabase.from("permissions").select("key"),
-    ]);
+    const [{ data: profile }, { data: roles }, { data: rolePerms }, { data: allPerms }] =
+      await Promise.all([
+        supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
+        supabase.from("user_roles").select("role").eq("user_id", userId),
+        supabase.from("role_permissions").select("role, permissions(key)"),
+        supabase.from("permissions").select("key"),
+      ]);
     const roleList = (roles ?? []).map((r) => r.role as string);
     const perms = new Set<string>();
     for (const rp of rolePerms ?? []) {

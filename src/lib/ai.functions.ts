@@ -64,15 +64,29 @@ export const generateDailyInsights = createServerFn({ method: "POST" })
     // Pull recent aggregates for context
     const [rooms, payments, complaints, maintenance] = await Promise.all([
       supabase.from("rooms").select("status"),
-      supabase.from("payments").select("amount, created_at").eq("status", "completed").gte("created_at", `${new Date(Date.now() - 7 * 86400000).toISOString()}`),
-      supabase.from("complaints").select("subject, severity, status, created_at").order("created_at", { ascending: false }).limit(20),
-      supabase.from("maintenance_tickets").select("title, priority, status").in("status", ["open", "in_progress"]),
+      supabase
+        .from("payments")
+        .select("amount, created_at")
+        .eq("status", "completed")
+        .gte("created_at", `${new Date(Date.now() - 7 * 86400000).toISOString()}`),
+      supabase
+        .from("complaints")
+        .select("subject, severity, status, created_at")
+        .order("created_at", { ascending: false })
+        .limit(20),
+      supabase
+        .from("maintenance_tickets")
+        .select("title, priority, status")
+        .in("status", ["open", "in_progress"]),
     ]);
 
     const totalRooms = rooms.data?.length ?? 0;
     const occ = (rooms.data ?? []).filter((r: any) => r.status === "occupied").length;
     const occPct = totalRooms > 0 ? Math.round((occ / totalRooms) * 100) : 0;
-    const weekRev = (payments.data ?? []).reduce((s: number, p: any) => s + Number(p.amount || 0), 0);
+    const weekRev = (payments.data ?? []).reduce(
+      (s: number, p: any) => s + Number(p.amount || 0),
+      0,
+    );
 
     const key = process.env.LOVABLE_API_KEY;
     if (!key) throw new Error("Missing LOVABLE_API_KEY");
@@ -86,7 +100,12 @@ Current signals:
 - Occupancy: ${occPct}% (${occ}/${totalRooms} rooms)
 - Last 7 days revenue: INR ${weekRev.toFixed(0)}
 - Open maintenance tickets: ${maintenance.data?.length ?? 0}
-- Recent complaints: ${(complaints.data ?? []).slice(0, 5).map((c: any) => `[${c.severity}] ${c.subject}`).join("; ") || "none"}
+- Recent complaints: ${
+      (complaints.data ?? [])
+        .slice(0, 5)
+        .map((c: any) => `[${c.severity}] ${c.subject}`)
+        .join("; ") || "none"
+    }
 
 Return ONLY the JSON array.`;
 
@@ -94,19 +113,30 @@ Return ONLY the JSON array.`;
 
     let items: Array<{ category: string; title: string; body: string; severity: string }> = [];
     try {
-      const cleaned = text.trim().replace(/^```json\s*/i, "").replace(/```\s*$/i, "");
+      const cleaned = text
+        .trim()
+        .replace(/^```json\s*/i, "")
+        .replace(/```\s*$/i, "");
       items = JSON.parse(cleaned);
       if (!Array.isArray(items)) items = [];
     } catch {
-      items = [{ category: "general", title: "AI Insight", body: text.slice(0, 500), severity: "info" }];
+      items = [
+        { category: "general", title: "AI Insight", body: text.slice(0, 500), severity: "info" },
+      ];
     }
 
     const rows = items.slice(0, 6).map((i) => ({
       for_date: today,
-      category: ["revenue","occupancy","staff","operations","guest","general"].includes(i.category) ? i.category : "general",
+      category: ["revenue", "occupancy", "staff", "operations", "guest", "general"].includes(
+        i.category,
+      )
+        ? i.category
+        : "general",
       title: String(i.title ?? "Insight").slice(0, 200),
       body: String(i.body ?? "").slice(0, 1000),
-      severity: ["info","positive","warning","critical"].includes(i.severity) ? i.severity : "info",
+      severity: ["info", "positive", "warning", "critical"].includes(i.severity)
+        ? i.severity
+        : "info",
       data: {},
     }));
 

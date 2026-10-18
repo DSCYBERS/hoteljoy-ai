@@ -42,7 +42,10 @@ export function datesInRange(start: string, end: string, cap = 45) {
 
 /** Extract the first JSON array/object from a model response. */
 export function parseJsonLoose<T>(text: string): T | null {
-  const cleaned = text.replace(/```json/gi, "```").split("```").join("\n");
+  const cleaned = text
+    .replace(/```json/gi, "```")
+    .split("```")
+    .join("\n");
   const first = cleaned.search(/[[{]/);
   if (first < 0) return null;
   for (let end = cleaned.length; end > first; end--) {

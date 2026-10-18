@@ -22,7 +22,9 @@ export function decryptCredentials(stored: string | null): Record<string, string
     const buf = Buffer.from(stored, "base64");
     const decipher = createDecipheriv("aes-256-gcm", key(), buf.subarray(0, 12));
     decipher.setAuthTag(buf.subarray(12, 28));
-    const out = Buffer.concat([decipher.update(buf.subarray(28)), decipher.final()]).toString("utf8");
+    const out = Buffer.concat([decipher.update(buf.subarray(28)), decipher.final()]).toString(
+      "utf8",
+    );
     return JSON.parse(out) as Record<string, string>;
   } catch {
     return {};
@@ -31,7 +33,9 @@ export function decryptCredentials(stored: string | null): Record<string, string
 
 /** Safe, non-reversible display hint, e.g. "ak_live_••••4f2a". */
 export function credentialHint(creds: Record<string, unknown>): string {
-  const primary = String(creds["api_key"] ?? creds["password"] ?? creds["access_token"] ?? creds["username"] ?? "");
+  const primary = String(
+    creds["api_key"] ?? creds["password"] ?? creds["access_token"] ?? creds["username"] ?? "",
+  );
   if (!primary) return "configured";
   const tail = primary.slice(-4);
   return `••••${tail}`;

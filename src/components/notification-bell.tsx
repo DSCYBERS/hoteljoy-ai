@@ -9,7 +9,11 @@ export function NotificationBell() {
   const list = useServerFn(listNotifications);
   const mark = useServerFn(markNotificationRead);
   const qc = useQueryClient();
-  const { data } = useQuery({ queryKey: ["notifications"], queryFn: () => list(), refetchInterval: 60_000 });
+  const { data } = useQuery({
+    queryKey: ["notifications"],
+    queryFn: () => list(),
+    refetchInterval: 60_000,
+  });
   const markMut = useMutation({
     mutationFn: (p: { id?: string; all?: boolean }) => mark({ data: p }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
@@ -39,7 +43,9 @@ export function NotificationBell() {
         </div>
         <div className="max-h-96 overflow-y-auto">
           {(data ?? []).length === 0 && (
-            <div className="p-6 text-center text-sm text-muted-foreground">You're all caught up.</div>
+            <div className="p-6 text-center text-sm text-muted-foreground">
+              You're all caught up.
+            </div>
           )}
           {(data ?? []).map((n: any) => (
             <button
@@ -52,7 +58,9 @@ export function NotificationBell() {
                 {!n.read_at && <div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary" />}
               </div>
               {n.body && <div className="mt-0.5 text-xs text-muted-foreground">{n.body}</div>}
-              <div className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">{new Date(n.created_at).toLocaleString("en-IN")}</div>
+              <div className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+                {new Date(n.created_at).toLocaleString("en-IN")}
+              </div>
             </button>
           ))}
         </div>

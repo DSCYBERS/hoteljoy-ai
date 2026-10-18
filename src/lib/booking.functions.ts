@@ -30,7 +30,8 @@ async function publicClient() {
     global: {
       fetch: (input: any, init: any) => {
         const h = new Headers(init?.headers);
-        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
+        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`)
+          h.delete("Authorization");
         h.set("apikey", key);
         return fetch(input, { ...init, headers: h });
       },
@@ -92,7 +93,13 @@ export const createDirectBooking = createServerFn({ method: "POST" })
     } catch {
       /* the reservation is already safe in the PMS; the cron drain will retry the push */
     }
-    return out as { ok: boolean; reference: string; nights: number; total: number; nightly: number };
+    return out as {
+      ok: boolean;
+      reference: string;
+      nights: number;
+      total: number;
+      nightly: number;
+    };
   });
 
 /** STAFF: same availability engine, plus the actual free room numbers to assign. */
@@ -109,7 +116,10 @@ export const staffAvailability = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
 
     const [{ data: rooms }, { data: overlapping }] = await Promise.all([
-      db.from("rooms").select("id, number, room_type_id, status, price, room_types(name)").order("number"),
+      db
+        .from("rooms")
+        .select("id, number, room_type_id, status, price, room_types(name)")
+        .order("number"),
       db
         .from("reservations")
         .select("room_id, check_in, check_out, status")
@@ -155,8 +165,11 @@ export const createDeskBooking = createServerFn({ method: "POST" })
       _check_out: data.check_out,
       _guests: data.adults + data.children,
     } as never);
-    const row = ((avail ?? []) as AvailabilityRow[]).find((r) => r.room_type_id === data.room_type_id);
-    if (!row || row.available < 1) throw new Error("No availability left for that room type on those dates.");
+    const row = ((avail ?? []) as AvailabilityRow[]).find(
+      (r) => r.room_type_id === data.room_type_id,
+    );
+    if (!row || row.available < 1)
+      throw new Error("No availability left for that room type on those dates.");
 
     const { data: res, error } = await supabase
       .from("reservations")

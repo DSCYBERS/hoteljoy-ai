@@ -9,13 +9,26 @@ import {
   LOYALTY_TIERS,
 } from "@/lib/guests.functions";
 import { supabase } from "@/integrations/supabase/client";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
@@ -137,8 +150,10 @@ export function GuestFormDialog({
   function validate() {
     const next: Record<string, string> = {};
     if (!form.full_name.trim()) next["full_name"] = "Full name is required";
-    if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) next["email"] = "Enter a valid email";
-    if (form.phone && form.phone.replace(/\D/g, "").length < 6) next["phone"] = "Enter a valid phone number";
+    if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
+      next["email"] = "Enter a valid email";
+    if (form.phone && form.phone.replace(/\D/g, "").length < 6)
+      next["phone"] = "Enter a valid phone number";
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -152,7 +167,9 @@ export function GuestFormDialog({
     try {
       const ext = file.name.split(".").pop()?.toLowerCase() ?? "bin";
       const path = `${guest?.id ?? "unassigned"}/${crypto.randomUUID()}.${ext}`;
-      const { error } = await supabase.storage.from("guest-documents").upload(path, file, { upsert: false });
+      const { error } = await supabase.storage
+        .from("guest-documents")
+        .upload(path, file, { upsert: false });
       if (error) throw error;
       set("id_document_url", path);
       toast.success("ID document uploaded");
@@ -227,7 +244,9 @@ export function GuestFormDialog({
                     onChange={(e) => set("full_name", e.target.value)}
                     aria-invalid={!!errors["full_name"]}
                   />
-                  {errors["full_name"] && <p className="text-xs text-destructive">{errors["full_name"]}</p>}
+                  {errors["full_name"] && (
+                    <p className="text-xs text-destructive">{errors["full_name"]}</p>
+                  )}
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="g-email">Email</Label>
@@ -251,11 +270,19 @@ export function GuestFormDialog({
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="g-nat">Nationality</Label>
-                  <Input id="g-nat" value={form.nationality} onChange={(e) => set("nationality", e.target.value)} />
+                  <Input
+                    id="g-nat"
+                    value={form.nationality}
+                    onChange={(e) => set("nationality", e.target.value)}
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="g-idnum">ID number (Aadhaar / passport)</Label>
-                  <Input id="g-idnum" value={form.id_document} onChange={(e) => set("id_document", e.target.value)} />
+                  <Input
+                    id="g-idnum"
+                    value={form.id_document}
+                    onChange={(e) => set("id_document", e.target.value)}
+                  />
                 </div>
               </div>
 
@@ -287,7 +314,12 @@ export function GuestFormDialog({
                       <Button type="button" variant="ghost" size="sm" onClick={viewDoc}>
                         <Eye className="mr-2 h-4 w-4" /> View
                       </Button>
-                      <Button type="button" variant="ghost" size="sm" onClick={() => set("id_document_url", "")}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => set("id_document_url", "")}
+                      >
                         Remove
                       </Button>
                     </>
@@ -304,21 +336,33 @@ export function GuestFormDialog({
                 <div className="space-y-1.5">
                   <Label>Loyalty tier</Label>
                   <Select value={form.loyalty_tier} onValueChange={(v) => set("loyalty_tier", v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
                       {LOYALTY_TIERS.map((t) => (
-                        <SelectItem key={t} value={t}>{TIER_LABEL[t]}</SelectItem>
+                        <SelectItem key={t} value={t}>
+                          {TIER_LABEL[t]}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-3 sm:pt-6">
                   <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
-                    <Label htmlFor="g-vip" className="cursor-pointer">VIP guest</Label>
-                    <Switch id="g-vip" checked={form.is_vip} onCheckedChange={(v) => set("is_vip", v)} />
+                    <Label htmlFor="g-vip" className="cursor-pointer">
+                      VIP guest
+                    </Label>
+                    <Switch
+                      id="g-vip"
+                      checked={form.is_vip}
+                      onCheckedChange={(v) => set("is_vip", v)}
+                    />
                   </div>
                   <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
-                    <Label htmlFor="g-bl" className="cursor-pointer">Blacklisted</Label>
+                    <Label htmlFor="g-bl" className="cursor-pointer">
+                      Blacklisted
+                    </Label>
                     <Switch
                       id="g-bl"
                       checked={form.is_blacklisted}
@@ -350,11 +394,15 @@ export function GuestFormDialog({
                     set("company_contact_id", NONE);
                   }}
                 >
-                  <SelectTrigger><SelectValue placeholder="No company" /></SelectTrigger>
+                  <SelectTrigger>
+                    <SelectValue placeholder="No company" />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={NONE}>No company</SelectItem>
                     {(companies ?? []).map((c) => (
-                      <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.name}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -366,12 +414,15 @@ export function GuestFormDialog({
                   onValueChange={(v) => set("company_contact_id", v)}
                   disabled={form.company_id === NONE}
                 >
-                  <SelectTrigger><SelectValue placeholder="Not linked" /></SelectTrigger>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Not linked" />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={NONE}>Not linked</SelectItem>
                     {(contacts ?? []).map((c) => (
                       <SelectItem key={c.id} value={c.id}>
-                        {c.full_name}{c.employee_id ? ` · ${c.employee_id}` : ""}
+                        {c.full_name}
+                        {c.employee_id ? ` · ${c.employee_id}` : ""}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -386,33 +437,67 @@ export function GuestFormDialog({
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="p-bed">Bed preference</Label>
-                  <Input id="p-bed" value={form.bed_type} onChange={(e) => set("bed_type", e.target.value)} placeholder="King, twin…" />
+                  <Input
+                    id="p-bed"
+                    value={form.bed_type}
+                    onChange={(e) => set("bed_type", e.target.value)}
+                    placeholder="King, twin…"
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="p-floor">Floor preference</Label>
-                  <Input id="p-floor" value={form.floor_preference} onChange={(e) => set("floor_preference", e.target.value)} placeholder="High floor, away from lift…" />
+                  <Input
+                    id="p-floor"
+                    value={form.floor_preference}
+                    onChange={(e) => set("floor_preference", e.target.value)}
+                    placeholder="High floor, away from lift…"
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="p-diet">Dietary</Label>
-                  <Input id="p-diet" value={form.dietary} onChange={(e) => set("dietary", e.target.value)} placeholder="Veg, Jain, halal…" />
+                  <Input
+                    id="p-diet"
+                    value={form.dietary}
+                    onChange={(e) => set("dietary", e.target.value)}
+                    placeholder="Veg, Jain, halal…"
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="p-all">Allergies</Label>
-                  <Input id="p-all" value={form.allergies} onChange={(e) => set("allergies", e.target.value)} />
+                  <Input
+                    id="p-all"
+                    value={form.allergies}
+                    onChange={(e) => set("allergies", e.target.value)}
+                  />
                 </div>
               </div>
               <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
-                <Label htmlFor="p-smoke" className="cursor-pointer">Smoking room preferred</Label>
-                <Switch id="p-smoke" checked={form.smoking} onCheckedChange={(v) => set("smoking", v)} />
+                <Label htmlFor="p-smoke" className="cursor-pointer">
+                  Smoking room preferred
+                </Label>
+                <Switch
+                  id="p-smoke"
+                  checked={form.smoking}
+                  onCheckedChange={(v) => set("smoking", v)}
+                />
               </div>
             </TabsContent>
           </Tabs>
 
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full sm:w-auto"
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
-            <Button type="submit" className="w-full sm:w-auto" disabled={mut.isPending || uploading}>
+            <Button
+              type="submit"
+              className="w-full sm:w-auto"
+              disabled={mut.isPending || uploading}
+            >
               {mut.isPending ? "Saving…" : guest ? "Save changes" : "Create guest"}
             </Button>
           </DialogFooter>

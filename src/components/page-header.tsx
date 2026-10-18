@@ -1,8 +1,14 @@
 import type { ReactNode } from "react";
 
 export function PageHeader({
-  title, description, actions,
-}: { title: string; description?: string; actions?: ReactNode }) {
+  title,
+  description,
+  actions,
+}: {
+  title: string;
+  description?: string;
+  actions?: ReactNode;
+}) {
   return (
     <div className="mb-6 grid gap-4 sm:flex sm:flex-wrap sm:items-start sm:justify-between">
       <div className="min-w-0">

@@ -38,20 +38,27 @@ export function CityEventsWidget() {
           <div>
             <h2 className="font-display text-lg font-semibold">City events &amp; demand</h2>
             <p className="text-xs text-muted-foreground">
-              {upcoming.length > 0 ? `Up to ${inr(totalUplift)} extra revenue on the table` : "Market intelligence"}
+              {upcoming.length > 0
+                ? `Up to ${inr(totalUplift)} extra revenue on the table`
+                : "Market intelligence"}
             </p>
           </div>
         </div>
         <Button asChild size="sm" variant="outline">
-          <Link to="/market">Market intel <ArrowRight className="ml-1.5 h-3.5 w-3.5" /></Link>
+          <Link to="/market">
+            Market intel <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+          </Link>
         </Button>
       </div>
 
-      {isLoading && <p className="py-6 text-center text-sm text-muted-foreground">Loading city demand…</p>}
+      {isLoading && (
+        <p className="py-6 text-center text-sm text-muted-foreground">Loading city demand…</p>
+      )}
 
       {!isLoading && upcoming.length === 0 && (
         <p className="py-6 text-center text-sm text-muted-foreground">
-          No upcoming events tracked yet. Open <b>Market intel</b> and run a city scan to find demand peaks.
+          No upcoming events tracked yet. Open <b>Market intel</b> and run a city scan to find
+          demand peaks.
         </p>
       )}
 
@@ -66,7 +73,9 @@ export function CityEventsWidget() {
               <div className="min-w-0">
                 <div className="truncate text-sm font-medium">{e.title}</div>
                 <div className="text-xs text-muted-foreground">
-                  {e.start_date}{e.end_date !== e.start_date ? ` → ${e.end_date}` : ""} · in {Math.max(0, e.daysOut)}d
+                  {e.start_date}
+                  {e.end_date !== e.start_date ? ` → ${e.end_date}` : ""} · in{" "}
+                  {Math.max(0, e.daysOut)}d
                 </div>
               </div>
               <Badge variant="outline" className={DEMAND_TONE[e.demand_level] ?? DEMAND_TONE.low}>
