@@ -105,6 +105,6 @@ RETURNS bigint LANGUAGE sql IMMUTABLE AS $$
   SELECT round((amount::numeric * 100)::numeric)::bigint;
 $$;
 
-COMMENT ON TABLE public.payment_orders IS 'MOCKED gateway integration in sandbox mode. Do not use for real money until a live gateway adapter is implemented.';
+COMMENT ON TABLE public.payment_orders IS 'Payment gateway orders (sandbox, razorpay, stripe). All amounts in integer paise.';
 COMMENT ON TABLE public.payment_events IS 'Immutable webhook/event history for payment orders.';
 COMMENT ON TABLE public.refunds IS 'Refund records for captured payments.';

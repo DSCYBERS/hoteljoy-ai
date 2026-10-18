@@ -27,26 +27,31 @@ const CURRENCY_SCHEMA = z
 
 /**
  * Resolve decrypted gateway credentials for the active gateway.
- * Falls back to an empty record (sandbox) when no production credentials are
- * configured, so the app keeps working in dev without a real gateway.
+ * Environment defaults to PAYMENT_GATEWAY_ENV ("test" unless overridden).
+ * Falls back to an empty record (sandbox) only when no credentials row exists;
+ * decryption failures surface as errors so production never silently falls
+ * back to sandbox.
  */
 export async function resolveGatewayCredentials(
   db: DB,
   gateway: GatewayName,
-  environment: "test" | "live" = "test",
 ): Promise<Record<string, string>> {
-  const { data: row } = await db
+  const environment = (process.env["PAYMENT_GATEWAY_ENV"] ?? "test") as "test" | "live";
+  const { data: row, error } = await db
     .from("payment_gateway_credentials")
     .select("credentials_ciphertext")
     .eq("gateway", gateway)
     .eq("environment", environment)
     .eq("is_active", true)
     .maybeSingle();
+  if (error) throw error;
   if (!row?.credentials_ciphertext) return {};
   try {
     return decryptCredentials(row.credentials_ciphertext);
-  } catch {
-    return {};
+  } catch (err) {
+    throw new Error(
+      `Stored ${gateway} credentials could not be decrypted: ${(err as Error).message}`,
+    );
   }
 }
 
@@ -190,7 +195,14 @@ export const createPaymentOrder = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase: db, userId } = context;
     const gateway: PaymentGateway = defaultGateway();
-    const credentials = await resolveGatewayCredentials(db, gateway.name as GatewayName, "test");
+    const credentials = await resolveGatewayCredentials(db, gateway.name as GatewayName);
+
+    // Production gateways require configured credentials; fail closed.
+    if (gateway.name !== "sandbox" && Object.keys(credentials).length === 0) {
+      throw new Error(
+        `No active ${gateway.name} credentials configured (PAYMENT_GATEWAY_ENV=${process.env["PAYMENT_GATEWAY_ENV"] ?? "test"}).`,
+      );
+    }
 
     // Idempotency: return existing order if this key was already used.
     const { data: existing } = await db
@@ -335,7 +347,14 @@ export const createRefund = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase: db, userId } = context;
     const gateway: PaymentGateway = defaultGateway();
-    const credentials = await resolveGatewayCredentials(db, gateway.name as GatewayName, "test");
+    const credentials = await resolveGatewayCredentials(db, gateway.name as GatewayName);
+
+    // Production gateways require configured credentials; fail closed.
+    if (gateway.name !== "sandbox" && Object.keys(credentials).length === 0) {
+      throw new Error(
+        `No active ${gateway.name} credentials configured (PAYMENT_GATEWAY_ENV=${process.env["PAYMENT_GATEWAY_ENV"] ?? "test"}).`,
+      );
+    }
 
     const { data: order } = await db
       .from("payment_orders")

@@ -63,7 +63,7 @@ export const Route = createFileRoute("/api/payments/webhook")({
         for (const slug of registeredGatewaySlugs()) {
           if (slug === "sandbox") continue; // sandbox is the default fallback
           const gw = getGateway(slug);
-          const credentials = await resolveGatewayCredentials(supabase, slug, "test");
+          const credentials = await resolveGatewayCredentials(supabase, slug);
           try {
             event = await gw.verifyWebhookSignature(rawBody, signature, credentials);
             gateway = gw;

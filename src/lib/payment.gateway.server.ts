@@ -199,7 +199,7 @@ export class RazorpayGateway implements PaymentGateway {
       },
       body: JSON.stringify({
         amount: amountPaise,
-        currency: input.currency,
+        currency: input.currency.toUpperCase(),
         receipt: input.idempotencyKey,
         notes: input.metadata ?? {},
       }),
