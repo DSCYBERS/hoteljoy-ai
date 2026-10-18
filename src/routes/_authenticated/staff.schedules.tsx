@@ -25,8 +25,9 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { Plus, Trash2, Calendar, User, ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
-import { ROLES, roleLabel } from "@/lib/roles";
+import { Plus, Trash2, Calendar, User, ArrowLeft, ArrowRight } from "lucide-react";
+import { ROLES, roleLabel, maxRoleRank, ROLE_RANK, type Role } from "@/lib/roles";
+import { useMe } from "@/components/app-shell";
 
 export const Route = createFileRoute("/_authenticated/staff/schedules")({
   head: () => ({
@@ -65,6 +66,9 @@ function startOfWeek(d: Date) {
 }
 
 function SchedulesPage() {
+  const { data: me } = useMe();
+  const myRank = maxRoleRank(me?.roles ?? []);
+  const canManage = myRank >= ROLE_RANK.general_manager;
   const list = useServerFn(listSchedules);
   const upsert = useServerFn(upsertSchedule);
   const remove = useServerFn(deleteSchedule);
@@ -169,25 +173,28 @@ function SchedulesPage() {
             >
               Next week <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
-            <Button
-              onClick={() => {
-                setEditing(null);
-                setOpen(true);
-              }}
-            >
-              <Plus className="mr-2 h-4 w-4" /> Add shift
-            </Button>
+            {canManage && (
+              <Button
+                onClick={() => {
+                  setEditing(null);
+                  setOpen(true);
+                }}
+              >
+                <Plus className="mr-2 h-4 w-4" /> Add shift
+              </Button>
+            )}
           </>
         }
       />
 
       <div className="grid gap-2 md:grid-cols-2">
-        <div className="rounded-xl border bg-card p-4">
-          <div className="mb-3 flex items-center gap-2">
-            <User className="h-4 w-4" />
-            <span className="font-medium">Filter staff</span>
-          </div>
-          <Select
+        {canManage && (
+          <div className="rounded-xl border bg-card p-4">
+            <div className="mb-3 flex items-center gap-2">
+              <User className="h-4 w-4" />
+              <span className="font-medium">Filter staff</span>
+            </div>
+            <Select
             value={filterStaff}
             onValueChange={(v) => {
               setFilterStaff(v);
@@ -212,6 +219,7 @@ function SchedulesPage() {
             </SelectContent>
           </Select>
         </div>
+        )}
         <div className="rounded-xl border bg-card p-4">
           <div className="mb-3 flex items-center gap-2">
             <Calendar className="h-4 w-4" />

@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS public.staff_schedules (
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.staff_schedules TO authenticated;
 GRANT ALL ON public.staff_schedules TO service_role;
 ALTER TABLE public.staff_schedules ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "staff_schedules_read_staff" ON public.staff_schedules FOR SELECT TO authenticated USING (true);
+CREATE POLICY "staff_schedules_read_own_or_manager" ON public.staff_schedules FOR SELECT TO authenticated
+  USING (staff_id = auth.uid() OR public.has_min_role(auth.uid(), 'manager'));
 CREATE POLICY "staff_schedules_manage_manager" ON public.staff_schedules FOR ALL TO authenticated
   USING (public.has_min_role(auth.uid(), 'manager'))
   WITH CHECK (public.has_min_role(auth.uid(), 'manager'));
@@ -55,7 +56,8 @@ CREATE TABLE IF NOT EXISTS public.staff_time_attendance (
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.staff_time_attendance TO authenticated;
 GRANT ALL ON public.staff_time_attendance TO service_role;
 ALTER TABLE public.staff_time_attendance ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "staff_time_attendance_read_self_staff" ON public.staff_time_attendance FOR SELECT TO authenticated USING (true);
+CREATE POLICY "staff_time_attendance_read_own_or_manager" ON public.staff_time_attendance FOR SELECT TO authenticated
+  USING (staff_id = auth.uid() OR public.has_min_role(auth.uid(), 'manager'));
 CREATE POLICY "staff_time_attendance_manage_manager" ON public.staff_time_attendance FOR ALL TO authenticated
   USING (public.has_min_role(auth.uid(), 'manager'))
   WITH CHECK (public.has_min_role(auth.uid(), 'manager'));

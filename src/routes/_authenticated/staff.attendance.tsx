@@ -31,6 +31,8 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { Plus, Clock, User, Calendar, LogOut, RefreshCw } from "lucide-react";
+import { maxRoleRank, ROLE_RANK } from "@/lib/roles";
+import { useMe } from "@/components/app-shell";
 
 export const Route = createFileRoute("/_authenticated/staff/attendance")({
   head: () => ({
@@ -55,6 +57,9 @@ function fmtDate(v: string | null) {
 const ATTENDANCE_STATUSES = ["present", "late", "absent", "partial", "missed_clock_out"] as const;
 
 function AttendancePage() {
+  const { data: me } = useMe();
+  const myRank = maxRoleRank(me?.roles ?? []);
+  const canManage = myRank >= ROLE_RANK.general_manager;
   const list = useServerFn(listAttendance);
   const ci = useServerFn(clockIn);
   const co = useServerFn(clockOut);
@@ -100,10 +105,6 @@ function AttendancePage() {
       }),
     onSuccess: () => { toast.success("Attendance saved"); setOpen(false); setEditing(null); resetForm(); refreshed(); },
     onError: (e: any) => toast.error(e?.message ?? "Could not save attendance"),
-  });
-  const delMut = useMutation({
-    mutationFn: (id: string) => upsert({ data: { id } }).then(() => {}).catch(() => {}),
-    onError: (e: any) => toast.error(e?.message ?? "Could not delete record"),
   });
 
   const [form, setForm] = useState<any>({
@@ -151,9 +152,11 @@ const statusBadge = (s: string) => (
                 <Clock className="mr-2 h-4 w-4" /> Clock in
               </Button>
             )}
-            <Button onClick={() => { setEditing(null); resetForm(); setOpen(true); }}>
-              <Plus className="mr-2 h-4 w-4" /> Add record
-            </Button>
+            {canManage && (
+              <Button onClick={() => { setEditing(null); resetForm(); setOpen(true); }}>
+                <Plus className="mr-2 h-4 w-4" /> Add record
+              </Button>
+            )}
           </>
         }
       />
@@ -210,12 +213,14 @@ const statusBadge = (s: string) => (
                 <td className="p-3 text-sm font-mono">{Number(r.work_hours ?? 0).toFixed(2)}</td>
                 <td className="p-3 text-sm">{statusBadge(r.status)}</td>
                 <td className="p-3 text-right">
-                  <button
-                    onClick={(e) => { e.stopPropagation(); setEditing(r); setForm({ staff_id: r.staff_id, clock_in: r.clock_in, clock_out: r.clock_out, break_minutes: r.break_minutes ?? 0, status: r.status, notes: r.notes ?? "" }); setOpen(true); }}
-                    className="text-xs text-primary underline decoration-[1px] decoration-dashed hover:opacity-80"
-                  >
-                    Edit
-                  </button>{" "}
+                  {canManage && (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); setEditing(r); setForm({ staff_id: r.staff_id, clock_in: r.clock_in, clock_out: r.clock_out, break_minutes: r.break_minutes ?? 0, status: r.status, notes: r.notes ?? "" }); setOpen(true); }}
+                      className="text-xs text-primary underline decoration-[1px] decoration-dashed hover:opacity-80"
+                    >
+                      Edit
+                    </button>
+                  )}
                   {r.clock_out ? (
                     <button
                       onClick={(e) => { e.stopPropagation(); clockOutMut.mutate(r.id); }}
