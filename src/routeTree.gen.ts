@@ -30,6 +30,7 @@ import { Route as AuthenticatedAiManagerRouteImport } from './routes/_authentica
 import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authenticated/staff.index'
 import { Route as AuthenticatedOtaIndexRouteImport } from './routes/_authenticated/ota.index'
 import { Route as AuthenticatedGuestsIndexRouteImport } from './routes/_authenticated/guests.index'
+import { Route as ApiPaymentsWebhookRouteImport } from './routes/api/payments.webhook'
 import { Route as AuthenticatedStaffRolesRouteImport } from './routes/_authenticated/staff.roles'
 import { Route as AuthenticatedSettingsGstRouteImport } from './routes/_authenticated/settings.gst'
 import { Route as AuthenticatedOtaRatesRouteImport } from './routes/_authenticated/ota.rates'
@@ -160,6 +161,11 @@ const AuthenticatedGuestsIndexRoute =
     path: '/guests/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPaymentsWebhookRoute = ApiPaymentsWebhookRouteImport.update({
+  id: '/api/payments/webhook',
+  path: '/api/payments/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedStaffRolesRoute = AuthenticatedStaffRolesRouteImport.update({
   id: '/staff/roles',
   path: '/staff/roles',
@@ -314,6 +320,7 @@ export interface FileRoutesByFullPath {
   '/ota/rates': typeof AuthenticatedOtaRatesRoute
   '/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
+  '/api/payments/webhook': typeof ApiPaymentsWebhookRoute
   '/guests/': typeof AuthenticatedGuestsIndexRoute
   '/ota/': typeof AuthenticatedOtaIndexRoute
   '/staff/': typeof AuthenticatedStaffIndexRoute
@@ -357,6 +364,7 @@ export interface FileRoutesByTo {
   '/ota/rates': typeof AuthenticatedOtaRatesRoute
   '/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
+  '/api/payments/webhook': typeof ApiPaymentsWebhookRoute
   '/guests': typeof AuthenticatedGuestsIndexRoute
   '/ota': typeof AuthenticatedOtaIndexRoute
   '/staff': typeof AuthenticatedStaffIndexRoute
@@ -402,6 +410,7 @@ export interface FileRoutesById {
   '/_authenticated/ota/rates': typeof AuthenticatedOtaRatesRoute
   '/_authenticated/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/_authenticated/staff/roles': typeof AuthenticatedStaffRolesRoute
+  '/api/payments/webhook': typeof ApiPaymentsWebhookRoute
   '/_authenticated/guests/': typeof AuthenticatedGuestsIndexRoute
   '/_authenticated/ota/': typeof AuthenticatedOtaIndexRoute
   '/_authenticated/staff/': typeof AuthenticatedStaffIndexRoute
@@ -447,6 +456,7 @@ export interface FileRouteTypes {
     | '/ota/rates'
     | '/settings/gst'
     | '/staff/roles'
+    | '/api/payments/webhook'
     | '/guests/'
     | '/ota/'
     | '/staff/'
@@ -490,6 +500,7 @@ export interface FileRouteTypes {
     | '/ota/rates'
     | '/settings/gst'
     | '/staff/roles'
+    | '/api/payments/webhook'
     | '/guests'
     | '/ota'
     | '/staff'
@@ -534,6 +545,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ota/rates'
     | '/_authenticated/settings/gst'
     | '/_authenticated/staff/roles'
+    | '/api/payments/webhook'
     | '/_authenticated/guests/'
     | '/_authenticated/ota/'
     | '/_authenticated/staff/'
@@ -551,6 +563,7 @@ export interface RootRouteChildren {
   BookRoute: typeof BookRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiPaymentsWebhookRoute: typeof ApiPaymentsWebhookRoute
   ApiPublicHooksOtaBookingRoute: typeof ApiPublicHooksOtaBookingRoute
   ApiPublicHooksOtaSyncRoute: typeof ApiPublicHooksOtaSyncRoute
   ApiPublicMockChannexSplatRoute: typeof ApiPublicMockChannexSplatRoute
@@ -704,6 +717,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/guests/'
       preLoaderRoute: typeof AuthenticatedGuestsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/payments/webhook': {
+      id: '/api/payments/webhook'
+      path: '/api/payments/webhook'
+      fullPath: '/api/payments/webhook'
+      preLoaderRoute: typeof ApiPaymentsWebhookRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/staff/roles': {
       id: '/_authenticated/staff/roles'
@@ -987,6 +1007,7 @@ const rootRouteChildren: RootRouteChildren = {
   BookRoute: BookRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiPaymentsWebhookRoute: ApiPaymentsWebhookRoute,
   ApiPublicHooksOtaBookingRoute: ApiPublicHooksOtaBookingRoute,
   ApiPublicHooksOtaSyncRoute: ApiPublicHooksOtaSyncRoute,
   ApiPublicMockChannexSplatRoute: ApiPublicMockChannexSplatRoute,

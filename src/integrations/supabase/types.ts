@@ -2262,6 +2262,162 @@ export type Database = {
           },
         ];
       };
+      payment_events: {
+        Row: {
+          created_at: string;
+          gateway: string;
+          event_type: string;
+          gateway_event_id: string;
+          id: string;
+          idempotency_key: string;
+          payload: Json;
+          processed: boolean;
+          processing_error: string | null;
+          received_at: string;
+          signature_valid: boolean;
+          payment_order_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          gateway: string;
+          event_type: string;
+          gateway_event_id: string;
+          id?: string;
+          idempotency_key: string;
+          payload?: Json;
+          processed?: boolean;
+          processing_error?: string | null;
+          received_at?: string;
+          signature_valid?: boolean;
+          payment_order_id: string;
+        };
+        Update: {
+          created_at?: string;
+          gateway?: string;
+          event_type?: string;
+          gateway_event_id?: string;
+          id?: string;
+          idempotency_key?: string;
+          payload?: Json;
+          processed?: boolean;
+          processing_error?: string | null;
+          received_at?: string;
+          signature_valid?: boolean;
+          payment_order_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payment_events_payment_order_id_fkey";
+            columns: ["payment_order_id"];
+            isOneToOne: false;
+            referencedRelation: "payment_orders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      payment_orders: {
+        Row: {
+          amount_paise: number;
+          created_at: string;
+          currency: string;
+          gateway: string;
+          gateway_reference: string | null;
+          id: string;
+          idempotency_key: string | null;
+          metadata: Json;
+          reservation_id: string | null;
+          status: string;
+          updated_at: string;
+          guest_id: string;
+        };
+        Insert: {
+          amount_paise: number;
+          created_at?: string;
+          currency?: string;
+          gateway?: string;
+          gateway_reference?: string | null;
+          id?: string;
+          idempotency_key?: string | null;
+          metadata?: Json;
+          reservation_id?: string | null;
+          status?: string;
+          updated_at?: string;
+          guest_id: string;
+        };
+        Update: {
+          amount_paise?: number;
+          created_at?: string;
+          currency?: string;
+          gateway?: string;
+          gateway_reference?: string | null;
+          id?: string;
+          idempotency_key?: string | null;
+          metadata?: Json;
+          reservation_id?: string | null;
+          status?: string;
+          updated_at?: string;
+          guest_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payment_orders_reservation_id_fkey";
+            columns: ["reservation_id"];
+            isOneToOne: false;
+            referencedRelation: "reservations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      refunds: {
+        Row: {
+          amount_paise: number;
+          created_at: string;
+          currency: string;
+          gateway_reference: string | null;
+          id: string;
+          idempotency_key: string | null;
+          metadata: Json;
+          reason: string | null;
+          status: string;
+          updated_at: string;
+          payment_order_id: string;
+        };
+        Insert: {
+          amount_paise: number;
+          created_at?: string;
+          currency?: string;
+          gateway_reference?: string | null;
+          id?: string;
+          idempotency_key?: string | null;
+          metadata?: Json;
+          reason?: string | null;
+          status?: string;
+          updated_at?: string;
+          payment_order_id: string;
+        };
+        Update: {
+          amount_paise?: number;
+          created_at?: string;
+          currency?: string;
+          gateway_reference?: string | null;
+          id?: string;
+          idempotency_key?: string | null;
+          metadata?: Json;
+          reason?: string | null;
+          status?: string;
+          updated_at?: string;
+          payment_order_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "refunds_payment_order_id_fkey";
+            columns: ["payment_order_id"];
+            isOneToOne: false;
+            referencedRelation: "payment_orders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       payments: {
         Row: {
           amount: number;
