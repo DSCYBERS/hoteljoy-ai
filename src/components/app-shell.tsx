@@ -7,6 +7,7 @@ import {
   Building2, LayoutDashboard, Users, ShieldCheck, ScrollText,
   BedDouble, UserRound, CalendarDays, Settings, LogOut, Menu, Sparkles,
   Receipt, Percent, Briefcase, BarChart3, LineChart, Plug, TrendingUp, Radar,
+Mail, Award, MessageCircle,
 } from "lucide-react";
 import { NotificationBell } from "./notification-bell";
 import { AiChatFloating } from "./ai-chat-floating";
@@ -27,6 +28,10 @@ const NAV: NavItem[] = [
   { to: "/corporate/companies", label: "Corporate", icon: Briefcase, minRole: "receptionist" },
   { to: "/revenue", label: "Revenue", icon: TrendingUp, minRole: "general_manager" },
   { to: "/market", label: "Market Intel", icon: Radar, minRole: "receptionist" },
+  { to: "/crm/segments", label: "Segments", icon: Users, minRole: "receptionist" },
+  { to: "/crm/campaigns", label: "Campaigns", icon: Mail, minRole: "receptionist" },
+  { to: "/crm/loyalty", label: "Loyalty", icon: Award, minRole: "receptionist" },
+  { to: "/crm/communications", label: "Communications", icon: MessageCircle, minRole: "receptionist" },
   { to: "/ota", label: "OTA Channels", icon: Plug, minRole: "general_manager" },
   { to: "/dashboard/corporate", label: "Corporate KPIs", icon: LineChart, minRole: "accountant" },
   { to: "/reports", label: "Reports", icon: BarChart3, minRole: "accountant" },
