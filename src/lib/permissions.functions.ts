@@ -18,7 +18,7 @@ export const listPermissionMatrix = createServerFn({ method: "GET" })
 
 export const setRolePermission = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       role: roleSchema,
       permissionId: z.string().uuid(),

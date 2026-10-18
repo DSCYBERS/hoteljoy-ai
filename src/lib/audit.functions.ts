@@ -4,7 +4,7 @@ import { z } from "zod";
 
 export const listAuditLogs = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       action: z.string().optional(),
       entityType: z.string().optional(),

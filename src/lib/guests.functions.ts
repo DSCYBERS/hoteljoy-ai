@@ -38,7 +38,7 @@ const NULLABLE_TEXT = ["email", "phone", "nationality", "id_document", "id_docum
 /** Guest directory with search + segment filters. */
 export const listGuestsRich = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         search: z.string().trim().max(120).optional(),
@@ -74,7 +74,7 @@ export const listGuestsRich = createServerFn({ method: "GET" })
 /** Full guest profile: details, stay history, invoices and lifetime value. */
 export const getGuest = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { data: guest, error } = await supabase
@@ -124,7 +124,7 @@ export const getGuest = createServerFn({ method: "GET" })
 
 export const upsertGuestFull = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => guestSchema.parse(d))
+  .validator((d) => guestSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
@@ -175,7 +175,7 @@ export const upsertGuestFull = createServerFn({ method: "POST" })
 /** Toggle VIP / blacklist / loyalty tier from the list or profile. */
 export const setGuestFlags = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         id: z.string().uuid(),
@@ -206,7 +206,7 @@ export const setGuestFlags = createServerFn({ method: "POST" })
 /** Delete a guest — blocked when history exists, to avoid orphaning records. */
 export const deleteGuest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: canDelete } = await supabase.rpc("has_min_role", {
@@ -232,7 +232,7 @@ export const deleteGuest = createServerFn({ method: "POST" })
 /** Short-lived signed URL for a private ID document. */
 export const getGuestDocumentUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ path: z.string().trim().min(1).max(500) }).parse(d))
+  .validator((d) => z.object({ path: z.string().trim().min(1).max(500) }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: signed, error } = await context.supabase.storage
       .from("guest-documents")
@@ -255,7 +255,7 @@ export const listCompanyOptions = createServerFn({ method: "GET" })
 
 export const listCompanyContactOptions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ companyId: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ companyId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase
       .from("company_contacts")

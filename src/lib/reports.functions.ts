@@ -5,7 +5,7 @@ import { writeAudit } from "./audit.server";
 
 export const logReportExport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({
+  .validator((d) => z.object({
     report: z.string().max(60),
     format: z.enum(["csv", "xlsx", "pdf"]),
     from: z.string().optional(),
@@ -25,7 +25,7 @@ const range = z.object({
 // GST Sales — GSTR-1 shape (B2B / B2C summary)
 export const gstSalesReport = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => range.parse(d))
+  .validator((d) => range.parse(d))
   .handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase.from("invoices")
       .select("invoice_number,issued_at,bill_to_name,bill_to_gstin,place_of_supply,place_of_supply_code,is_interstate,taxable_amount,cgst,sgst,igst,total,status,bill_to_type")
@@ -48,7 +48,7 @@ export const gstSalesReport = createServerFn({ method: "GET" })
 // Daily revenue + occupancy
 export const revenueReport = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => range.parse(d))
+  .validator((d) => range.parse(d))
   .handler(async ({ data, context }) => {
     const { data: invs, error } = await context.supabase.from("invoices")
       .select("issued_at,total,status,bill_to_type")
@@ -70,7 +70,7 @@ export const revenueReport = createServerFn({ method: "GET" })
 // Guest register (Form F-ready)
 export const guestRegister = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => range.parse(d))
+  .validator((d) => range.parse(d))
   .handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase.from("reservations")
       .select("id,check_in,check_out,status,total,guests(full_name,email,phone,id_type,id_number,address,nationality),rooms(number)")
@@ -83,7 +83,7 @@ export const guestRegister = createServerFn({ method: "GET" })
 // Corporate sales
 export const corporateSalesReport = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => range.parse(d))
+  .validator((d) => range.parse(d))
   .handler(async ({ data, context }) => {
     const { data: invs, error } = await context.supabase.from("invoices")
       .select("issued_at,total,taxable_amount,cgst,sgst,igst,status,company_id,companies(name)")

@@ -35,7 +35,7 @@ export const listStaff = createServerFn({ method: "GET" })
 
 export const inviteStaff = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       email: z.string().email().max(255),
       fullName: z.string().trim().min(1).max(100),
@@ -77,7 +77,7 @@ export const inviteStaff = createServerFn({ method: "POST" })
 
 export const updateStaff = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       id: z.string().uuid(),
       fullName: z.string().trim().min(1).max(100).optional(),
@@ -102,7 +102,7 @@ export const updateStaff = createServerFn({ method: "POST" })
 
 export const assignRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ userId: z.string().uuid(), role: roleSchema }).parse(d))
+  .validator((d) => z.object({ userId: z.string().uuid(), role: roleSchema }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { maxRank } = await requireMinRole(supabase, userId, ROLE_RANK.general_manager);
@@ -118,7 +118,7 @@ export const assignRole = createServerFn({ method: "POST" })
 
 export const revokeRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ userId: z.string().uuid(), role: roleSchema }).parse(d))
+  .validator((d) => z.object({ userId: z.string().uuid(), role: roleSchema }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await requireMinRole(supabase, userId, ROLE_RANK.general_manager);

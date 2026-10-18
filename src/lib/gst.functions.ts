@@ -15,7 +15,7 @@ export const getHotelSettings = createServerFn({ method: "GET" })
 
 export const updateHotelSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       legal_name: z.string().trim().min(1).max(200),
       gstin: z.string().trim().max(20).optional().nullable(),
@@ -54,7 +54,7 @@ export const listServices = createServerFn({ method: "GET" })
 
 export const upsertService = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       id: z.string().uuid().optional(),
       name: z.string().trim().min(1).max(120),
@@ -102,7 +102,7 @@ function fyFor(date: Date): string {
 
 export const createInvoice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       reservation_id: z.string().uuid().nullable().optional(),
       guest_id: z.string().uuid().nullable().optional(),
@@ -268,7 +268,7 @@ export const createInvoice = createServerFn({ method: "POST" })
 // Log invoice PDF export for compliance audit trail
 export const logInvoiceExport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid(), format: z.enum(["pdf", "csv"]).default("pdf") }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid(), format: z.enum(["pdf", "csv"]).default("pdf") }).parse(d))
   .handler(async ({ data, context }) => {
     await writeAudit(context.supabase, context.userId, "invoice.export", "invoice", data.id, { format: data.format });
     return { ok: true };
@@ -277,7 +277,7 @@ export const logInvoiceExport = createServerFn({ method: "POST" })
 
 export const listInvoices = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       q: z.string().optional(),
       status: z.string().optional(),
@@ -301,7 +301,7 @@ export const listInvoices = createServerFn({ method: "GET" })
 
 export const getInvoice = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const [{ data: inv, error: e1 }, { data: lines, error: e2 }, { data: settings }] = await Promise.all([
       context.supabase.from("invoices").select("*, guests(full_name, email, phone)").eq("id", data.id).single(),
@@ -314,7 +314,7 @@ export const getInvoice = createServerFn({ method: "GET" })
 
 export const voidInvoice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid(), reason: z.string().max(500).optional() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid(), reason: z.string().max(500).optional() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const ok = await supabase.rpc("has_min_role", { _user_id: userId, _min: "hotel_owner" });

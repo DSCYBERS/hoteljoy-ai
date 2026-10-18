@@ -40,7 +40,7 @@ async function publicClient() {
 
 /** PUBLIC: live availability + nightly price for the direct booking engine. */
 export const searchAvailability = createServerFn({ method: "GET" })
-  .inputValidator((d) => searchSchema.parse(d))
+  .validator((d) => searchSchema.parse(d))
   .handler(async ({ data }) => {
     const db = await publicClient();
     const { data: rows, error } = await db.rpc("public_availability", {
@@ -54,7 +54,7 @@ export const searchAvailability = createServerFn({ method: "GET" })
 
 /** PUBLIC: create a direct-website reservation (holds channel inventory). */
 export const createDirectBooking = createServerFn({ method: "POST" })
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         full_name: z.string().trim().min(2).max(120),
@@ -98,7 +98,7 @@ export const createDirectBooking = createServerFn({ method: "POST" })
 /** STAFF: same availability engine, plus the actual free room numbers to assign. */
 export const staffAvailability = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => searchSchema.parse(d))
+  .validator((d) => searchSchema.parse(d))
   .handler(async ({ data, context }) => {
     const db = context.supabase;
     const { data: types, error } = await db.rpc("public_availability", {
@@ -133,7 +133,7 @@ export const staffAvailability = createServerFn({ method: "GET" })
 /** STAFF: book from the desk using the shared engine (assigns a room, holds inventory). */
 export const createDeskBooking = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         guest_id: z.string().uuid(),

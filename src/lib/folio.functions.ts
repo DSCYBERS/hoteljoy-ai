@@ -12,7 +12,7 @@ const nights = (a: string, b: string) =>
 /** Full guest folio: stay, charge lines, payments, invoices and the live balance. */
 export const getFolio = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ reservation_id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ reservation_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const db = context.supabase;
     const { data: reservation, error } = await db
@@ -69,7 +69,7 @@ export const getFolio = createServerFn({ method: "GET" })
 /** Post the room-nights charge for a stay from the reservation total (idempotent per stay). */
 export const postRoomCharges = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ reservation_id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ reservation_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase: db, userId } = context;
     const { data: res } = await db
@@ -110,7 +110,7 @@ export const postRoomCharges = createServerFn({ method: "POST" })
 
 export const postFolioCharge = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       reservation_id: z.string().uuid(),
       service_id: z.string().uuid().nullable().optional(),
@@ -157,7 +157,7 @@ export const postFolioCharge = createServerFn({ method: "POST" })
 
 export const deleteFolioCharge = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase: db, userId } = context;
     const { data: row } = await db.from("folio_charges").select("*").eq("id", data.id).maybeSingle();
@@ -174,7 +174,7 @@ export const deleteFolioCharge = createServerFn({ method: "POST" })
 /** Collect money against a stay (cash / card / UPI / transfer / corporate credit). */
 export const recordPayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       reservation_id: z.string().uuid(),
       method: z.enum(PAYMENT_METHODS),
@@ -219,7 +219,7 @@ export const recordPayment = createServerFn({ method: "POST" })
 /** Settle or void a payment (e.g. mark an online prepayment as received). */
 export const setPaymentStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({ id: z.string().uuid(), status: z.enum(["completed", "pending", "failed", "refunded"]) }).parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -237,7 +237,7 @@ export const setPaymentStatus = createServerFn({ method: "POST" })
 /** Mark folio charges as billed once an invoice exists, keeping the folio and invoice consistent. */
 export const attachChargesToInvoice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({ invoice_id: z.string().uuid(), charge_ids: z.array(z.string().uuid()).min(1).max(200) }).parse(d),
   )
   .handler(async ({ data, context }) => {

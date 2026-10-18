@@ -15,7 +15,7 @@ export const listRooms = createServerFn({ method: "GET" })
 
 export const upsertRoom = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       id: z.string().uuid().optional(),
       number: z.string().min(1).max(20),
@@ -59,7 +59,7 @@ export const listGuests = createServerFn({ method: "GET" })
 
 export const upsertGuest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       id: z.string().uuid().optional(),
       full_name: z.string().trim().min(1).max(120),
@@ -103,7 +103,7 @@ export const listReservations = createServerFn({ method: "GET" })
 
 export const upsertReservation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       id: z.string().uuid().optional(),
       guest_id: z.string().uuid(),

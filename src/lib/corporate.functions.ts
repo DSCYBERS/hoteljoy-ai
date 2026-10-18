@@ -6,7 +6,7 @@ import { writeAudit } from "./audit.server";
 // ---------- Companies ----------
 export const listCompanies = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ q: z.string().optional(), active: z.boolean().optional() }).parse(d ?? {}))
+  .validator((d) => z.object({ q: z.string().optional(), active: z.boolean().optional() }).parse(d ?? {}))
   .handler(async ({ data, context }) => {
     let q = context.supabase.from("companies").select("*").order("name");
     if (data.active !== undefined) q = q.eq("active", data.active);
@@ -38,7 +38,7 @@ const companyInput = z.object({
 
 export const upsertCompany = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => companyInput.parse(d))
+  .validator((d) => companyInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     let row;
@@ -57,7 +57,7 @@ export const upsertCompany = createServerFn({ method: "POST" })
 
 export const getCompany = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const [c, contacts, invoices, statements] = await Promise.all([
@@ -87,7 +87,7 @@ export const getCompany = createServerFn({ method: "GET" })
 // ---------- Contacts ----------
 export const upsertContact = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       id: z.string().uuid().optional(),
       company_id: z.string().uuid(),
@@ -119,7 +119,7 @@ export const upsertContact = createServerFn({ method: "POST" })
 
 export const deleteContact = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { error } = await supabase.from("company_contacts").delete().eq("id", data.id);
@@ -131,7 +131,7 @@ export const deleteContact = createServerFn({ method: "POST" })
 // ---------- Credit check ----------
 export const checkCredit = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ company_id: z.string().uuid(), amount: z.number().min(0).default(0) }).parse(d))
+  .validator((d) => z.object({ company_id: z.string().uuid(), amount: z.number().min(0).default(0) }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { data: c, error } = await supabase.from("companies").select("credit_limit").eq("id", data.company_id).single();
@@ -146,7 +146,7 @@ export const checkCredit = createServerFn({ method: "GET" })
 // ---------- Monthly statement ----------
 export const generateStatement = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       company_id: z.string().uuid(),
       period_start: z.string(),
@@ -194,7 +194,7 @@ export const generateStatement = createServerFn({ method: "POST" })
 // Load a statement + its invoices for PDF/CSV export
 export const getStatement = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { data: stmt, error } = await supabase.from("corporate_statements").select("*, companies(*)").eq("id", data.id).single();
@@ -207,7 +207,7 @@ export const getStatement = createServerFn({ method: "GET" })
 
 export const logStatementExport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid(), format: z.enum(["pdf", "csv"]).default("pdf") }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid(), format: z.enum(["pdf", "csv"]).default("pdf") }).parse(d))
   .handler(async ({ data, context }) => {
     await writeAudit(context.supabase, context.userId, "statement.export", "corporate_statement", data.id, { format: data.format });
     return { ok: true };

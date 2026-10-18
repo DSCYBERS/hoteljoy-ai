@@ -28,7 +28,7 @@ export const getOrCreateConversation = createServerFn({ method: "POST" })
 
 export const loadConversationMessages = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ conversationId: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ conversationId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase
       .from("ai_messages")
@@ -41,7 +41,7 @@ export const loadConversationMessages = createServerFn({ method: "GET" })
 
 export const clearConversation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ conversationId: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ conversationId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
       .from("ai_messages")

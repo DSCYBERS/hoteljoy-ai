@@ -8,7 +8,7 @@ const uuid = z.string().uuid();
 // --------------------------------------------------------------- dashboard
 export const revenueDashboard = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ days: z.number().int().min(7).max(180).default(30) }).parse(d ?? {}))
+  .validator((d) => z.object({ days: z.number().int().min(7).max(180).default(30) }).parse(d ?? {}))
   .handler(async ({ data, context }) => {
     const db = context.supabase;
     const { isoDay, nightsBetween, channelOf } = await import("./revenue.server");
@@ -127,7 +127,7 @@ export const listRevenueSettings = createServerFn({ method: "GET" })
 
 export const saveRevenueSetting = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       room_type_id: uuid,
       min_price: z.number().min(0).max(10_000_000),
@@ -156,7 +156,7 @@ export const saveRevenueSetting = createServerFn({ method: "POST" })
 // --------------------------------------------------------------- engine
 export const generateRecommendations = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ days: z.number().int().min(7).max(90).default(30) }).parse(d ?? {}))
+  .validator((d) => z.object({ days: z.number().int().min(7).max(90).default(30) }).parse(d ?? {}))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { recommendPrice, isoDay, applyPrice, pushRates } = await import("./revenue.server");
@@ -259,7 +259,7 @@ export const generateRecommendations = createServerFn({ method: "POST" })
 
 export const listRecommendations = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ status: z.enum(["pending", "applied", "dismissed"]).default("pending") }).parse(d ?? {}))
+  .validator((d) => z.object({ status: z.enum(["pending", "applied", "dismissed"]).default("pending") }).parse(d ?? {}))
   .handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase
       .from("revenue_recommendations")
@@ -273,7 +273,7 @@ export const listRecommendations = createServerFn({ method: "GET" })
 
 export const decideRecommendation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: uuid, action: z.enum(["apply", "dismiss"]) }).parse(d))
+  .validator((d) => z.object({ id: uuid, action: z.enum(["apply", "dismiss"]) }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { applyPrice, pushRates } = await import("./revenue.server");

@@ -8,7 +8,7 @@ const uuid = z.string().uuid();
 // --------------------------------------------------------------- housekeeping tasks
 export const listHousekeepingTasks = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         status: z.string().optional(),
@@ -33,7 +33,7 @@ export const listHousekeepingTasks = createServerFn({ method: "GET" })
 
 export const upsertHousekeepingTask = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         id: uuid.optional(),
@@ -79,7 +79,7 @@ export const upsertHousekeepingTask = createServerFn({ method: "POST" })
 
 export const deleteHousekeepingTask = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: uuid }).parse(d))
+  .validator((d) => z.object({ id: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { error } = await supabase.from("housekeeping_tasks").delete().eq("id", data.id);
@@ -91,7 +91,7 @@ export const deleteHousekeepingTask = createServerFn({ method: "POST" })
 // --------------------------------------------------------------- maintenance tickets
 export const listMaintenanceTickets = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         status: z.string().optional(),
@@ -118,7 +118,7 @@ export const listMaintenanceTickets = createServerFn({ method: "GET" })
 
 export const upsertMaintenanceTicket = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         id: uuid.optional(),
@@ -161,7 +161,7 @@ export const upsertMaintenanceTicket = createServerFn({ method: "POST" })
 
 export const deleteMaintenanceTicket = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: uuid }).parse(d))
+  .validator((d) => z.object({ id: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { error } = await supabase.from("maintenance_tickets").delete().eq("id", data.id);
@@ -173,7 +173,7 @@ export const deleteMaintenanceTicket = createServerFn({ method: "POST" })
 // --------------------------------------------------------------- assets
 export const listAssets = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         category: z.string().optional(),
@@ -198,7 +198,7 @@ export const listAssets = createServerFn({ method: "GET" })
 
 export const upsertAsset = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         id: uuid.optional(),
@@ -246,7 +246,7 @@ export const upsertAsset = createServerFn({ method: "POST" })
 
 export const deleteAsset = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: uuid }).parse(d))
+  .validator((d) => z.object({ id: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { error } = await supabase.from("asset_inventory").delete().eq("id", data.id);
@@ -270,7 +270,7 @@ export const listHousekeepingChecklists = createServerFn({ method: "GET" })
 
 export const upsertHousekeepingChecklist = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         id: uuid.optional(),
@@ -311,7 +311,7 @@ export const upsertHousekeepingChecklist = createServerFn({ method: "POST" })
 
 export const deleteHousekeepingChecklist = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: uuid }).parse(d))
+  .validator((d) => z.object({ id: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { error } = await supabase.from("housekeeping_checklists").delete().eq("id", data.id);

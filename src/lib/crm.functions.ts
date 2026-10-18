@@ -20,7 +20,7 @@ export const listGuestSegments = createServerFn({ method: "GET" })
 
 export const upsertGuestSegment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       id: uuid.optional(),
       name: z.string().trim().min(2).max(120),
@@ -45,7 +45,7 @@ export const upsertGuestSegment = createServerFn({ method: "POST" })
 
 export const deleteGuestSegment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: uuid }).parse(d))
+  .validator((d) => z.object({ id: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { error } = await supabase.from("guest_segments").delete().eq("id", data.id);
@@ -57,7 +57,7 @@ export const deleteGuestSegment = createServerFn({ method: "POST" })
 // --------------------------------------------------------------- segment membership
 export const listGuestSegmentMemberships = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ segment_id: uuid.optional(), guest_id: uuid.optional() }).parse(d ?? {}))
+  .validator((d) => z.object({ segment_id: uuid.optional(), guest_id: uuid.optional() }).parse(d ?? {}))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     let q = supabase.from("guest_segment_memberships").select("*, guest_segments(name, category), guests(full_name, email, loyalty_tier)");
@@ -70,7 +70,7 @@ export const listGuestSegmentMemberships = createServerFn({ method: "GET" })
 
 export const evaluateSegmentMembership = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ segment_id: uuid }).parse(d))
+  .validator((d) => z.object({ segment_id: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: segment } = await supabase.from("guest_segments").select("*").eq("id", data.segment_id).single();
@@ -132,7 +132,7 @@ export const listMarketingCampaigns = createServerFn({ method: "GET" })
 
 export const upsertMarketingCampaign = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       id: uuid.optional(),
       name: z.string().trim().min(2).max(160),
@@ -161,7 +161,7 @@ export const upsertMarketingCampaign = createServerFn({ method: "POST" })
 
 export const deleteMarketingCampaign = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: uuid }).parse(d))
+  .validator((d) => z.object({ id: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { error } = await supabase.from("marketing_campaigns").delete().eq("id", data.id);
@@ -172,7 +172,7 @@ export const deleteMarketingCampaign = createServerFn({ method: "POST" })
 
 export const setCampaignStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({ id: uuid, status: z.enum(["draft", "scheduled", "sending", "sent", "paused", "archived"]) }).parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -189,7 +189,7 @@ export const setCampaignStatus = createServerFn({ method: "POST" })
 // --------------------------------------------------------------- campaign recipients & metrics
 export const listCampaignRecipients = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ campaign_id: uuid }).parse(d))
+  .validator((d) => z.object({ campaign_id: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase
       .from("campaign_recipients")
@@ -225,7 +225,7 @@ export const listLoyaltyProgram = createServerFn({ method: "GET" })
 
 export const upsertLoyaltyProgram = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       id: uuid.optional(),
       tier_name: z.string().trim().min(2).max(80),
@@ -250,7 +250,7 @@ export const upsertLoyaltyProgram = createServerFn({ method: "POST" })
 // --------------------------------------------------------------- loyalty transactions
 export const listLoyaltyTransactions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ guest_id: uuid.optional() }).parse(d ?? {}))
+  .validator((d) => z.object({ guest_id: uuid.optional() }).parse(d ?? {}))
   .handler(async ({ data, context }) => {
     let q = context.supabase.from("loyalty_transactions").select("*, guests(full_name, email, loyalty_tier)").order("created_at", { ascending: false });
     if (data?.guest_id) q = q.eq("guest_id", data.guest_id);
@@ -261,7 +261,7 @@ export const listLoyaltyTransactions = createServerFn({ method: "GET" })
 
 export const upsertLoyaltyTransaction = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       guest_id: uuid,
       type: z.enum(["earn", "burn", "adjust", "expire"]).default("earn"),
@@ -296,7 +296,7 @@ export const upsertLoyaltyTransaction = createServerFn({ method: "POST" })
 // --------------------------------------------------------------- guest preferences
 export const upsertGuestPreferences = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       guest_id: uuid,
       room_type: z.string().max(80).nullable().optional(),
@@ -326,7 +326,7 @@ export const upsertGuestPreferences = createServerFn({ method: "POST" })
 
 export const listGuestPreferences = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ guest_id: uuid }).parse(d))
+  .validator((d) => z.object({ guest_id: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: row, error } = await context.supabase
       .from("guest_preferences")
@@ -340,7 +340,7 @@ export const listGuestPreferences = createServerFn({ method: "GET" })
 // --------------------------------------------------------------- guest communications
 export const listGuestCommunications = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ guest_id: uuid.optional(), channel: z.string().optional(), limit: z.number().int().min(1).max(200).default(100) }).parse(d ?? {}))
+  .validator((d) => z.object({ guest_id: uuid.optional(), channel: z.string().optional(), limit: z.number().int().min(1).max(200).default(100) }).parse(d ?? {}))
   .handler(async ({ data, context }) => {
     let q = context.supabase
       .from("guest_communications")
@@ -356,7 +356,7 @@ export const listGuestCommunications = createServerFn({ method: "GET" })
 
 export const createGuestCommunication = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       guest_id: uuid,
       channel: z.enum(["email", "sms", "whatsapp", "call", "in-person"]).default("email"),

@@ -13,7 +13,7 @@ export const listNotifications = createServerFn({ method: "GET" })
 
 export const markNotificationRead = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid().optional(), all: z.boolean().optional() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid().optional(), all: z.boolean().optional() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     let q = supabase.from("notifications").update({ read_at: new Date().toISOString() } as never).eq("user_id", userId).is("read_at", null);
@@ -25,7 +25,7 @@ export const markNotificationRead = createServerFn({ method: "POST" })
 
 export const notifyMe = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({
+  .validator((d) => z.object({
     type: z.string().max(60),
     title: z.string().max(200),
     body: z.string().max(1000).optional(),

@@ -94,7 +94,7 @@ export const getMarketIntel = createServerFn({ method: "GET" })
 // --------------------------------------------------------------- AI web scan
 export const scanCityEvents = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       city: z.string().trim().min(2).max(80).optional(),
       horizonDays: z.number().int().min(14).max(180).default(90),
@@ -247,7 +247,7 @@ Rules: dates must be inside the window; skip anything you are not reasonably con
 // --------------------------------------------------------------- manual CRUD
 export const upsertMarketEvent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       id: z.string().uuid().optional(),
       title: z.string().trim().min(2).max(200),
@@ -302,7 +302,7 @@ export const upsertMarketEvent = createServerFn({ method: "POST" })
 
 export const setMarketEventStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({ id: z.string().uuid(), status: z.enum(["detected", "confirmed", "dismissed"]) }).parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -315,7 +315,7 @@ export const setMarketEventStatus = createServerFn({ method: "POST" })
 
 export const deleteMarketEvent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase: db, userId } = context;
     const { error } = await db.from("market_events").delete().eq("id", data.id);
@@ -326,7 +326,7 @@ export const deleteMarketEvent = createServerFn({ method: "POST" })
 
 export const saveMarketSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       city: z.string().trim().max(80),
       state: z.string().trim().max(80).optional().or(z.literal("")),
@@ -348,7 +348,7 @@ export const saveMarketSettings = createServerFn({ method: "POST" })
 // --------------------------------------------------------------- one-click apply
 export const applyEventPricing = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       id: z.string().uuid(),
       multiplier: z.number().min(0.5).max(3),

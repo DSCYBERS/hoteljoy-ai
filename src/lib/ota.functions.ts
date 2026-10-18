@@ -31,7 +31,7 @@ export const listOtaConnections = createServerFn({ method: "GET" })
 
 export const getOtaConnection = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: uuid }).parse(d))
+  .validator((d) => z.object({ id: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const db = context.supabase;
     const [conn, rooms, rates, jobs, events, ledger, roomTypes] = await Promise.all([
@@ -60,7 +60,7 @@ export const getOtaConnection = createServerFn({ method: "GET" })
 // ------------------------------------------------------------ wizard
 export const createOtaConnection = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ provider_id: uuid, label: z.string().trim().min(1).max(120) }).parse(d))
+  .validator((d) => z.object({ provider_id: uuid, label: z.string().trim().min(1).max(120) }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: provider, error: pErr } = await supabase.from("ota_providers").select("*").eq("id", data.provider_id).single();
@@ -86,7 +86,7 @@ export const createOtaConnection = createServerFn({ method: "POST" })
 
 export const saveOtaCredentials = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       id: uuid,
       credentials: z.record(z.string(), z.string().max(4000)),
@@ -113,7 +113,7 @@ export const saveOtaCredentials = createServerFn({ method: "POST" })
 
 export const updateOtaConnection = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       id: uuid,
       label: z.string().trim().min(1).max(120).optional(),
@@ -141,7 +141,7 @@ export const updateOtaConnection = createServerFn({ method: "POST" })
 
 export const deleteOtaConnection = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: uuid }).parse(d))
+  .validator((d) => z.object({ id: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { error } = await supabase.from("ota_connections").delete().eq("id", data.id);
@@ -153,7 +153,7 @@ export const deleteOtaConnection = createServerFn({ method: "POST" })
 /** Live credential check / discovery calls against the partner. */
 export const probeOtaConnection = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: uuid, kind: z.enum(["validate", "properties", "rooms", "rate_plans"]) }).parse(d))
+  .validator((d) => z.object({ id: uuid, kind: z.enum(["validate", "properties", "rooms", "rate_plans"]) }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { getConnector } = await import("./ota/connectors.server");
@@ -193,7 +193,7 @@ export const probeOtaConnection = createServerFn({ method: "POST" })
 // ------------------------------------------------------------ mappings
 export const upsertOtaRoomMapping = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       id: uuid.optional(),
       connection_id: uuid,
@@ -218,7 +218,7 @@ export const upsertOtaRoomMapping = createServerFn({ method: "POST" })
 
 export const deleteOtaRoomMapping = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: uuid }).parse(d))
+  .validator((d) => z.object({ id: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("ota_room_mappings").delete().eq("id", data.id);
     if (error) throw error;
@@ -227,7 +227,7 @@ export const deleteOtaRoomMapping = createServerFn({ method: "POST" })
 
 export const upsertOtaRatePlanMapping = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       id: uuid.optional(),
       connection_id: uuid,
@@ -256,7 +256,7 @@ export const upsertOtaRatePlanMapping = createServerFn({ method: "POST" })
 
 export const deleteOtaRatePlanMapping = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: uuid }).parse(d))
+  .validator((d) => z.object({ id: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("ota_rate_plan_mappings").delete().eq("id", data.id);
     if (error) throw error;
@@ -266,7 +266,7 @@ export const deleteOtaRatePlanMapping = createServerFn({ method: "POST" })
 // ------------------------------------------------------------ jobs & sync
 export const queueOtaJob = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       connection_id: uuid,
       kind: z.enum(["pull_reservations", "push_inventory", "push_rates", "validate_credentials", "refresh_token", "test_sync", "check_rate_parity"]),
@@ -285,7 +285,7 @@ export const queueOtaJob = createServerFn({ method: "POST" })
 
 export const retryOtaJob = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: uuid }).parse(d))
+  .validator((d) => z.object({ id: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { error } = await supabase
@@ -311,7 +311,7 @@ export const runOtaSyncNow = createServerFn({ method: "POST" })
 
 export const listOtaEvents = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ level: z.enum(["all", "info", "warn", "error"]).default("all"), limit: z.number().int().min(1).max(200).default(60) }).parse(d ?? {}))
+  .validator((d) => z.object({ level: z.enum(["all", "info", "warn", "error"]).default("all"), limit: z.number().int().min(1).max(200).default(60) }).parse(d ?? {}))
   .handler(async ({ data, context }) => {
     let q = context.supabase
       .from("ota_sync_events")
@@ -342,7 +342,7 @@ function parseImport(raw: string) {
 
 export const importOtaBookings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ connection_id: uuid, payload: z.string().min(2).max(400_000) }).parse(d))
+  .validator((d) => z.object({ connection_id: uuid, payload: z.string().min(2).max(400_000) }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { ingestBooking, logEvent } = await import("./ota/sync.server");
@@ -397,7 +397,7 @@ export const importOtaBookings = createServerFn({ method: "POST" })
 // ------------------------------------------------------------ inventory
 export const listOtaInventory = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ days: z.number().int().min(7).max(60).default(21) }).parse(d ?? {}))
+  .validator((d) => z.object({ days: z.number().int().min(7).max(60).default(21) }).parse(d ?? {}))
   .handler(async ({ data, context }) => {
     const db = context.supabase;
     const from = new Date().toISOString().slice(0, 10);
@@ -421,7 +421,7 @@ export const listOtaInventory = createServerFn({ method: "GET" })
 
 export const saveOtaInventory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       rows: z.array(
         z.object({
@@ -473,7 +473,7 @@ export const listOtaRateRules = createServerFn({ method: "GET" })
 
 export const upsertOtaRateRule = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       id: uuid.optional(),
       name: z.string().trim().min(1).max(120),
@@ -509,7 +509,7 @@ export const upsertOtaRateRule = createServerFn({ method: "POST" })
 
 export const deleteOtaRateRule = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: uuid }).parse(d))
+  .validator((d) => z.object({ id: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { error } = await supabase.from("ota_rate_rules").delete().eq("id", data.id);
@@ -521,7 +521,7 @@ export const deleteOtaRateRule = createServerFn({ method: "POST" })
 /** Diff preview: current vs proposed prices for the next N days. */
 export const previewOtaRates = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ days: z.number().int().min(7).max(60).default(14), connection_id: uuid.nullable().optional() }).parse(d ?? {}))
+  .validator((d) => z.object({ days: z.number().int().min(7).max(60).default(14), connection_id: uuid.nullable().optional() }).parse(d ?? {}))
   .handler(async ({ data, context }) => {
     const db = context.supabase;
     const { applyRules } = await import("./ota/sync.server");
@@ -566,7 +566,7 @@ export const publishOtaRates = createServerFn({ method: "POST" })
 // ------------------------------------------------------------ analytics
 export const otaAnalytics = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ days: z.number().int().min(7).max(365).default(30) }).parse(d ?? {}))
+  .validator((d) => z.object({ days: z.number().int().min(7).max(365).default(30) }).parse(d ?? {}))
   .handler(async ({ data, context }) => {
     const db = context.supabase;
     const sinceIso = new Date(Date.now() - data.days * 86400000).toISOString();
@@ -725,7 +725,7 @@ export const getOtaNotificationPrefs = createServerFn({ method: "GET" })
 
 export const saveOtaNotificationPrefs = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ prefs: z.record(z.string(), z.boolean()) }).parse(d))
+  .validator((d) => z.object({ prefs: z.record(z.string(), z.boolean()) }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { error } = await supabase
@@ -739,7 +739,7 @@ export const saveOtaNotificationPrefs = createServerFn({ method: "POST" })
 // ------------------------------------------------------------ overbooking conflicts
 export const listOtaConflicts = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ status: z.enum(["all", "open", "resolved"]).default("all") }).parse(d ?? {}))
+  .validator((d) => z.object({ status: z.enum(["all", "open", "resolved"]).default("all") }).parse(d ?? {}))
   .handler(async ({ data, context }) => {
     let q = context.supabase
       .from("ota_booking_conflicts")
@@ -755,7 +755,7 @@ export const listOtaConflicts = createServerFn({ method: "GET" })
 
 export const resolveOtaConflict = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       id: uuid,
       status: z.enum(["relocated", "resolved", "ignored"]),
@@ -781,7 +781,7 @@ export const resolveOtaConflict = createServerFn({ method: "POST" })
 // ------------------------------------------------------------ rate parity
 export const listRateParity = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ days: z.number().int().min(1).max(30).default(7) }).parse(d ?? {}))
+  .validator((d) => z.object({ days: z.number().int().min(1).max(30).default(7) }).parse(d ?? {}))
   .handler(async ({ data, context }) => {
     const since = new Date(Date.now() - data.days * 86400000).toISOString();
     const { data: rows, error } = await context.supabase

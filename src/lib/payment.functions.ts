@@ -180,7 +180,7 @@ export async function processPaymentEventInternal(db: DB, eventId: string, actor
 
 export const createPaymentOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         reservation_id: z.string().uuid().optional(),
@@ -258,7 +258,7 @@ export const createPaymentOrder = createServerFn({ method: "POST" })
 
 export const listPaymentOrders = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         reservation_id: z.string().uuid().optional(),
@@ -283,7 +283,7 @@ export const listPaymentOrders = createServerFn({ method: "GET" })
 
 export const getPaymentOrder = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase: db } = context;
     const { data: row, error } = await db
@@ -298,7 +298,7 @@ export const getPaymentOrder = createServerFn({ method: "GET" })
 
 export const recordPaymentEvent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         payment_order_id: z.string().uuid(),
@@ -326,14 +326,14 @@ export const recordPaymentEvent = createServerFn({ method: "POST" })
 
 export const processPaymentEvent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ event_id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ event_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     return processPaymentEventInternal(context.supabase, data.event_id, context.userId);
   });
 
 export const createRefund = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         payment_order_id: z.string().uuid(),
@@ -418,7 +418,7 @@ export const createRefund = createServerFn({ method: "POST" })
 
 export const listRefunds = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         payment_order_id: z.string().uuid().optional(),
@@ -466,7 +466,7 @@ const credSchema = z.object({
 
 export const upsertGatewayCredentials = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => credSchema.parse(d))
+  .validator((d) => credSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase: db, userId } = context;
     const ciphertext = encryptCredentials(data.credentials);
@@ -513,7 +513,7 @@ export const upsertGatewayCredentials = createServerFn({ method: "POST" })
 
 export const validateGatewayCredentials = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         gateway: z.enum(["razorpay", "stripe"] as const),
