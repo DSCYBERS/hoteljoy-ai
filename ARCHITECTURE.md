@@ -184,10 +184,11 @@ A single, AI-first operating system for hotels of any size — from boutique pro
 - Loyalty program (points, tiers, redemption)
 - Guest communication history
 
-### Phase 3: Operations (Week 5-6)
-- Housekeeping management (task board, assignments, checklists)
-- Maintenance management (tickets, vendors, SLAs, preventive)
-- Asset inventory
+### Phase 3: Operations (Week 5-6) — IMPLEMENTED
+- Housekeeping management (task board, assignments, checklists) — `/housekeeping`
+- Maintenance management (tickets, vendors, SLAs, preventive) — `/maintenance`
+- Asset inventory — `/assets`
+- DB tables: `housekeeping_checklists`, `maintenance_work_orders`, `preventive_maintenance`, `asset_inventory` (migration `20261018000000_operations_phase3.sql`); `housekeeping_tasks` and `maintenance_tickets` already existed.
 
 ### Phase 4: Revenue Intelligence (Week 7-8)
 - ML demand forecasting
