@@ -2315,6 +2315,47 @@ export type Database = {
           },
         ];
       };
+      payment_gateway_credentials: {
+        Row: {
+          created_at: string;
+          credential_hint: string;
+          credentials_ciphertext: string;
+          environment: string;
+          gateway: string;
+          id: string;
+          is_active: boolean;
+          label: string;
+          property_id: string | null;
+          updated_at: string;
+          created_by: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          credential_hint: string;
+          credentials_ciphertext: string;
+          environment: string;
+          gateway: string;
+          id?: string;
+          is_active?: boolean;
+          label?: string;
+          property_id?: string | null;
+          updated_at?: string;
+          created_by?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          credential_hint?: string;
+          credentials_ciphertext?: string;
+          environment?: string;
+          gateway?: string;
+          id?: string;
+          is_active?: boolean;
+          label?: string;
+          property_id?: string | null;
+          updated_at?: string;
+          created_by?: string | null;
+        };
+      };
       payment_orders: {
         Row: {
           amount_paise: number;

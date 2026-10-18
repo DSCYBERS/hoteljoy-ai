@@ -9,10 +9,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { z } from "zod";
 import { writeAudit } from "./audit.server";
+import { decryptCredentials, encryptCredentials, credentialHint } from "./ota/crypto.server";
 import {
   defaultGateway,
+  type GatewayName,
   type PaymentGateway,
   type PaymentOrderInput,
+  getGateway,
 } from "./payment.gateway.server";
 
 type DB = SupabaseClient<Database>;
@@ -21,6 +24,31 @@ const CURRENCY_SCHEMA = z
   .string()
   .length(3)
   .regex(/^[A-Z]{3}$/);
+
+/**
+ * Resolve decrypted gateway credentials for the active gateway.
+ * Falls back to an empty record (sandbox) when no production credentials are
+ * configured, so the app keeps working in dev without a real gateway.
+ */
+export async function resolveGatewayCredentials(
+  db: DB,
+  gateway: GatewayName,
+  environment: "test" | "live" = "test",
+): Promise<Record<string, string>> {
+  const { data: row } = await db
+    .from("payment_gateway_credentials")
+    .select("credentials_ciphertext")
+    .eq("gateway", gateway)
+    .eq("environment", environment)
+    .eq("is_active", true)
+    .maybeSingle();
+  if (!row?.credentials_ciphertext) return {};
+  try {
+    return decryptCredentials(row.credentials_ciphertext);
+  } catch {
+    return {};
+  }
+}
 
 /* ------------------------------------------------------------------ */
 /* Internal helpers (accept an explicit db client, usable by webhooks) */
@@ -162,6 +190,7 @@ export const createPaymentOrder = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase: db, userId } = context;
     const gateway: PaymentGateway = defaultGateway();
+    const credentials = await resolveGatewayCredentials(db, gateway.name as GatewayName, "test");
 
     // Idempotency: return existing order if this key was already used.
     const { data: existing } = await db
@@ -186,7 +215,7 @@ export const createPaymentOrder = createServerFn({ method: "POST" })
       metadata: data.metadata,
     };
 
-    const result = await gateway.createOrder(input);
+    const result = await gateway.createOrder(input, credentials);
 
     const { data: row, error } = await db
       .from("payment_orders")
@@ -306,6 +335,7 @@ export const createRefund = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase: db, userId } = context;
     const gateway: PaymentGateway = defaultGateway();
+    const credentials = await resolveGatewayCredentials(db, gateway.name as GatewayName, "test");
 
     const { data: order } = await db
       .from("payment_orders")
@@ -336,6 +366,7 @@ export const createRefund = createServerFn({ method: "POST" })
       currency: data.currency,
       idempotencyKey: data.idempotency_key,
       reason: data.reason ?? undefined,
+      credentials,
     };
     const result = await gateway.refund(input);
 
@@ -387,6 +418,123 @@ export const listRefunds = createServerFn({ method: "GET" })
     const { data: rows, error } = await q;
     if (error) throw error;
     return rows ?? [];
+  });
+
+export const listGatewayCredentials = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase: db } = context;
+    const { data: rows, error } = await db
+      .from("payment_gateway_credentials")
+      .select(
+        "id, property_id, gateway, label, environment, credential_hint, is_active, created_at, updated_at",
+      )
+      .order("gateway")
+      .order("environment");
+    if (error) throw error;
+    return rows ?? [];
+  });
+
+const credSchema = z.object({
+  gateway: z.enum(["razorpay", "stripe"] as const),
+  environment: z.enum(["test", "live"]).default("test"),
+  label: z.string().trim().min(1).max(100).default("Gateway credentials"),
+  credentials: z
+    .record(z.string(), z.string())
+    .refine((d) => Object.keys(d).length > 0, { message: "At least one credential is required" }),
+  is_active: z.boolean().default(true),
+});
+
+export const upsertGatewayCredentials = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => credSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase: db, userId } = context;
+    const ciphertext = encryptCredentials(data.credentials);
+    const hint = credentialHint(data.credentials);
+
+    // Deactivate any existing active credential for this gateway+environment.
+    await db
+      .from("payment_gateway_credentials")
+      .update({ is_active: false } as never)
+      .eq("gateway", data.gateway)
+      .eq("environment", data.environment)
+      .eq("is_active", true);
+
+    const { data: row, error } = await db
+      .from("payment_gateway_credentials")
+      .insert({
+        property_id: null,
+        gateway: data.gateway,
+        label: data.label,
+        environment: data.environment,
+        credentials_ciphertext: ciphertext,
+        credential_hint: hint,
+        is_active: data.is_active,
+        created_by: userId,
+      } as never)
+      .select()
+      .single();
+    if (error) throw error;
+
+    await writeAudit(
+      db,
+      userId,
+      "payment.gateway.credentials.upsert",
+      "payment_gateway_credentials",
+      (row as any).id,
+      {
+        gateway: data.gateway,
+        environment: data.environment,
+        is_active: data.is_active,
+      },
+    );
+    return row;
+  });
+
+export const validateGatewayCredentials = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z
+      .object({
+        gateway: z.enum(["razorpay", "stripe"] as const),
+        environment: z.enum(["test", "live"]).default("test"),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase: db, userId } = context;
+    const { data: row } = await db
+      .from("payment_gateway_credentials")
+      .select("credentials_ciphertext")
+      .eq("gateway", data.gateway)
+      .eq("environment", data.environment)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (!row?.credentials_ciphertext) {
+      return { ok: false, message: "No active credentials configured for this gateway." };
+    }
+    let credentials: Record<string, string>;
+    try {
+      credentials = decryptCredentials(row.credentials_ciphertext);
+    } catch {
+      return { ok: false, message: "Stored credentials could not be decrypted." };
+    }
+    const gateway: PaymentGateway = getGateway(data.gateway as GatewayName);
+    const result = await gateway.validate(credentials);
+    await writeAudit(
+      db,
+      userId,
+      "payment.gateway.credentials.validate",
+      "payment_gateway_credentials",
+      null,
+      {
+        gateway: data.gateway,
+        environment: data.environment,
+        ok: result.ok,
+      },
+    );
+    return result;
   });
 
 export { type PaymentGateway };

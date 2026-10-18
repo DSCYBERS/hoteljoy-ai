@@ -32,6 +32,7 @@ import { Route as AuthenticatedOtaIndexRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedGuestsIndexRouteImport } from './routes/_authenticated/guests.index'
 import { Route as ApiPaymentsWebhookRouteImport } from './routes/api/payments.webhook'
 import { Route as AuthenticatedStaffRolesRouteImport } from './routes/_authenticated/staff.roles'
+import { Route as AuthenticatedSettingsPaymentGatewayRouteImport } from './routes/_authenticated/settings/payment-gateway'
 import { Route as AuthenticatedSettingsGstRouteImport } from './routes/_authenticated/settings.gst'
 import { Route as AuthenticatedOtaRatesRouteImport } from './routes/_authenticated/ota.rates'
 import { Route as AuthenticatedOtaMarketplaceRouteImport } from './routes/_authenticated/ota.marketplace'
@@ -171,6 +172,12 @@ const AuthenticatedStaffRolesRoute = AuthenticatedStaffRolesRouteImport.update({
   path: '/staff/roles',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSettingsPaymentGatewayRoute =
+  AuthenticatedSettingsPaymentGatewayRouteImport.update({
+    id: '/payment-gateway',
+    path: '/payment-gateway',
+    getParentRoute: () => AuthenticatedSettingsRoute,
+  } as any)
 const AuthenticatedSettingsGstRoute =
   AuthenticatedSettingsGstRouteImport.update({
     id: '/gst',
@@ -319,6 +326,7 @@ export interface FileRoutesByFullPath {
   '/ota/marketplace': typeof AuthenticatedOtaMarketplaceRoute
   '/ota/rates': typeof AuthenticatedOtaRatesRoute
   '/settings/gst': typeof AuthenticatedSettingsGstRoute
+  '/settings/payment-gateway': typeof AuthenticatedSettingsPaymentGatewayRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
   '/api/payments/webhook': typeof ApiPaymentsWebhookRoute
   '/guests/': typeof AuthenticatedGuestsIndexRoute
@@ -363,6 +371,7 @@ export interface FileRoutesByTo {
   '/ota/marketplace': typeof AuthenticatedOtaMarketplaceRoute
   '/ota/rates': typeof AuthenticatedOtaRatesRoute
   '/settings/gst': typeof AuthenticatedSettingsGstRoute
+  '/settings/payment-gateway': typeof AuthenticatedSettingsPaymentGatewayRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
   '/api/payments/webhook': typeof ApiPaymentsWebhookRoute
   '/guests': typeof AuthenticatedGuestsIndexRoute
@@ -409,6 +418,7 @@ export interface FileRoutesById {
   '/_authenticated/ota/marketplace': typeof AuthenticatedOtaMarketplaceRoute
   '/_authenticated/ota/rates': typeof AuthenticatedOtaRatesRoute
   '/_authenticated/settings/gst': typeof AuthenticatedSettingsGstRoute
+  '/_authenticated/settings/payment-gateway': typeof AuthenticatedSettingsPaymentGatewayRoute
   '/_authenticated/staff/roles': typeof AuthenticatedStaffRolesRoute
   '/api/payments/webhook': typeof ApiPaymentsWebhookRoute
   '/_authenticated/guests/': typeof AuthenticatedGuestsIndexRoute
@@ -455,6 +465,7 @@ export interface FileRouteTypes {
     | '/ota/marketplace'
     | '/ota/rates'
     | '/settings/gst'
+    | '/settings/payment-gateway'
     | '/staff/roles'
     | '/api/payments/webhook'
     | '/guests/'
@@ -499,6 +510,7 @@ export interface FileRouteTypes {
     | '/ota/marketplace'
     | '/ota/rates'
     | '/settings/gst'
+    | '/settings/payment-gateway'
     | '/staff/roles'
     | '/api/payments/webhook'
     | '/guests'
@@ -544,6 +556,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ota/marketplace'
     | '/_authenticated/ota/rates'
     | '/_authenticated/settings/gst'
+    | '/_authenticated/settings/payment-gateway'
     | '/_authenticated/staff/roles'
     | '/api/payments/webhook'
     | '/_authenticated/guests/'
@@ -732,6 +745,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffRolesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/settings/payment-gateway': {
+      id: '/_authenticated/settings/payment-gateway'
+      path: '/payment-gateway'
+      fullPath: '/settings/payment-gateway'
+      preLoaderRoute: typeof AuthenticatedSettingsPaymentGatewayRouteImport
+      parentRoute: typeof AuthenticatedSettingsRoute
+    }
     '/_authenticated/settings/gst': {
       id: '/_authenticated/settings/gst'
       path: '/gst'
@@ -891,10 +911,13 @@ const AuthenticatedDashboardRouteWithChildren =
 
 interface AuthenticatedSettingsRouteChildren {
   AuthenticatedSettingsGstRoute: typeof AuthenticatedSettingsGstRoute
+  AuthenticatedSettingsPaymentGatewayRoute: typeof AuthenticatedSettingsPaymentGatewayRoute
 }
 
 const AuthenticatedSettingsRouteChildren: AuthenticatedSettingsRouteChildren = {
   AuthenticatedSettingsGstRoute: AuthenticatedSettingsGstRoute,
+  AuthenticatedSettingsPaymentGatewayRoute:
+    AuthenticatedSettingsPaymentGatewayRoute,
 }
 
 const AuthenticatedSettingsRouteWithChildren =
