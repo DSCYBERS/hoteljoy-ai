@@ -21,8 +21,11 @@ import { Route as AuthenticatedRevenueRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedReservationsRouteImport } from './routes/_authenticated/reservations'
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
 import { Route as AuthenticatedMarketRouteImport } from './routes/_authenticated/market'
+import { Route as AuthenticatedMaintenanceRouteImport } from './routes/_authenticated/maintenance'
+import { Route as AuthenticatedHousekeepingRouteImport } from './routes/_authenticated/housekeeping'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedAuditLogsRouteImport } from './routes/_authenticated/audit-logs'
+import { Route as AuthenticatedAssetsRouteImport } from './routes/_authenticated/assets'
 import { Route as AuthenticatedAiManagerRouteImport } from './routes/_authenticated/ai-manager'
 import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authenticated/staff.index'
 import { Route as AuthenticatedOtaIndexRouteImport } from './routes/_authenticated/ota.index'
@@ -32,10 +35,15 @@ import { Route as AuthenticatedSettingsGstRouteImport } from './routes/_authenti
 import { Route as AuthenticatedOtaRatesRouteImport } from './routes/_authenticated/ota.rates'
 import { Route as AuthenticatedOtaMarketplaceRouteImport } from './routes/_authenticated/ota.marketplace'
 import { Route as AuthenticatedOtaInventoryRouteImport } from './routes/_authenticated/ota.inventory'
+import { Route as AuthenticatedOtaImportRouteImport } from './routes/_authenticated/ota/import'
 import { Route as AuthenticatedOtaConnectRouteImport } from './routes/_authenticated/ota.connect'
 import { Route as AuthenticatedOtaAnalyticsRouteImport } from './routes/_authenticated/ota.analytics'
 import { Route as AuthenticatedGuestsIdRouteImport } from './routes/_authenticated/guests.$id'
 import { Route as AuthenticatedDashboardCorporateRouteImport } from './routes/_authenticated/dashboard.corporate'
+import { Route as AuthenticatedCrmSegmentsRouteImport } from './routes/_authenticated/crm/segments'
+import { Route as AuthenticatedCrmLoyaltyRouteImport } from './routes/_authenticated/crm/loyalty'
+import { Route as AuthenticatedCrmCommunicationsRouteImport } from './routes/_authenticated/crm/communications'
+import { Route as AuthenticatedCrmCampaignsRouteImport } from './routes/_authenticated/crm/campaigns'
 import { Route as AuthenticatedCorporateCompaniesRouteImport } from './routes/_authenticated/corporate.companies'
 import { Route as AuthenticatedBillingInvoicesRouteImport } from './routes/_authenticated/billing.invoices'
 import { Route as ApiPublicHooksOtaSyncRouteImport } from './routes/api/public/hooks/ota-sync'
@@ -104,6 +112,18 @@ const AuthenticatedMarketRoute = AuthenticatedMarketRouteImport.update({
   path: '/market',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMaintenanceRoute =
+  AuthenticatedMaintenanceRouteImport.update({
+    id: '/maintenance',
+    path: '/maintenance',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedHousekeepingRoute =
+  AuthenticatedHousekeepingRouteImport.update({
+    id: '/housekeeping',
+    path: '/housekeeping',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -112,6 +132,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
 const AuthenticatedAuditLogsRoute = AuthenticatedAuditLogsRouteImport.update({
   id: '/audit-logs',
   path: '/audit-logs',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAssetsRoute = AuthenticatedAssetsRouteImport.update({
+  id: '/assets',
+  path: '/assets',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAiManagerRoute = AuthenticatedAiManagerRouteImport.update({
@@ -163,6 +188,11 @@ const AuthenticatedOtaInventoryRoute =
     path: '/ota/inventory',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedOtaImportRoute = AuthenticatedOtaImportRouteImport.update({
+  id: '/ota/import',
+  path: '/ota/import',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedOtaConnectRoute = AuthenticatedOtaConnectRouteImport.update({
   id: '/ota/connect',
   path: '/ota/connect',
@@ -184,6 +214,29 @@ const AuthenticatedDashboardCorporateRoute =
     id: '/corporate',
     path: '/corporate',
     getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedCrmSegmentsRoute =
+  AuthenticatedCrmSegmentsRouteImport.update({
+    id: '/crm/segments',
+    path: '/crm/segments',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCrmLoyaltyRoute = AuthenticatedCrmLoyaltyRouteImport.update({
+  id: '/crm/loyalty',
+  path: '/crm/loyalty',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCrmCommunicationsRoute =
+  AuthenticatedCrmCommunicationsRouteImport.update({
+    id: '/crm/communications',
+    path: '/crm/communications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCrmCampaignsRoute =
+  AuthenticatedCrmCampaignsRouteImport.update({
+    id: '/crm/campaigns',
+    path: '/crm/campaigns',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedCorporateCompaniesRoute =
   AuthenticatedCorporateCompaniesRouteImport.update({
@@ -233,8 +286,11 @@ export interface FileRoutesByFullPath {
   '/book': typeof BookRoute
   '/reset-password': typeof ResetPasswordRoute
   '/ai-manager': typeof AuthenticatedAiManagerRoute
+  '/assets': typeof AuthenticatedAssetsRoute
   '/audit-logs': typeof AuthenticatedAuditLogsRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
+  '/housekeeping': typeof AuthenticatedHousekeepingRoute
+  '/maintenance': typeof AuthenticatedMaintenanceRoute
   '/market': typeof AuthenticatedMarketRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/reservations': typeof AuthenticatedReservationsRoute
@@ -244,10 +300,15 @@ export interface FileRoutesByFullPath {
   '/api/chat': typeof ApiChatRoute
   '/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
   '/corporate/companies': typeof AuthenticatedCorporateCompaniesRouteWithChildren
+  '/crm/campaigns': typeof AuthenticatedCrmCampaignsRoute
+  '/crm/communications': typeof AuthenticatedCrmCommunicationsRoute
+  '/crm/loyalty': typeof AuthenticatedCrmLoyaltyRoute
+  '/crm/segments': typeof AuthenticatedCrmSegmentsRoute
   '/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
   '/guests/$id': typeof AuthenticatedGuestsIdRoute
   '/ota/analytics': typeof AuthenticatedOtaAnalyticsRoute
   '/ota/connect': typeof AuthenticatedOtaConnectRoute
+  '/ota/import': typeof AuthenticatedOtaImportRoute
   '/ota/inventory': typeof AuthenticatedOtaInventoryRoute
   '/ota/marketplace': typeof AuthenticatedOtaMarketplaceRoute
   '/ota/rates': typeof AuthenticatedOtaRatesRoute
@@ -268,8 +329,11 @@ export interface FileRoutesByTo {
   '/book': typeof BookRoute
   '/reset-password': typeof ResetPasswordRoute
   '/ai-manager': typeof AuthenticatedAiManagerRoute
+  '/assets': typeof AuthenticatedAssetsRoute
   '/audit-logs': typeof AuthenticatedAuditLogsRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
+  '/housekeeping': typeof AuthenticatedHousekeepingRoute
+  '/maintenance': typeof AuthenticatedMaintenanceRoute
   '/market': typeof AuthenticatedMarketRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/reservations': typeof AuthenticatedReservationsRoute
@@ -279,10 +343,15 @@ export interface FileRoutesByTo {
   '/api/chat': typeof ApiChatRoute
   '/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
   '/corporate/companies': typeof AuthenticatedCorporateCompaniesRouteWithChildren
+  '/crm/campaigns': typeof AuthenticatedCrmCampaignsRoute
+  '/crm/communications': typeof AuthenticatedCrmCommunicationsRoute
+  '/crm/loyalty': typeof AuthenticatedCrmLoyaltyRoute
+  '/crm/segments': typeof AuthenticatedCrmSegmentsRoute
   '/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
   '/guests/$id': typeof AuthenticatedGuestsIdRoute
   '/ota/analytics': typeof AuthenticatedOtaAnalyticsRoute
   '/ota/connect': typeof AuthenticatedOtaConnectRoute
+  '/ota/import': typeof AuthenticatedOtaImportRoute
   '/ota/inventory': typeof AuthenticatedOtaInventoryRoute
   '/ota/marketplace': typeof AuthenticatedOtaMarketplaceRoute
   '/ota/rates': typeof AuthenticatedOtaRatesRoute
@@ -305,8 +374,11 @@ export interface FileRoutesById {
   '/book': typeof BookRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/ai-manager': typeof AuthenticatedAiManagerRoute
+  '/_authenticated/assets': typeof AuthenticatedAssetsRoute
   '/_authenticated/audit-logs': typeof AuthenticatedAuditLogsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
+  '/_authenticated/housekeeping': typeof AuthenticatedHousekeepingRoute
+  '/_authenticated/maintenance': typeof AuthenticatedMaintenanceRoute
   '/_authenticated/market': typeof AuthenticatedMarketRoute
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
   '/_authenticated/reservations': typeof AuthenticatedReservationsRoute
@@ -316,10 +388,15 @@ export interface FileRoutesById {
   '/api/chat': typeof ApiChatRoute
   '/_authenticated/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
   '/_authenticated/corporate/companies': typeof AuthenticatedCorporateCompaniesRouteWithChildren
+  '/_authenticated/crm/campaigns': typeof AuthenticatedCrmCampaignsRoute
+  '/_authenticated/crm/communications': typeof AuthenticatedCrmCommunicationsRoute
+  '/_authenticated/crm/loyalty': typeof AuthenticatedCrmLoyaltyRoute
+  '/_authenticated/crm/segments': typeof AuthenticatedCrmSegmentsRoute
   '/_authenticated/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
   '/_authenticated/guests/$id': typeof AuthenticatedGuestsIdRoute
   '/_authenticated/ota/analytics': typeof AuthenticatedOtaAnalyticsRoute
   '/_authenticated/ota/connect': typeof AuthenticatedOtaConnectRoute
+  '/_authenticated/ota/import': typeof AuthenticatedOtaImportRoute
   '/_authenticated/ota/inventory': typeof AuthenticatedOtaInventoryRoute
   '/_authenticated/ota/marketplace': typeof AuthenticatedOtaMarketplaceRoute
   '/_authenticated/ota/rates': typeof AuthenticatedOtaRatesRoute
@@ -342,8 +419,11 @@ export interface FileRouteTypes {
     | '/book'
     | '/reset-password'
     | '/ai-manager'
+    | '/assets'
     | '/audit-logs'
     | '/dashboard'
+    | '/housekeeping'
+    | '/maintenance'
     | '/market'
     | '/reports'
     | '/reservations'
@@ -353,10 +433,15 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/billing/invoices'
     | '/corporate/companies'
+    | '/crm/campaigns'
+    | '/crm/communications'
+    | '/crm/loyalty'
+    | '/crm/segments'
     | '/dashboard/corporate'
     | '/guests/$id'
     | '/ota/analytics'
     | '/ota/connect'
+    | '/ota/import'
     | '/ota/inventory'
     | '/ota/marketplace'
     | '/ota/rates'
@@ -377,8 +462,11 @@ export interface FileRouteTypes {
     | '/book'
     | '/reset-password'
     | '/ai-manager'
+    | '/assets'
     | '/audit-logs'
     | '/dashboard'
+    | '/housekeeping'
+    | '/maintenance'
     | '/market'
     | '/reports'
     | '/reservations'
@@ -388,10 +476,15 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/billing/invoices'
     | '/corporate/companies'
+    | '/crm/campaigns'
+    | '/crm/communications'
+    | '/crm/loyalty'
+    | '/crm/segments'
     | '/dashboard/corporate'
     | '/guests/$id'
     | '/ota/analytics'
     | '/ota/connect'
+    | '/ota/import'
     | '/ota/inventory'
     | '/ota/marketplace'
     | '/ota/rates'
@@ -413,8 +506,11 @@ export interface FileRouteTypes {
     | '/book'
     | '/reset-password'
     | '/_authenticated/ai-manager'
+    | '/_authenticated/assets'
     | '/_authenticated/audit-logs'
     | '/_authenticated/dashboard'
+    | '/_authenticated/housekeeping'
+    | '/_authenticated/maintenance'
     | '/_authenticated/market'
     | '/_authenticated/reports'
     | '/_authenticated/reservations'
@@ -424,10 +520,15 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/_authenticated/billing/invoices'
     | '/_authenticated/corporate/companies'
+    | '/_authenticated/crm/campaigns'
+    | '/_authenticated/crm/communications'
+    | '/_authenticated/crm/loyalty'
+    | '/_authenticated/crm/segments'
     | '/_authenticated/dashboard/corporate'
     | '/_authenticated/guests/$id'
     | '/_authenticated/ota/analytics'
     | '/_authenticated/ota/connect'
+    | '/_authenticated/ota/import'
     | '/_authenticated/ota/inventory'
     | '/_authenticated/ota/marketplace'
     | '/_authenticated/ota/rates'
@@ -541,6 +642,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMarketRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/maintenance': {
+      id: '/_authenticated/maintenance'
+      path: '/maintenance'
+      fullPath: '/maintenance'
+      preLoaderRoute: typeof AuthenticatedMaintenanceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/housekeeping': {
+      id: '/_authenticated/housekeeping'
+      path: '/housekeeping'
+      fullPath: '/housekeeping'
+      preLoaderRoute: typeof AuthenticatedHousekeepingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -553,6 +668,13 @@ declare module '@tanstack/react-router' {
       path: '/audit-logs'
       fullPath: '/audit-logs'
       preLoaderRoute: typeof AuthenticatedAuditLogsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/assets': {
+      id: '/_authenticated/assets'
+      path: '/assets'
+      fullPath: '/assets'
+      preLoaderRoute: typeof AuthenticatedAssetsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/ai-manager': {
@@ -618,6 +740,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOtaInventoryRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/ota/import': {
+      id: '/_authenticated/ota/import'
+      path: '/ota/import'
+      fullPath: '/ota/import'
+      preLoaderRoute: typeof AuthenticatedOtaImportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/ota/connect': {
       id: '/_authenticated/ota/connect'
       path: '/ota/connect'
@@ -645,6 +774,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/corporate'
       preLoaderRoute: typeof AuthenticatedDashboardCorporateRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/crm/segments': {
+      id: '/_authenticated/crm/segments'
+      path: '/crm/segments'
+      fullPath: '/crm/segments'
+      preLoaderRoute: typeof AuthenticatedCrmSegmentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/crm/loyalty': {
+      id: '/_authenticated/crm/loyalty'
+      path: '/crm/loyalty'
+      fullPath: '/crm/loyalty'
+      preLoaderRoute: typeof AuthenticatedCrmLoyaltyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/crm/communications': {
+      id: '/_authenticated/crm/communications'
+      path: '/crm/communications'
+      fullPath: '/crm/communications'
+      preLoaderRoute: typeof AuthenticatedCrmCommunicationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/crm/campaigns': {
+      id: '/_authenticated/crm/campaigns'
+      path: '/crm/campaigns'
+      fullPath: '/crm/campaigns'
+      preLoaderRoute: typeof AuthenticatedCrmCampaignsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/corporate/companies': {
       id: '/_authenticated/corporate/companies'
@@ -756,8 +913,11 @@ const AuthenticatedCorporateCompaniesRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAiManagerRoute: typeof AuthenticatedAiManagerRoute
+  AuthenticatedAssetsRoute: typeof AuthenticatedAssetsRoute
   AuthenticatedAuditLogsRoute: typeof AuthenticatedAuditLogsRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRouteWithChildren
+  AuthenticatedHousekeepingRoute: typeof AuthenticatedHousekeepingRoute
+  AuthenticatedMaintenanceRoute: typeof AuthenticatedMaintenanceRoute
   AuthenticatedMarketRoute: typeof AuthenticatedMarketRoute
   AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
   AuthenticatedReservationsRoute: typeof AuthenticatedReservationsRoute
@@ -766,9 +926,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRouteWithChildren
   AuthenticatedBillingInvoicesRoute: typeof AuthenticatedBillingInvoicesRouteWithChildren
   AuthenticatedCorporateCompaniesRoute: typeof AuthenticatedCorporateCompaniesRouteWithChildren
+  AuthenticatedCrmCampaignsRoute: typeof AuthenticatedCrmCampaignsRoute
+  AuthenticatedCrmCommunicationsRoute: typeof AuthenticatedCrmCommunicationsRoute
+  AuthenticatedCrmLoyaltyRoute: typeof AuthenticatedCrmLoyaltyRoute
+  AuthenticatedCrmSegmentsRoute: typeof AuthenticatedCrmSegmentsRoute
   AuthenticatedGuestsIdRoute: typeof AuthenticatedGuestsIdRoute
   AuthenticatedOtaAnalyticsRoute: typeof AuthenticatedOtaAnalyticsRoute
   AuthenticatedOtaConnectRoute: typeof AuthenticatedOtaConnectRoute
+  AuthenticatedOtaImportRoute: typeof AuthenticatedOtaImportRoute
   AuthenticatedOtaInventoryRoute: typeof AuthenticatedOtaInventoryRoute
   AuthenticatedOtaMarketplaceRoute: typeof AuthenticatedOtaMarketplaceRoute
   AuthenticatedOtaRatesRoute: typeof AuthenticatedOtaRatesRoute
@@ -780,8 +945,11 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAiManagerRoute: AuthenticatedAiManagerRoute,
+  AuthenticatedAssetsRoute: AuthenticatedAssetsRoute,
   AuthenticatedAuditLogsRoute: AuthenticatedAuditLogsRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRouteWithChildren,
+  AuthenticatedHousekeepingRoute: AuthenticatedHousekeepingRoute,
+  AuthenticatedMaintenanceRoute: AuthenticatedMaintenanceRoute,
   AuthenticatedMarketRoute: AuthenticatedMarketRoute,
   AuthenticatedReportsRoute: AuthenticatedReportsRoute,
   AuthenticatedReservationsRoute: AuthenticatedReservationsRoute,
@@ -792,9 +960,14 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedBillingInvoicesRouteWithChildren,
   AuthenticatedCorporateCompaniesRoute:
     AuthenticatedCorporateCompaniesRouteWithChildren,
+  AuthenticatedCrmCampaignsRoute: AuthenticatedCrmCampaignsRoute,
+  AuthenticatedCrmCommunicationsRoute: AuthenticatedCrmCommunicationsRoute,
+  AuthenticatedCrmLoyaltyRoute: AuthenticatedCrmLoyaltyRoute,
+  AuthenticatedCrmSegmentsRoute: AuthenticatedCrmSegmentsRoute,
   AuthenticatedGuestsIdRoute: AuthenticatedGuestsIdRoute,
   AuthenticatedOtaAnalyticsRoute: AuthenticatedOtaAnalyticsRoute,
   AuthenticatedOtaConnectRoute: AuthenticatedOtaConnectRoute,
+  AuthenticatedOtaImportRoute: AuthenticatedOtaImportRoute,
   AuthenticatedOtaInventoryRoute: AuthenticatedOtaInventoryRoute,
   AuthenticatedOtaMarketplaceRoute: AuthenticatedOtaMarketplaceRoute,
   AuthenticatedOtaRatesRoute: AuthenticatedOtaRatesRoute,

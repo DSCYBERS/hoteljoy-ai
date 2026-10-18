@@ -4,9 +4,31 @@ import { useServerFn } from "@tanstack/react-start";
 import { getMe } from "@/lib/auth.functions";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  Building2, LayoutDashboard, Users, ShieldCheck, ScrollText,
-  BedDouble, UserRound, CalendarDays, Settings, LogOut, Menu, Sparkles,
-  Receipt, Percent, Briefcase, BarChart3, LineChart, Plug, TrendingUp, Radar,
+  Building2,
+  LayoutDashboard,
+  Users,
+  ShieldCheck,
+  ScrollText,
+  BedDouble,
+  UserRound,
+  CalendarDays,
+  Settings,
+  LogOut,
+  Menu,
+  Sparkles,
+  Receipt,
+  Percent,
+  Briefcase,
+  BarChart3,
+  LineChart,
+  Plug,
+  TrendingUp,
+  Radar,
+  Mail,
+  Award,
+  MessageCircle,
+  Wrench,
+  Package,
 } from "lucide-react";
 import { NotificationBell } from "./notification-bell";
 import { AiChatFloating } from "./ai-chat-floating";
@@ -27,6 +49,18 @@ const NAV: NavItem[] = [
   { to: "/corporate/companies", label: "Corporate", icon: Briefcase, minRole: "receptionist" },
   { to: "/revenue", label: "Revenue", icon: TrendingUp, minRole: "general_manager" },
   { to: "/market", label: "Market Intel", icon: Radar, minRole: "receptionist" },
+  { to: "/crm/segments", label: "Segments", icon: Users, minRole: "receptionist" },
+  { to: "/crm/campaigns", label: "Campaigns", icon: Mail, minRole: "receptionist" },
+  { to: "/crm/loyalty", label: "Loyalty", icon: Award, minRole: "receptionist" },
+  {
+    to: "/crm/communications",
+    label: "Communications",
+    icon: MessageCircle,
+    minRole: "receptionist",
+  },
+  { to: "/housekeeping", label: "Housekeeping", icon: BedDouble, minRole: "housekeeping" },
+  { to: "/maintenance", label: "Maintenance", icon: Wrench, minRole: "maintenance" },
+  { to: "/assets", label: "Assets", icon: Package, minRole: "maintenance" },
   { to: "/ota", label: "OTA Channels", icon: Plug, minRole: "general_manager" },
   { to: "/dashboard/corporate", label: "Corporate KPIs", icon: LineChart, minRole: "accountant" },
   { to: "/reports", label: "Reports", icon: BarChart3, minRole: "accountant" },
@@ -51,7 +85,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const rank = maxRoleRank(me?.roles ?? []);
   const items = NAV.filter((i) => !i.minRole || rank >= ROLE_RANK[i.minRole]);
-  const primaryRole = (me?.roles ?? []).slice().sort((a, b) => (ROLE_RANK[b as Role] ?? 0) - (ROLE_RANK[a as Role] ?? 0))[0];
+  const primaryRole = (me?.roles ?? [])
+    .slice()
+    .sort((a, b) => (ROLE_RANK[b as Role] ?? 0) - (ROLE_RANK[a as Role] ?? 0))[0];
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -68,24 +104,32 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
         <div>
           <div className="font-display font-semibold leading-tight">AI Hotel OS</div>
-          <div className="text-[11px] uppercase tracking-wider text-sidebar-foreground/60">Front desk</div>
+          <div className="text-[11px] uppercase tracking-wider text-sidebar-foreground/60">
+            Front desk
+          </div>
         </div>
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-        {meLoading && Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className="mx-1 my-2 h-5 animate-pulse rounded bg-sidebar-accent/70" />
-        ))}
+        {meLoading &&
+          Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="mx-1 my-2 h-5 animate-pulse rounded bg-sidebar-accent/70" />
+          ))}
         {items.map((it) => {
-          const active = location === it.to || (it.to !== "/dashboard" && location.startsWith(it.to));
+          const active =
+            location === it.to || (it.to !== "/dashboard" && location.startsWith(it.to));
           const Icon = it.icon;
           return (
-            <Link key={it.to} to={it.to} onClick={() => setOpen(false)}
+            <Link
+              key={it.to}
+              to={it.to}
+              onClick={() => setOpen(false)}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 active
                   ? "bg-sidebar-accent text-sidebar-accent-foreground"
                   : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
-              )}>
+              )}
+            >
               <Icon className="h-4 w-4" /> {it.label}
             </Link>
           );
@@ -101,7 +145,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           ) : (
             <>
               <div className="font-medium truncate">{me?.profile?.full_name ?? "Signed in"}</div>
-              <div className="text-xs text-sidebar-foreground/60">{primaryRole ? roleLabel(primaryRole) : "—"}</div>
+              <div className="text-xs text-sidebar-foreground/60">
+                {primaryRole ? roleLabel(primaryRole) : "—"}
+              </div>
             </>
           )}
         </div>
@@ -124,7 +170,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="lg:pl-64">
         <header className="flex items-center justify-between gap-3 border-b bg-card px-4 py-3">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></Button>
+            <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)}>
+              <Menu className="h-5 w-5" />
+            </Button>
             <span className="font-display font-semibold lg:hidden">AI Hotel OS</span>
           </div>
           <NotificationBell />

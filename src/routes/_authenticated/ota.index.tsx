@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import {
   Plug, RefreshCw, Play, Pause, Trash2, AlertTriangle, CheckCircle2, Store,
   Boxes, Tags, RotateCcw, Activity, BarChart3, ShieldAlert, Gauge, Timer,
+  FileText,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
@@ -97,6 +98,7 @@ function OtaControlCenter() {
       <div className="mb-6 flex flex-wrap gap-2">
         <Link to="/ota/marketplace"><Button><Store className="mr-2 h-4 w-4" /> Marketplace</Button></Link>
         <Link to="/ota/connect"><Button variant="secondary"><Plug className="mr-2 h-4 w-4" /> Connect a channel</Button></Link>
+        <Link to="/ota/import"><Button variant="outline"><FileText className="mr-2 h-4 w-4" /> Import bookings</Button></Link>
         <Link to="/ota/inventory"><Button variant="outline"><Boxes className="mr-2 h-4 w-4" /> Inventory</Button></Link>
         <Link to="/ota/rates"><Button variant="outline"><Tags className="mr-2 h-4 w-4" /> Rates</Button></Link>
         <Link to="/ota/analytics"><Button variant="outline"><BarChart3 className="mr-2 h-4 w-4" /> Analytics & alerts</Button></Link>
