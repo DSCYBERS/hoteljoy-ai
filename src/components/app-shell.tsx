@@ -168,7 +168,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       )}
       <div className="lg:pl-64">
-        <header className="flex items-center justify-between gap-3 border-b bg-card px-4 py-3">
+        <header className="glass-panel sticky top-0 z-30 flex items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)}>
               <Menu className="h-5 w-5" />
