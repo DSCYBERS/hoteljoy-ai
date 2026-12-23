@@ -1,0 +1,41 @@
+# Phase 14 V2: Release Plan & Operational Milestones (M1–M38)
+
+### Milestone Roadmap
+- **M1**: Audit Phase 14 V1 baseline and establish Phase 14 V2 technical documentation.
+- **M2**: Confirm canonical source boundaries across all 20 hospitality domains.
+- **M3**: Implement Master Data relationship and multi-entity identity mappings.
+- **M4**: Implement Data Contracts as Code specification and state machine.
+- **M5**: Build automated Contract Validation Laboratory.
+- **M6**: Harden durable ingestion, event deduplication, and checkpoints.
+- **M7**: Implement deterministic backfill and historical replay engine.
+- **M8**: Build bitemporal intelligence and versioned analytical snapshots.
+- **M9**: Extend Semantic KPI catalog with exact minor-unit financial formulas.
+- **M10**: Implement metric formula version change impact analysis.
+- **M11**: Implement 7-stage Data Trust Firewall with fail-closed behavior.
+- **M12**: Build Data Quality policy engine and findings management.
+- **M13**: Build Cross-System Reconciliation 2.0 (10 reconciliation pairs).
+- **M14**: Build Data Quality and Reconciliation investigation workspace.
+- **M15**: Integrate OpenLineage graph metadata and facets.
+- **M16**: Build Lineage change impact simulation engine.
+- **M17**: Enforce multi-region data architecture and regional analytics policies.
+- **M18**: Implement scoped regional aggregation and federated query plans.
+- **M19**: Build portfolio comparability engine and cohort normalization.
+- **M20**: Build approved Executive Analytics APIs and query budgeting.
+- **M21**: Implement Grounded AI Executive Analyst V2 with factor decomposition.
+- **M22**: Add AI evaluation lab, drift monitoring, and prompt injection defense.
+- **M23**: Extend Executive Decision Workflow 2.0 (11 states).
+- **M24**: Implement non-mutating operational hand-off to canonical domains.
+- **M25**: Track business initiative outcomes (`TARGET_MET` vs `TARGET_MISSED`).
+- **M26**: Build enterprise risk and continuous control automation (GRC 2.0).
+- **M27**: Implement continuous control evidence retrieval and expiration tracking.
+- **M28**: Unify NIST AI RMF model governance and emergency kill-switch.
+- **M29**: Implement Report Factory 2.0 with immutable SHA-256 publication history.
+- **M30**: Build Executive Command UI V2 (`/executive`).
+- **M31**: Build Data Trust Operations UI (`/platform/intelligence`).
+- **M32**: Implement OpenTelemetry observability and pipeline health metrics.
+- **M33**: Implement Data Platform Cost Intelligence (dataset storage, query compute).
+- **M34**: Execute security red-team and privacy-leakage verification.
+- **M35**: Execute failure injection drills (worker crash, checkpoint recovery).
+- **M36**: Benchmark analytical query workloads and isolation limits.
+- **M37**: Execute end-to-end synthetic hotel pilot across 5 properties.
+- **M38**: Final release report `PHASE14_V2_ENTERPRISE_INTELLIGENCE_RELEASE.md`.

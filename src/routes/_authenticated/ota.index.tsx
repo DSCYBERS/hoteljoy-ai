@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { STATUS_LABEL, STATUS_TONE, HEALTH_TONE, JOB_KIND_LABEL, capsOf, CAPABILITY_LABEL } from "@/lib/ota/catalog";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useRealtimeRefresh } from "@/lib/use-realtime-refresh";
 import {
   Plug, RefreshCw, Play, Pause, Trash2, AlertTriangle, CheckCircle2, Store,
   Boxes, Tags, RotateCcw, Activity, BarChart3, ShieldAlert, Gauge, Timer,
@@ -56,8 +57,16 @@ function OtaControlCenter() {
   const qc = useQueryClient();
   const [detail, setDetail] = useState<string | null>(null);
 
-  const conns = useQuery({ queryKey: ["ota-connections"], queryFn: () => list(), refetchInterval: 30_000 });
-  const evts = useQuery({ queryKey: ["ota-events"], queryFn: () => events({ data: { level: "all", limit: 40 } }), refetchInterval: 30_000 });
+  // Live updates over Supabase Realtime; the slower poll is only a fallback for
+  // when the websocket is unavailable.
+  const live = useRealtimeRefresh(
+    "ota-control-center",
+    ["ota_connections", "ota_sync_events", "ota_sync_jobs", "ota_reservations"],
+    [["ota-connections"], ["ota-events"], ["ota-sla"], ["ota-conflicts"]],
+  );
+
+  const conns = useQuery({ queryKey: ["ota-connections"], queryFn: () => list(), refetchInterval: 120_000 });
+  const evts = useQuery({ queryKey: ["ota-events"], queryFn: () => events({ data: { level: "all", limit: 40 } }), refetchInterval: 120_000 });
 
   function refresh() {
     qc.invalidateQueries({ queryKey: ["ota-connections"] });
@@ -105,6 +114,19 @@ function OtaControlCenter() {
         <Button variant="outline" onClick={() => all.mutate()} disabled={all.isPending}>
           <RefreshCw className={cn("mr-2 h-4 w-4", all.isPending && "animate-spin")} /> Sync all now
         </Button>
+        <Badge
+          variant={live === "live" ? "secondary" : "outline"}
+          className="gap-1.5 self-center"
+          title={live === "live" ? "Receiving live channel updates" : "Live updates unavailable — falling back to polling"}
+        >
+          <span
+            className={cn(
+              "h-1.5 w-1.5 rounded-full",
+              live === "live" ? "bg-emerald-500" : live === "offline" ? "bg-destructive" : "bg-amber-500",
+            )}
+          />
+          {live === "live" ? "Live" : live === "offline" ? "Polling" : "Connecting"}
+        </Badge>
       </div>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

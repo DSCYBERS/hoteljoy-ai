@@ -1,14 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Building2, BedDouble, CalendarCheck, Users, CheckCircle2, Search } from "lucide-react";
+import { ArrowUpRight, BedDouble, CalendarCheck, Users, CheckCircle2, Search } from "lucide-react";
+import { HospitalityBrand } from "@/components/hospitality-brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { TurnstileWidget } from "@/components/turnstile-widget";
 import { searchAvailability, createDirectBooking, type AvailabilityRow } from "@/lib/booking.functions";
 
 export const Route = createFileRoute("/book")({
@@ -58,32 +60,30 @@ function BookingEngine() {
   });
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border/60">
-        <div className="mx-auto flex max-w-5xl items-center gap-2 px-5 py-4">
-          <div className="grid h-9 w-9 place-items-center rounded-lg bg-primary text-primary-foreground"><Building2 className="h-5 w-5" /></div>
-          <span className="font-display text-lg font-semibold">AI Hotel OS · Direct booking</span>
-        </div>
+    <div className="hospitality-surface hotel-booking-page">
+      <header className="hotel-public-bar">
+        <HospitalityBrand />
+        <Link to="/auth" className="hotel-bar-link">Staff sign in <ArrowUpRight size={15} /></Link>
       </header>
-
-      <main className="mx-auto max-w-5xl px-5 pb-20">
-        <section className="py-10">
-          <h1 className="font-display text-3xl font-semibold tracking-tight md:text-4xl">Book direct, pay at the hotel</h1>
-          <p className="mt-2 max-w-2xl text-muted-foreground">
-            Live availability straight from our property management system — the same inventory our channel partners see, priced at the best direct rate.
-          </p>
+      <main>
+        <section className="hotel-stay-hero hotel-resort-scene">
+          <div className="hotel-stay-heading">
+            <p className="hotel-kicker">Direct reservations</p>
+            <h1>Your next <em>stay.</em></h1>
+            <p>Choose your dates, find a room, and pay at the hotel.</p>
+          </div>
         </section>
-
-        <section className="rounded-xl border bg-card p-4 shadow-sm">
+        <div className="hotel-booking-content">
+        <section className="hotel-search-panel hotel-form-fields" aria-label="Search available rooms">
           <form
             className="grid gap-3 sm:grid-cols-4"
             onSubmit={(e) => { e.preventDefault(); searchMut.mutate(); }}
           >
-            <div><Label>Check-in</Label><Input type="date" min={day(0)} value={check_in} onChange={(e) => setIn(e.target.value)} required /></div>
-            <div><Label>Check-out</Label><Input type="date" min={check_in} value={check_out} onChange={(e) => setOut(e.target.value)} required /></div>
-            <div><Label>Guests</Label><Input type="number" min={1} max={10} value={guests} onChange={(e) => setGuests(Number(e.target.value))} /></div>
+            <div><Label htmlFor="arrival">Check-in</Label><Input id="arrival" type="date" min={day(0)} value={check_in} onChange={(e) => setIn(e.target.value)} required /></div>
+            <div><Label htmlFor="departure">Check-out</Label><Input id="departure" type="date" min={check_in} value={check_out} onChange={(e) => setOut(e.target.value)} required /></div>
+            <div><Label htmlFor="party-size">Guests</Label><Input id="party-size" type="number" min={1} max={10} value={guests} onChange={(e) => setGuests(Number(e.target.value))} /></div>
             <div className="flex items-end">
-              <Button type="submit" className="w-full" disabled={searchMut.isPending}>
+              <Button type="submit" className="h-11 w-full" disabled={searchMut.isPending}>
                 <Search className="mr-2 h-4 w-4" />{searchMut.isPending ? "Checking…" : "Check availability"}
               </Button>
             </div>
@@ -91,7 +91,7 @@ function BookingEngine() {
         </section>
 
         {confirmed && (
-          <section className="mt-6 rounded-xl border border-success/40 bg-success/10 p-6">
+          <section role="status" className="hotel-appear mt-6 rounded-xl border border-success/40 bg-success/10 p-6">
             <div className="flex items-start gap-3">
               <CheckCircle2 className="mt-0.5 h-6 w-6 text-success" />
               <div>
@@ -107,7 +107,8 @@ function BookingEngine() {
         )}
 
         {rows && rows.length > 0 && (
-          <section className="mt-6 grid gap-4">
+          <section className="hotel-appear mt-8 grid gap-4" aria-label="Room availability">
+            <h2 className="hotel-editorial-title">Rooms for your stay</h2>
             {rows.map((r) => {
               const soldOut = r.available < 1;
               return (
@@ -138,7 +139,7 @@ function BookingEngine() {
         )}
 
         {picked && (
-          <section className="mt-6 rounded-xl border bg-card p-5">
+          <section className="hotel-form-fields hotel-appear mt-6 rounded-xl border bg-card p-5">
             <h2 className="font-display text-lg font-semibold">Guest details</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {picked.name} · {check_in} → {check_out} · {inr(Number(picked.total))} total. No card needed — settle at check-in.
@@ -147,10 +148,13 @@ function BookingEngine() {
               className="mt-4 grid gap-3 sm:grid-cols-2"
               onSubmit={(e) => { e.preventDefault(); bookMut.mutate(); }}
             >
-              <div><Label>Full name</Label><Input value={full_name} onChange={(e) => setName(e.target.value)} required maxLength={120} /></div>
-              <div><Label>Email</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={255} /></div>
-              <div><Label>Phone</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} /></div>
-              <div className="sm:col-span-2"><Label>Requests (optional)</Label><Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} /></div>
+              <div><Label htmlFor="booking-name">Full name</Label><Input id="booking-name" autoComplete="name" value={full_name} onChange={(e) => setName(e.target.value)} required maxLength={120} /></div>
+              <div><Label htmlFor="booking-email">Email</Label><Input id="booking-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={255} /></div>
+              <div><Label htmlFor="booking-phone">Phone</Label><Input id="booking-phone" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} /></div>
+              <div className="sm:col-span-2"><Label htmlFor="booking-notes">Requests (optional)</Label><Textarea id="booking-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} /></div>
+              <div className="sm:col-span-2">
+                <TurnstileWidget onVerify={() => {}} className="my-1" />
+              </div>
               <div className="sm:col-span-2">
                 <Button type="submit" className="w-full sm:w-auto" disabled={bookMut.isPending}>
                   {bookMut.isPending ? "Confirming…" : `Confirm booking · ${inr(Number(picked.total))}`}
@@ -159,10 +163,11 @@ function BookingEngine() {
             </form>
           </section>
         )}
+        </div>
       </main>
 
       <footer className="border-t py-8 text-center text-sm text-muted-foreground">
-        © {new Date().getFullYear()} AI Hotel OS · Direct rates guaranteed
+        © {new Date().getFullYear()} AI Hotel OS · Direct reservations
       </footer>
     </div>
   );

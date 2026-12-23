@@ -78,12 +78,12 @@ function MaintenancePage() {
       upsert({
         data: {
           id: editing?.id,
-          room_id: form.room_id,
+          room_id: form.room_id?.trim() || undefined,
           title: form.title,
-          description: form.description,
+          description: form.description?.trim() || null,
           priority: form.priority,
           status: form.status,
-          assignee_id: form.assignee_id,
+          assignee_id: form.assignee_id?.trim() || undefined,
         },
       }),
     onSuccess: () => {

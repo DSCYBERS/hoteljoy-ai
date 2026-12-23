@@ -9,14 +9,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { z } from "zod";
 import { writeAudit } from "./audit.server";
-import { decryptCredentials, encryptCredentials, credentialHint } from "./ota/crypto.server";
-import {
-  defaultGateway,
-  type GatewayName,
-  type PaymentGateway,
-  type PaymentOrderInput,
-  getGateway,
-} from "./payment.gateway.server";
+import type { GatewayName, PaymentGateway, PaymentOrderInput } from "./payment.gateway.server";
 
 type DB = SupabaseClient<Database>;
 
@@ -36,6 +29,7 @@ export async function resolveGatewayCredentials(
   db: DB,
   gateway: GatewayName,
 ): Promise<Record<string, string>> {
+  const { decryptCredentials } = await import("./ota/crypto.server");
   const environment = (process.env["PAYMENT_GATEWAY_ENV"] ?? "test") as "test" | "live";
   const { data: row, error } = await db
     .from("payment_gateway_credentials")
@@ -194,6 +188,7 @@ export const createPaymentOrder = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase: db, userId } = context;
+    const { defaultGateway } = await import("./payment.gateway.server");
     const gateway: PaymentGateway = defaultGateway();
     const credentials = await resolveGatewayCredentials(db, gateway.name as GatewayName);
 
@@ -346,6 +341,7 @@ export const createRefund = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase: db, userId } = context;
+    const { defaultGateway } = await import("./payment.gateway.server");
     const gateway: PaymentGateway = defaultGateway();
     const credentials = await resolveGatewayCredentials(db, gateway.name as GatewayName);
 
@@ -469,6 +465,7 @@ export const upsertGatewayCredentials = createServerFn({ method: "POST" })
   .validator((d) => credSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase: db, userId } = context;
+    const { encryptCredentials, credentialHint } = await import("./ota/crypto.server");
     const ciphertext = encryptCredentials(data.credentials);
     const hint = credentialHint(data.credentials);
 
@@ -535,10 +532,12 @@ export const validateGatewayCredentials = createServerFn({ method: "POST" })
     }
     let credentials: Record<string, string>;
     try {
+      const { decryptCredentials } = await import("./ota/crypto.server");
       credentials = decryptCredentials(row.credentials_ciphertext);
     } catch {
       return { ok: false, message: "Stored credentials could not be decrypted." };
     }
+    const { getGateway } = await import("./payment.gateway.server");
     const gateway: PaymentGateway = getGateway(data.gateway as GatewayName);
     const result = await gateway.validate(credentials);
     await writeAudit(

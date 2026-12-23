@@ -415,8 +415,10 @@ export class StripeGateway implements PaymentGateway {
     const timestamp = fields["t"];
     const v1 = fields["v1"];
     if (!timestamp || !v1) throw new Error("Malformed Stripe signature header.");
-    // Tolerance: 5 minutes clock skew.
-    if (Math.abs(Date.now() - Number(timestamp)) / 1000 > 300)
+    // Tolerance: 5 minutes clock skew (Stripe sends Unix seconds; accept ms if > 1e12).
+    const parsedTs = Number(timestamp);
+    const tsSeconds = parsedTs > 1e12 ? parsedTs / 1000 : parsedTs;
+    if (!Number.isFinite(tsSeconds) || Math.abs(Date.now() / 1000 - tsSeconds) > 300)
       throw new Error("Stripe webhook timestamp outside tolerance.");
     const signedPayload = `${timestamp}.${rawBody}`;
     const expected = hmacSha256(webhookSecret, signedPayload);
@@ -430,8 +432,11 @@ export class StripeGateway implements PaymentGateway {
     const data = ((payload["data"] as Record<string, unknown>) ?? {}) as Record<string, unknown>;
     const object = ((data["object"] as Record<string, unknown>) ?? {}) as Record<string, unknown>;
     const eventPayload: Record<string, unknown> = { ...payload };
-    if (object["payment_intent"]) {
-      eventPayload.payment_order_id = String(object["payment_intent"]);
+    const objectMeta = ((object["metadata"] as Record<string, unknown>) ?? {}) as Record<string, unknown>;
+    const resolvedOrderId =
+      objectMeta["payment_order_id"] ?? object["payment_intent"] ?? object["id"];
+    if (resolvedOrderId) {
+      eventPayload.payment_order_id = String(resolvedOrderId);
     }
     return {
       gatewayEventId: String(payload["id"] ?? `stripe_evt_${crypto.randomUUID()}`),

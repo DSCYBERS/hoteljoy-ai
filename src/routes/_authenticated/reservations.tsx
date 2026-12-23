@@ -72,6 +72,7 @@ function ReservationsPage() {
             <TableHead>Guest</TableHead><TableHead>Room</TableHead>
             <TableHead>Check-in</TableHead><TableHead>Check-out</TableHead>
             <TableHead>Total</TableHead><TableHead>Source</TableHead><TableHead>Status</TableHead>
+            <TableHead className="text-right">Quick action</TableHead>
           </TableRow></TableHeader>
           <TableBody>
             {(data ?? []).map((r: any) => (
@@ -83,6 +84,44 @@ function ReservationsPage() {
                 <TableCell>₹{Number(r.total).toLocaleString("en-IN")}</TableCell>
                 <TableCell className="capitalize text-xs text-muted-foreground">{String(r.source ?? "front_desk").replace(/_/g, " ")}{r.booking_reference ? ` · ${r.booking_reference}` : ""}</TableCell>
                 <TableCell><Badge className={S_CLASS[r.status]}>{r.status.replace("_", " ")}</Badge></TableCell>
+                <TableCell className="text-right">
+                  <div className="flex justify-end gap-1.5">
+                    {(r.status === "confirmed" || r.status === "pending") && (
+                      <Button size="sm" variant="outline" className="h-7 text-xs border-success/40 text-success hover:bg-success/10"
+                        onClick={() => mut.mutate({
+                          id: r.id,
+                          guest_id: r.guest_id,
+                          room_id: r.room_id,
+                          check_in: r.check_in,
+                          check_out: r.check_out,
+                          total: Number(r.total || 0),
+                          status: "checked_in",
+                        })}>
+                        Check in
+                      </Button>
+                    )}
+                    {r.status === "checked_in" && (
+                      <Button size="sm" variant="outline" className="h-7 text-xs border-primary/40 text-primary hover:bg-primary/10"
+                        onClick={() => mut.mutate({
+                          id: r.id,
+                          guest_id: r.guest_id,
+                          room_id: r.room_id,
+                          check_in: r.check_in,
+                          check_out: r.check_out,
+                          total: Number(r.total || 0),
+                          status: "checked_out",
+                        })}>
+                        Check out
+                      </Button>
+                    )}
+                    {(r.status === "confirmed" || r.status === "pending") && (
+                      <Button size="sm" variant="ghost" className="h-7 text-xs text-destructive hover:bg-destructive/10"
+                        onClick={() => mut.mutate({ id: r.id, status: "cancelled" })}>
+                        Cancel
+                      </Button>
+                    )}
+                  </div>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

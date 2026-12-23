@@ -15,8 +15,8 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import { WIZARD_STEPS, AUTH_LABEL, STATUS_LABEL, STATUS_TONE } from "@/lib/ota/catalog";
-import { useState } from "react";
+import { WIZARD_STEPS, AUTH_LABEL, STATUS_LABEL, STATUS_TONE, isValidUuid } from "@/lib/ota/catalog";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Check, ChevronRight, ChevronLeft, Loader2, Trash2, ShieldCheck } from "lucide-react";
 
@@ -83,16 +83,45 @@ function ConnectWizard() {
   function refresh() { qc.invalidateQueries({ queryKey: ["ota-connection", search.id] }); }
 
   // ------------------------------------------------------- provider step
-  const [providerId, setProviderId] = useState(search.provider ?? "");
+  const [providerId, setProviderId] = useState(isValidUuid(search.provider) ? search.provider : "");
   const [label, setLabel] = useState("");
+  const idempotencyRef = useRef<string>(typeof crypto !== "undefined" ? crypto.randomUUID() : `idem_${Date.now()}`);
+
+  useEffect(() => {
+    if (!providers.data || !search.provider) return;
+    const match = (providers.data as any[]).find(
+      (p) => p.id === search.provider || p.slug === search.provider,
+    );
+    if (match) {
+      setProviderId(match.id);
+      setLabel((prev) => prev || `${match.name} — Main property`);
+    }
+  }, [providers.data, search.provider]);
+
   const create = useMutation({
-    mutationFn: () => createFn({ data: { provider_id: providerId, label: label.trim() } }),
+    mutationFn: () => {
+      if (!isValidUuid(providerId)) {
+        throw new Error("Please select a valid distribution partner.");
+      }
+      const cleanLabel = label.trim().replace(/\s+/g, " ");
+      if (!cleanLabel) {
+        throw new Error("Please enter a connection label.");
+      }
+      return createFn({
+        data: {
+          provider_id: providerId,
+          label: cleanLabel,
+          idempotency_key: idempotencyRef.current,
+        },
+      });
+    },
     onSuccess: (row: any) => {
       toast.success("Channel created");
+      idempotencyRef.current = typeof crypto !== "undefined" ? crypto.randomUUID() : `idem_${Date.now()}`;
       setStep("auth");
       navigate({ to: "/ota/connect", search: { id: row.id } });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: any) => toast.error(e.message || "Unable to create OTA connection."),
   });
 
   const selectedProvider = (providers.data ?? []).find((p: any) => p.id === providerId);
@@ -105,7 +134,14 @@ function ConnectWizard() {
   });
   const probe = useMutation({
     mutationFn: (kind: any) => probeFn({ data: { id: search.id!, kind } }),
-    onSuccess: (r: any) => { r.ok ? toast.success(r.message) : toast.error(r.message); refresh(); },
+    onSuccess: (r: any) => {
+      if (r.ok) {
+        toast.success(r.message);
+      } else {
+        toast.error(r.message);
+      }
+      refresh();
+    },
     onError: (e: any) => toast.error(e.message),
   });
 
@@ -151,27 +187,47 @@ function ConnectWizard() {
         {/* PROVIDER */}
         {current === "provider" && (
           <div className="max-w-xl space-y-4">
+            {providers.isError && (
+              <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive flex items-center justify-between gap-2">
+                <span>Unable to load OTA provider registry. Please retry.</span>
+                <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => providers.refetch()}>
+                  Retry
+                </Button>
+              </div>
+            )}
             <div>
               <Label>Partner</Label>
-              <Select value={providerId} onValueChange={(v) => { setProviderId(v); const p = (providers.data ?? []).find((x: any) => x.id === v); if (p && !label) setLabel(p.name); }}>
-                <SelectTrigger><SelectValue placeholder="Choose a distribution partner" /></SelectTrigger>
+              <Select
+                disabled={providers.isLoading || (providers.data ?? []).length === 0}
+                value={providerId}
+                onValueChange={(v) => {
+                  setProviderId(v);
+                  const p = (providers.data ?? []).find((x: any) => x.id === v);
+                  if (p && !label) setLabel(`${p.name} — Main property`);
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder={providers.isLoading ? "Loading partners…" : "Choose a distribution partner"} />
+                </SelectTrigger>
                 <SelectContent>
-                  {(providers.data ?? []).map((p: any) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                  {(providers.data ?? []).map((p: any) => (
+                    <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
             <div>
               <Label>Connection label</Label>
-              <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Booking.com — Main property" />
+              <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Booking.com — Main property" maxLength={120} />
               <p className="mt-1 text-xs text-muted-foreground">Hotels can hold several connections per partner (multi-property or multi-brand).</p>
             </div>
-            {selectedProvider?.requires_certification && (
+            {(selectedProvider?.requires_partner_approval || selectedProvider?.requires_certification) && (
               <div className="rounded-lg bg-amber-500/10 p-3 text-xs text-amber-700">
                 <ShieldCheck className="mr-1 inline h-3.5 w-3.5" />
                 This partner issues API credentials only after a signed agreement and certification. The connection starts in “awaiting partner approval” — you can finish mapping now and activate once credentials arrive.
               </div>
             )}
-            <Button disabled={!providerId || !label.trim() || create.isPending} onClick={() => create.mutate()}>
+            <Button disabled={!isValidUuid(providerId) || !label.trim() || create.isPending || providers.isLoading} onClick={() => create.mutate()}>
               {create.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Create & continue
             </Button>
           </div>

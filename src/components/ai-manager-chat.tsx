@@ -1,10 +1,9 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getOrCreateConversation, loadConversationMessages, clearConversation } from "@/lib/ai.functions";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Sparkles, Send, Trash2, Loader2 } from "lucide-react";
@@ -22,6 +21,47 @@ function dbRowToUIMessage(row: any): UIMessage {
   if (content && typeof content === "object" && "parts" in content) return content as UIMessage;
   const text = typeof content === "string" ? content : JSON.stringify(content);
   return { id: row.id, role: row.role, parts: [{ type: "text", text }] } as UIMessage;
+}
+
+function renderInline(text: string) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) =>
+    part.startsWith("**") && part.endsWith("**")
+      ? <strong key={index}>{part.slice(2, -2)}</strong>
+      : <span key={index}>{part}</span>,
+  );
+}
+
+function AssistantMessage({ text }: { text: string }) {
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  const blocks: ReactNode[] = [];
+  let bullets: string[] = [];
+
+  const flushBullets = () => {
+    if (!bullets.length) return;
+    blocks.push(
+      <ul key={`bullets-${blocks.length}`} className="my-2 list-disc space-y-1 pl-5">
+        {bullets.map((bullet, index) => <li key={index}>{renderInline(bullet)}</li>)}
+      </ul>,
+    );
+    bullets = [];
+  };
+
+  lines.forEach((line, index) => {
+    const trimmed = line.trim();
+    const bullet = trimmed.match(/^(?:[-*]|\d+\.)\s+(.+)$/);
+    if (bullet) { bullets.push(bullet[1]); return; }
+    flushBullets();
+    if (!trimmed) return;
+    if (trimmed.startsWith("### ")) {
+      blocks.push(<h4 key={`heading-${index}`} className="mt-3 font-semibold first:mt-0">{trimmed.slice(4)}</h4>);
+    } else if (trimmed.startsWith("## ")) {
+      blocks.push(<h3 key={`heading-${index}`} className="mt-3 font-semibold first:mt-0">{trimmed.slice(3)}</h3>);
+    } else {
+      blocks.push(<p key={`paragraph-${index}`} className="my-1.5">{renderInline(trimmed)}</p>);
+    }
+  });
+  flushBullets();
+  return <div className="[&>p:first-child]:mt-0 [&>p:last-child]:mb-0">{blocks}</div>;
 }
 
 export function AiManagerChat({ className, autoFocus = false }: { className?: string; autoFocus?: boolean }) {
@@ -44,13 +84,7 @@ export function AiManagerChat({ className, autoFocus = false }: { className?: st
   const [transport] = useState(() =>
     new DefaultChatTransport({
       api: "/api/chat",
-      fetch: async (url, init) => {
-        const { data } = await supabase.auth.getSession();
-        const token = data.session?.access_token;
-        const headers = new Headers(init?.headers);
-        if (token) headers.set("Authorization", `Bearer ${token}`);
-        return fetch(url, { ...init, headers });
-      },
+      fetch,
       prepareSendMessagesRequest: ({ messages, id }) => ({
         body: { messages, conversationId: id },
       }),
@@ -135,12 +169,13 @@ export function AiManagerChat({ className, autoFocus = false }: { className?: st
         {messages.map((m) => (
           <div key={m.id} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
             <div className={cn(
-              "max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
+              "max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
+              m.role === "user" && "whitespace-pre-wrap",
               m.role === "user"
                 ? "bg-primary text-primary-foreground"
                 : "bg-muted text-foreground",
             )}>
-              {messageText(m)}
+              {m.role === "assistant" ? <AssistantMessage text={messageText(m)} /> : messageText(m)}
             </div>
           </div>
         ))}

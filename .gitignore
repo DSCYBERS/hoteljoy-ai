@@ -16,6 +16,11 @@ dist-ssr
 .nitro
 *.local
 
+# Local and production secrets
+.env
+.env.*
+!.env.example
+
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars
@@ -23,6 +28,7 @@ dist-ssr
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
+!.vscode/mcp.json
 .idea
 .DS_Store
 *.suo
@@ -31,3 +37,20 @@ dist-ssr
 *.sln
 *.sw?
 .vercel
+
+.vercel
+.env*
+
+backups/
+
+tmp/
+test-results/
+.freebuff/
+build-output*.txt
+tsc-output.txt
+
+# Installed third-party agent skills (~98MB); keep custom hotel-os-debugger skill
+.agents/skills/*
+!.agents/skills/hotel-os-debugger/
+
+.claude/skills/

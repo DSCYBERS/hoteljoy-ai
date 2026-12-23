@@ -56,6 +56,7 @@ function CompanyDetailPage() {
 
   if (!data) return <div className="text-muted-foreground">Loading…</div>;
   const c = data.company;
+  if (!c) return <div className="text-muted-foreground">Company not found.</div>;
   const utilPct = c.credit_limit > 0 ? Math.min(100, (data.outstanding / Number(c.credit_limit)) * 100) : 0;
 
   return (

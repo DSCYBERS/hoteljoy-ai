@@ -6,18 +6,18 @@ import { PageHeader } from "@/components/page-header";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
 
 export const Route = createFileRoute("/_authenticated/dashboard/corporate")({
-  component: CorpDashPage,
+  component: CorporateKpiPage,
 });
 
 function inr(n: number) { return "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 }); }
 
-function CorpDashPage() {
+export function CorporateKpiPage() {
   const fn = useServerFn(corporateDashboard);
   const { data } = useQuery({ queryKey: ["corp-dashboard"], queryFn: () => fn() });
 
   return (
     <div>
-      <PageHeader title="Corporate dashboard" description="Corporate revenue, GST and outstanding at a glance." />
+        <PageHeader title="Corporate KPIs" description="Corporate revenue, GST, outstanding balances and client performance." />
 
       <div className="grid gap-4 md:grid-cols-4 mb-6">
         <Kpi label="Corporate MTD" value={inr(data?.mtdCorporate ?? 0)} />
@@ -64,6 +64,9 @@ function CorpDashPage() {
     </div>
   );
 }
+
+const CorpDashPage = CorporateKpiPage;
+export { CorpDashPage };
 
 function Kpi({ label, value, accent }: { label: string; value: string; accent?: "warn" }) {
   return (

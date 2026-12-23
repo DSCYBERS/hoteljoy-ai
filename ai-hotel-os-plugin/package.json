@@ -1,0 +1,12 @@
+{
+  "name": "ai-hotel-os-plugin",
+  "version": "1.0.0",
+  "description": "Multi-agent orchestration plugin for AI Hotel OS",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node examples/example.js"
+  },
+  "author": "AI Hotel OS Team",
+  "license": "MIT"
+}

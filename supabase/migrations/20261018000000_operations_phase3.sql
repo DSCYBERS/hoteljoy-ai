@@ -17,8 +17,8 @@ GRANT ALL ON public.housekeeping_checklists TO service_role;
 ALTER TABLE public.housekeeping_checklists ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "hkcl read all staff" ON public.housekeeping_checklists FOR SELECT TO authenticated USING (true);
 CREATE POLICY "hkcl write manager+" ON public.housekeeping_checklists FOR ALL TO authenticated
-  USING (public.has_min_role(auth.uid(), 'manager'::public.app_role))
-  WITH CHECK (public.has_min_role(auth.uid(), 'manager'::public.app_role));
+  USING (public.has_min_role(auth.uid(), 'general_manager'::public.app_role))
+  WITH CHECK (public.has_min_role(auth.uid(), 'general_manager'::public.app_role));
 CREATE TRIGGER t_hkcl_updated BEFORE UPDATE ON public.housekeeping_checklists FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 -- =========== MAINTENANCE WORK ORDERS ===========
@@ -40,8 +40,8 @@ GRANT ALL ON public.maintenance_work_orders TO service_role;
 ALTER TABLE public.maintenance_work_orders ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "mwo read all staff" ON public.maintenance_work_orders FOR SELECT TO authenticated USING (true);
 CREATE POLICY "mwo write manager+" ON public.maintenance_work_orders FOR ALL TO authenticated
-  USING (public.has_min_role(auth.uid(), 'manager'::public.app_role))
-  WITH CHECK (public.has_min_role(auth.uid(), 'manager'::public.app_role));
+  USING (public.has_min_role(auth.uid(), 'general_manager'::public.app_role))
+  WITH CHECK (public.has_min_role(auth.uid(), 'general_manager'::public.app_role));
 CREATE TRIGGER t_mwo_updated BEFORE UPDATE ON public.maintenance_work_orders FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 -- =========== PREVENTIVE MAINTENANCE ===========
@@ -63,8 +63,8 @@ GRANT ALL ON public.preventive_maintenance TO service_role;
 ALTER TABLE public.preventive_maintenance ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "pm read all staff" ON public.preventive_maintenance FOR SELECT TO authenticated USING (true);
 CREATE POLICY "pm write manager+" ON public.preventive_maintenance FOR ALL TO authenticated
-  USING (public.has_min_role(auth.uid(), 'manager'::public.app_role))
-  WITH CHECK (public.has_min_role(auth.uid(), 'manager'::public.app_role));
+  USING (public.has_min_role(auth.uid(), 'general_manager'::public.app_role))
+  WITH CHECK (public.has_min_role(auth.uid(), 'general_manager'::public.app_role));
 CREATE TRIGGER t_pm_updated BEFORE UPDATE ON public.preventive_maintenance FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 -- =========== ASSET INVENTORY ===========
@@ -90,8 +90,8 @@ GRANT ALL ON public.asset_inventory TO service_role;
 ALTER TABLE public.asset_inventory ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "asset read all staff" ON public.asset_inventory FOR SELECT TO authenticated USING (true);
 CREATE POLICY "asset write manager+" ON public.asset_inventory FOR ALL TO authenticated
-  USING (public.has_min_role(auth.uid(), 'manager'::public.app_role))
-  WITH CHECK (public.has_min_role(auth.uid(), 'manager'::public.app_role));
+  USING (public.has_min_role(auth.uid(), 'general_manager'::public.app_role))
+  WITH CHECK (public.has_min_role(auth.uid(), 'general_manager'::public.app_role));
 CREATE INDEX IF NOT EXISTS idx_asset_category ON public.asset_inventory(category);
 CREATE INDEX IF NOT EXISTS idx_asset_status ON public.asset_inventory(status);
 CREATE INDEX IF NOT EXISTS idx_asset_room ON public.asset_inventory(room_id);

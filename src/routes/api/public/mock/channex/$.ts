@@ -69,6 +69,9 @@ function bookings() {
 }
 
 const handler = async ({ request, params }: { request: Request; params: Record<string, string> }) => {
+  if (process.env.NODE_ENV === "production") {
+    return json({ errors: { title: "Mock channel-manager API is disabled in production." } }, 404);
+  }
   if (request.headers.get("user-api-key") !== API_KEY) {
     return json({ errors: { title: "Invalid API key" } }, 401);
   }

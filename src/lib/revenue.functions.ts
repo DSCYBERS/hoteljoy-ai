@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { writeAudit } from "./audit.server";
+import { aiApiKey, aiComplete } from "./ai-gateway.server";
 
 const uuid = z.string().uuid();
 
@@ -302,8 +303,8 @@ export const revenueAiAdvice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const db = context.supabase;
-    const key = process.env["LOVABLE_API_KEY"];
-    if (!key) throw new Error("AI is not configured.");
+    const key = aiApiKey();
+    if (!key) throw new Error("AI is not configured. Set GEMINI_API_KEY.");
     const { isoDay, nightsBetween, channelOf } = await import("./revenue.server");
 
     const [{ data: res }, { data: types }, { data: rooms }, { data: recs }] = await Promise.all([
@@ -323,32 +324,15 @@ export const revenueAiAdvice = createServerFn({ method: "POST" })
       })),
     };
 
-    const ai = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Lovable-API-Key": key },
-      body: JSON.stringify({
-        model: "openai/gpt-5.6-sol",
-        input: [
-          {
-            role: "system",
-            content:
-              "You are the Revenue Manager for an Indian hotel using AI Hotel OS. Currency is INR (₹). " +
-              "Analyse ADR, RevPAR, occupancy, booking pace, channel mix and OTA commission leakage. " +
-              'Return STRICT JSON only: {"summary":string,"insights":[{"title":string,"body":string,"severity":"info"|"warn"|"critical","category":"pricing"|"demand"|"channel"|"forecast"|"cost"}]}. ' +
-              "Give 4-6 insights; each body is at most 2 sentences with one concrete action.",
-          },
-          { role: "user", content: `Revenue snapshot:\n${JSON.stringify(snapshot)}` },
-        ],
-      }),
+    const text = await aiComplete({
+      apiKey: key,
+      system:
+        "You are the Revenue Manager for an Indian hotel using AI Hotel OS. Currency is INR (₹). " +
+        "Analyse ADR, RevPAR, occupancy, booking pace, channel mix and OTA commission leakage. " +
+        'Return STRICT JSON only: {"summary":string,"insights":[{"title":string,"body":string,"severity":"info"|"warn"|"critical","category":"pricing"|"demand"|"channel"|"forecast"|"cost"}]}. ' +
+        "Give 4-6 insights; each body is at most 2 sentences with one concrete action.",
+      user: `Revenue snapshot:\n${JSON.stringify(snapshot)}`,
     });
-    if (ai.status === 429) throw new Error("AI rate limit reached. Try again shortly.");
-    if (ai.status === 402) throw new Error("AI credits exhausted. Add credits to continue using AI features.");
-    if (!ai.ok) throw new Error(`AI request failed (${ai.status}).`);
-    const json = (await ai.json()) as any;
-    const text: string =
-      json.output_text ??
-      (json.output ?? []).flatMap((o: any) => o?.content ?? []).map((c: any) => c?.text ?? "").join("") ??
-      "";
     const cleaned = text.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
     try {
       const parsed = JSON.parse(cleaned);

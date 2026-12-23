@@ -1,0 +1,17 @@
+[
+  {"id":"repository-auditor","order":1,"name":"Repository Auditor","domain":"audit","defaultLevel":"deep","dependsOn":[],"outputs":["system-map","defect-register","mocked-feature-register","risk-register"]},
+  {"id":"systems-architect","order":2,"name":"Systems Architect","domain":"architecture","defaultLevel":"deep","dependsOn":["repository-auditor"],"outputs":["architecture-plan","module-contracts","dependency-map"]},
+  {"id":"pms-operations","order":3,"name":"PMS Operations","domain":"pms","defaultLevel":"deep","dependsOn":["systems-architect"],"outputs":["reservation-flow","checkin-checkout","housekeeping","room-state"]},
+  {"id":"inventory-crs","order":4,"name":"Inventory & CRS","domain":"inventory","defaultLevel":"critical","dependsOn":["systems-architect","pms-operations"],"outputs":["inventory-ledger","rate-plans","availability-engine","oversell-protection"]},
+  {"id":"ota-channel-manager","order":5,"name":"OTA Channel Manager","domain":"ota","defaultLevel":"critical","dependsOn":["inventory-crs","security-tenancy"],"outputs":["provider-mappings","ari-sync","reservation-import","sync-reconciliation"]},
+  {"id":"direct-booking","order":6,"name":"Direct Booking","domain":"booking","defaultLevel":"deep","dependsOn":["inventory-crs"],"outputs":["availability-search","booking-flow","booking-confirmation"]},
+  {"id":"revenue-management","order":7,"name":"Revenue Management","domain":"revenue","defaultLevel":"deep","dependsOn":["inventory-crs","pms-operations"],"outputs":["kpi-engine","forecast","recommendations"]},
+  {"id":"market-intelligence","order":8,"name":"Market Intelligence","domain":"market","defaultLevel":"standard","dependsOn":["systems-architect"],"outputs":["source-health","event-ingestion","impact-score","revenue-signals"]},
+  {"id":"finance-billing","order":9,"name":"Finance & Billing","domain":"finance","defaultLevel":"critical","dependsOn":["pms-operations","security-tenancy"],"outputs":["folios","invoices","refunds","commissions","reconciliation"]},
+  {"id":"ai-automation","order":10,"name":"AI Automation","domain":"ai","defaultLevel":"standard","dependsOn":["systems-architect","security-tenancy"],"outputs":["copilots","automation-rules","approval-boundaries"]},
+  {"id":"frontend-experience","order":11,"name":"Frontend Experience","domain":"frontend","defaultLevel":"standard","dependsOn":["systems-architect"],"outputs":["dashboard-ui","responsive-flows","error-states","loading-states"]},
+  {"id":"security-tenancy","order":12,"name":"Security & Tenancy","domain":"security","defaultLevel":"critical","dependsOn":["repository-auditor"],"outputs":["authz-model","tenant-isolation","rbac","security-findings"]},
+  {"id":"quality-engineer","order":13,"name":"Quality Engineer","domain":"qa","defaultLevel":"deep","dependsOn":[],"outputs":["test-plan","regression-suite","e2e-suite","defect-verification"]},
+  {"id":"devops-observability","order":14,"name":"DevOps & Observability","domain":"devops","defaultLevel":"deep","dependsOn":["systems-architect"],"outputs":["deployment-pipeline","logging","monitoring","queue-health","rollback"]},
+  {"id":"integration-release","order":15,"name":"Integration & Release","domain":"release","defaultLevel":"critical","dependsOn":["quality-engineer","devops-observability","security-tenancy"],"outputs":["release-gate","merge-plan","release-report","rollback-readiness"]}
+]

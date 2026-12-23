@@ -79,13 +79,13 @@ function HousekeepingPage() {
       upsert({
         data: {
           id: editing?.id,
-          room_id: form.room_id,
-          assignee_id: form.assignee_id,
+          room_id: form.room_id?.trim() || undefined,
+          assignee_id: form.assignee_id?.trim() || undefined,
           task_type: form.task_type,
           status: form.status,
           priority: form.priority,
-          notes: form.notes,
-          scheduled_for: form.scheduled_for,
+          notes: form.notes?.trim() || null,
+          scheduled_for: form.scheduled_for || null,
         },
       }),
     onSuccess: () => {

@@ -1,0 +1,15 @@
+{
+    admin off
+}
+
+:80 {
+    # Reverse proxy API requests to backend
+    handle /api/* {
+        reverse_proxy api:4000
+    }
+
+    # Reverse proxy all web frontend requests
+    handle {
+        reverse_proxy web:3000
+    }
+}

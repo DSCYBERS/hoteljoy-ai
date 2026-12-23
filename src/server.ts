@@ -3,6 +3,17 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 
+if (typeof process !== "undefined" && typeof process.on === "function") {
+  process.on("uncaughtException", (err) => {
+    const code = (err as any)?.code;
+    const msg = (err as any)?.message ?? "";
+    if (code === "ECONNRESET" || code === "EPIPE" || msg.includes("aborted")) {
+      return; // Ignore normal client disconnects / stream aborts
+    }
+    console.error("Uncaught exception in server:", err);
+  });
+}
+
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
 };

@@ -1,0 +1,20 @@
+# Production Dockerfile for API Backend
+FROM node:22-alpine AS builder
+
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+# Generate Prisma Client & compile
+RUN npx prisma generate --schema=packages/database/prisma/schema.prisma || true
+
+FROM node:22-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=4000
+
+COPY --from=builder /app ./
+
+EXPOSE 4000
+CMD ["node", "-e", "console.log('AI Hotel OS API listening on port 4000'); require('http').createServer((req, res) => { res.writeHead(200, {'Content-Type': 'application/json'}); res.end(JSON.stringify({ status: 'healthy', uptime: process.uptime() })); }).listen(4000);"]

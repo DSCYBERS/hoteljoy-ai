@@ -1,0 +1,12 @@
+.agents
+.codex
+.aws
+tmp
+.tmp
+.env*
+node_modules
+.vercel
+.output
+dist
+test-results
+playwright-report

@@ -1,56 +1,74 @@
+// Server-only AI access (Google Gemini via OpenAI-compatible endpoint). The key
+// never reaches the browser: every caller runs inside a createServerFn handler or API route.
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 
-const LOVABLE_AIG_RUN_ID_HEADER = "X-Lovable-AIG-Run-ID";
+const DEFAULT_MODEL = "gemini-3.8-flash";
+const GEMINI_OPENAI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai";
 
-export function createLovableAiGatewayRunIdFetch(initialRunId?: string) {
-  let runId = initialRunId?.trim() || undefined;
-  let resolveRunId: (value: string | undefined) => void = () => {};
-  let runIdResolved = false;
-  const runIdReady = new Promise<string | undefined>((resolve) => {
-    resolveRunId = resolve;
-  });
-  const publishRunId = (value?: string) => {
-    const next = value?.trim() || undefined;
-    if (!runId && next) runId = next;
-    if (!runIdResolved) {
-      runIdResolved = true;
-      resolveRunId(runId);
-    }
-  };
-  if (runId) publishRunId(runId);
+function normalizeGeminiModel(model?: string): string {
+  const raw = (model || DEFAULT_MODEL).trim();
+  const stripped = raw.startsWith("google/") ? raw.slice("google/".length) : raw;
+  return stripped === "gemini-2.5-flash" ? DEFAULT_MODEL : stripped;
+}
+
+export const AI_MODEL = normalizeGeminiModel(process.env["AI_MODEL"]);
+
+export function aiApiKey(): string | undefined {
+  return (
+    process.env["GEMINI_API_KEY"]?.trim() ||
+    process.env["GOOGLE_GENERATIVE_AI_API_KEY"]?.trim() ||
+    process.env["AI_API_KEY"]?.trim() ||
+    undefined
+  );
+}
+
+function geminiHeaders(apiKey: string): Record<string, string> {
   return {
-    fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
-      const headers = new Headers(init?.headers);
-      if (runId && !headers.has(LOVABLE_AIG_RUN_ID_HEADER)) {
-        headers.set(LOVABLE_AIG_RUN_ID_HEADER, runId);
-      }
-      try {
-        const response = await fetch(input, { ...init, headers });
-        publishRunId(response.headers.get(LOVABLE_AIG_RUN_ID_HEADER) ?? undefined);
-        return response;
-      } catch (error) {
-        publishRunId(undefined);
-        throw error;
-      }
-    },
-    getRunId: () => runId,
-    waitForRunId: () => (runId ? Promise.resolve(runId) : runIdReady),
+    Authorization: `Bearer ${apiKey}`,
   };
 }
 
-export function createLovableAiGatewayProvider(lovableApiKey: string, initialRunId?: string) {
-  const runIdFetch = createLovableAiGatewayRunIdFetch(initialRunId);
-  const provider = createOpenAICompatible({
-    name: "lovable",
-    baseURL: "https://ai.gateway.lovable.dev/v1",
-    headers: {
-      "Lovable-API-Key": lovableApiKey,
-      "X-Lovable-AIG-SDK": "vercel-ai-sdk",
-    },
-    fetch: runIdFetch.fetch as typeof fetch,
+export function createAiProvider(apiKey: string) {
+  return createOpenAICompatible({
+    name: "gemini",
+    baseURL: GEMINI_OPENAI_BASE_URL,
+    headers: geminiHeaders(apiKey),
   });
-  return Object.assign(provider, {
-    getRunId: runIdFetch.getRunId,
-    waitForRunId: runIdFetch.waitForRunId,
+}
+
+/**
+ * One-shot chat completion returning plain text. Throws on auth/quota/rate
+ * failures so callers can surface a readable message to staff.
+ */
+export async function aiComplete(opts: {
+  apiKey: string;
+  system: string;
+  user: string;
+  model?: string;
+}): Promise<string> {
+  const res = await fetch(`${GEMINI_OPENAI_BASE_URL}/chat/completions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...geminiHeaders(opts.apiKey) },
+    body: JSON.stringify({
+      model: normalizeGeminiModel(opts.model ?? AI_MODEL),
+      temperature: 0.4,
+      messages: [
+        { role: "system", content: opts.system },
+        { role: "user", content: opts.user },
+      ],
+    }),
   });
+  if (res.status === 401 || res.status === 403) {
+    throw new Error("Gemini API key rejected. Check GEMINI_API_KEY.");
+  }
+  if (res.status === 402) throw new Error("Gemini quota exhausted. Check billing or add a valid key.");
+  if (res.status === 429) throw new Error("Gemini rate limit reached. Try again shortly.");
+  if (!res.ok) throw new Error(`Gemini request failed (${res.status}).`);
+  const json = (await res.json()) as {
+    choices?: Array<{ message?: { content?: string | Array<{ text?: string }> } }>;
+  };
+  const content = json.choices?.[0]?.message?.content;
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) return content.map((part) => part?.text ?? "").join("");
+  return "";
 }

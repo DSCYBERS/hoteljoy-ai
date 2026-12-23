@@ -14,7 +14,10 @@ export const listGuestSegments = createServerFn({ method: "GET" })
       .select("*")
       .order("category", { ascending: true })
       .order("name", { ascending: true });
-    if (error) throw error;
+    if (error) {
+      if (error.code === "PGRST205") return [];
+      throw error;
+    }
     return data ?? [];
   });
 
@@ -126,7 +129,10 @@ export const listMarketingCampaigns = createServerFn({ method: "GET" })
       .from("marketing_campaigns")
       .select("*")
       .order("created_at", { ascending: false });
-    if (error) throw error;
+    if (error) {
+      if (error.code === "PGRST205") return [];
+      throw error;
+    }
     return data ?? [];
   });
 
@@ -207,7 +213,10 @@ export const listCampaignMetrics = createServerFn({ method: "GET" })
       .from("campaign_metrics")
       .select("*, marketing_campaigns(name, channel)")
       .order("date", { ascending: false });
-    if (error) throw error;
+    if (error) {
+      if (error.code === "PGRST205") return [];
+      throw error;
+    }
     return data ?? [];
   });
 
@@ -219,7 +228,10 @@ export const listLoyaltyProgram = createServerFn({ method: "GET" })
       .from("loyalty_program")
       .select("*")
       .order("tier_level", { ascending: true });
-    if (error) throw error;
+    if (error) {
+      if (error.code === "PGRST205") return [];
+      throw error;
+    }
     return data ?? [];
   });
 

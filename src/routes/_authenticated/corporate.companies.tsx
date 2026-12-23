@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listCompanies, upsertCompany } from "@/lib/corporate.functions";
@@ -15,8 +15,14 @@ import { toast } from "sonner";
 import { Plus, Search, Building } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/corporate/companies")({
-  component: CompaniesPage,
+  component: CompaniesRouteShell,
 });
+
+function CompaniesRouteShell() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname }).replace(/\/+$/, "") || "/";
+  if (pathname !== "/corporate/companies") return <Outlet />;
+  return <CompaniesPage />;
+}
 
 function inr(n: number) { return "₹" + Number(n).toLocaleString("en-IN"); }
 

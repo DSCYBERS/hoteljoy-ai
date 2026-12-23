@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "ai-hotel-os-plugin",
+  "displayName": "AI Hotel OS Orchestrator",
+  "version": "1.0.0",
+  "description": "Multi-agent orchestration plugin for auditing, repairing, expanding, testing, and releasing AI Hotel OS across PMS, CRS, OTA, RMS, and Guest operations.",
+  "category": [
+    "Developer Tools",
+    "Business",
+    "Productivity & Project Management"
+  ],
+  "author": {
+    "name": "AI Hotel OS Core Team"
+  },
+  "keywords": [
+    "hotel-os",
+    "orchestrator",
+    "multi-agent",
+    "pms",
+    "crs",
+    "ota",
+    "revenue-management",
+    "guest-experience"
+  ],
+  "entry": "src/index.js",
+  "config": "config/plugin.config.json",
+  "agents": "config/agents.json",
+  "workflows": "config/workflows.json"
+}

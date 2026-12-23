@@ -228,7 +228,7 @@ A single, AI-first operating system for hotels of any size — from boutique pro
 
 - **Frontend**: React 19, TanStack Start, TanStack Router, Tailwind CSS v4, shadcn/ui
 - **Backend**: TanStack Start server functions, Supabase (PostgreSQL + Realtime + Storage)
-- **AI**: Lovable AI Gateway (Gemini, GPT-5), AI SDK, streaming responses
+- **AI**: OpenRouter (OpenAI-compatible) via AI SDK, streaming responses
 - **Charts**: recharts
 - **PDF**: @react-pdf/renderer, xlsx
 - **Forms**: react-hook-form, zod

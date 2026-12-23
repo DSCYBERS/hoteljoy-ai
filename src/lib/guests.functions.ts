@@ -36,6 +36,7 @@ const guestSchema = z.object({
 const NULLABLE_TEXT = ["email", "phone", "nationality", "id_document", "id_document_url", "notes"] as const;
 
 /** Guest directory with search + segment filters. */
+/** Guest directory with search + segment filters. */
 export const listGuestsRich = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .validator((d) =>
@@ -44,16 +45,20 @@ export const listGuestsRich = createServerFn({ method: "GET" })
         search: z.string().trim().max(120).optional(),
         segment: z.enum(["all", "vip", "blacklisted", "corporate", "loyalty"]).optional(),
         tier: z.enum(["all", ...LOYALTY_TIERS]).optional(),
+        limit: z.coerce.number().int().positive().max(100).optional(),
+        offset: z.coerce.number().int().min(0).optional(),
       })
       .optional()
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    const limit = data?.limit ?? 20;
+    const offset = data?.offset ?? 0;
     let q = context.supabase
       .from("guests")
-      .select("*, companies(id, name)")
+      .select("*", { count: "exact" })
       .order("created_at", { ascending: false })
-      .limit(500);
+      .range(offset, offset + limit - 1);
 
     const term = data?.search?.trim();
     if (term) {
@@ -66,10 +71,11 @@ export const listGuestsRich = createServerFn({ method: "GET" })
     if (data?.segment === "loyalty") q = q.neq("loyalty_tier", "standard");
     if (data?.tier && data.tier !== "all") q = q.eq("loyalty_tier", data.tier);
 
-    const { data: rows, error } = await q;
+    const { data: rows, error, count } = await q;
     if (error) throw new Error(error.message);
-    return rows ?? [];
+    return { rows: rows ?? [], totalCount: count ?? 0 };
   });
+
 
 /** Full guest profile: details, stay history, invoices and lifetime value. */
 export const getGuest = createServerFn({ method: "GET" })
@@ -79,7 +85,7 @@ export const getGuest = createServerFn({ method: "GET" })
     const { supabase } = context;
     const { data: guest, error } = await supabase
       .from("guests")
-      .select("*, companies(id, name), company_contacts(id, full_name, employee_id, department)")
+      .select("*")
       .eq("id", data.id)
       .maybeSingle();
     if (error) throw new Error(error.message);
@@ -88,7 +94,7 @@ export const getGuest = createServerFn({ method: "GET" })
     const [reservations, invoices, complaints] = await Promise.all([
       supabase
         .from("reservations")
-        .select("id, check_in, check_out, status, total, booking_type, rooms(number), companies(name)")
+        .select("id, check_in, check_out, status, total, booking_type, rooms(number)")
         .eq("guest_id", data.id)
         .order("check_in", { ascending: false })
         .limit(100),
@@ -266,3 +272,4 @@ export const listCompanyContactOptions = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     return rows ?? [];
   });
+

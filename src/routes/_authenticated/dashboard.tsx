@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getExecutiveDashboard } from "@/lib/dashboard.functions";
@@ -19,8 +19,14 @@ import { cn } from "@/lib/utils";
 import { CityEventsWidget } from "@/components/market/city-events-widget";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  component: DashboardPage,
+  component: DashboardRouteShell,
 });
+
+function DashboardRouteShell() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname }).replace(/\/+$/, "") || "/";
+  if (pathname !== "/dashboard") return <Outlet />;
+  return <DashboardPage />;
+}
 
 function inr(n: number) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);

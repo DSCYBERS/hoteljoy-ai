@@ -12,7 +12,10 @@ export const listCompanies = createServerFn({ method: "GET" })
     if (data.active !== undefined) q = q.eq("active", data.active);
     if (data.q) q = q.or(`name.ilike.%${data.q}%,gstin.ilike.%${data.q}%,email.ilike.%${data.q}%`);
     const { data: rows, error } = await q;
-    if (error) throw error;
+    if (error) {
+      if (error.code === "PGRST205") return [];
+      throw error;
+    }
     return rows ?? [];
   });
 
@@ -66,7 +69,20 @@ export const getCompany = createServerFn({ method: "GET" })
       supabase.from("invoices").select("*").eq("company_id", data.id).order("issued_at", { ascending: false }).limit(200),
       supabase.from("corporate_statements").select("*").eq("company_id", data.id).order("period_start", { ascending: false }),
     ]);
-    if (c.error) throw c.error;
+    if (c.error) {
+      if (c.error.code === "PGRST205") {
+        return {
+          company: null,
+          contacts: [],
+          invoices: [],
+          statements: [],
+          outstanding: 0,
+          total_billed: 0,
+          credit_available: 0,
+        };
+      }
+      throw c.error;
+    }
     const outstanding = (invoices.data ?? [])
       .filter((i: any) => i.status !== "void" && i.status !== "paid")
       .reduce((s: number, i: any) => s + Number(i.total ?? 0), 0);

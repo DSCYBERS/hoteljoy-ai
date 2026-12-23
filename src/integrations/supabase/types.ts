@@ -2681,6 +2681,858 @@ export type Database = {
         }
         Relationships: []
       }
+      asset_inventory: {
+        Row: {
+          category: string
+          condition: string
+          created_at: string
+          created_by: string | null
+          id: string
+          location: string | null
+          name: string
+          notes: string | null
+          purchase_cost: number | null
+          purchase_date: string | null
+          room_id: string | null
+          serial_number: string | null
+          status: string
+          updated_at: string
+          warranty_expiry: string | null
+        }
+        Insert: {
+          category: string
+          condition?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          location?: string | null
+          name: string
+          notes?: string | null
+          purchase_cost?: number | null
+          purchase_date?: string | null
+          room_id?: string | null
+          serial_number?: string | null
+          status?: string
+          updated_at?: string
+          warranty_expiry?: string | null
+        }
+        Update: {
+          category?: string
+          condition?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          location?: string | null
+          name?: string
+          notes?: string | null
+          purchase_cost?: number | null
+          purchase_date?: string | null
+          room_id?: string | null
+          serial_number?: string | null
+          status?: string
+          updated_at?: string
+          warranty_expiry?: string | null
+        }
+        Relationships: [
+        {
+          foreignKeyName: "asset_inventory_room_id_fkey"
+          columns: ["room_id"]
+          isOneToOne: false
+          referencedRelation: "rooms"
+          referencedColumns: ["id"]
+        },
+        ]
+      }
+      campaign_metrics: {
+        Row: {
+          campaign_id: string
+          clicked: number
+          converted: number
+          date: string
+          delivered: number
+          id: string
+          opened: number
+          revenue: number
+          sent: number
+        }
+        Insert: {
+          campaign_id: string
+          clicked?: number
+          converted?: number
+          date?: string
+          delivered?: number
+          id?: string
+          opened?: number
+          revenue?: number
+          sent?: number
+        }
+        Update: {
+          campaign_id?: string
+          clicked?: number
+          converted?: number
+          date?: string
+          delivered?: number
+          id?: string
+          opened?: number
+          revenue?: number
+          sent?: number
+        }
+        Relationships: [
+        {
+          foreignKeyName: "campaign_metrics_campaign_id_fkey"
+          columns: ["campaign_id"]
+          isOneToOne: false
+          referencedRelation: "marketing_campaigns"
+          referencedColumns: ["id"]
+        },
+        ]
+      }
+      campaign_recipients: {
+        Row: {
+          campaign_id: string
+          clicked_at: string | null
+          external_message_id: string | null
+          guest_id: string
+          id: string
+          opened_at: string | null
+          sent_at: string | null
+          status: string
+        }
+        Insert: {
+          campaign_id: string
+          clicked_at?: string | null
+          external_message_id?: string | null
+          guest_id: string
+          id?: string
+          opened_at?: string | null
+          sent_at?: string | null
+          status?: string
+        }
+        Update: {
+          campaign_id?: string
+          clicked_at?: string | null
+          external_message_id?: string | null
+          guest_id?: string
+          id?: string
+          opened_at?: string | null
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: [
+        {
+          foreignKeyName: "campaign_recipients_campaign_id_fkey"
+          columns: ["campaign_id"]
+          isOneToOne: false
+          referencedRelation: "marketing_campaigns"
+          referencedColumns: ["id"]
+        },
+        {
+          foreignKeyName: "campaign_recipients_guest_id_fkey"
+          columns: ["guest_id"]
+          isOneToOne: false
+          referencedRelation: "guests"
+          referencedColumns: ["id"]
+        },
+        ]
+      }
+      guest_communications: {
+        Row: {
+          body: string | null
+          campaign_id: string | null
+          channel: string
+          created_at: string
+          created_by: string | null
+          direction: string
+          external_message_id: string | null
+          guest_id: string
+          id: string
+          metadata: Json
+          sent_at: string
+          status: string
+          subject: string | null
+        }
+        Insert: {
+          body?: string | null
+          campaign_id?: string | null
+          channel?: string
+          created_at?: string
+          created_by?: string | null
+          direction?: string
+          external_message_id?: string | null
+          guest_id: string
+          id?: string
+          metadata?: Json
+          sent_at?: string
+          status?: string
+          subject?: string | null
+        }
+        Update: {
+          body?: string | null
+          campaign_id?: string | null
+          channel?: string
+          created_at?: string
+          created_by?: string | null
+          direction?: string
+          external_message_id?: string | null
+          guest_id?: string
+          id?: string
+          metadata?: Json
+          sent_at?: string
+          status?: string
+          subject?: string | null
+        }
+        Relationships: [
+        {
+          foreignKeyName: "guest_communications_guest_id_fkey"
+          columns: ["guest_id"]
+          isOneToOne: false
+          referencedRelation: "guests"
+          referencedColumns: ["id"]
+        },
+        {
+          foreignKeyName: "guest_communications_campaign_id_fkey"
+          columns: ["campaign_id"]
+          isOneToOne: false
+          referencedRelation: "marketing_campaigns"
+          referencedColumns: ["id"]
+        },
+        ]
+      }
+      guest_preferences: {
+        Row: {
+          allergies: string[] | null
+          dietary: string[] | null
+          floor: number | null
+          guest_id: string
+          id: string
+          language: string | null
+          minibar_pref: string[] | null
+          newspaper: boolean | null
+          notes: string | null
+          pillow: string | null
+          room_type: string | null
+          updated_at: string
+          wake_up_call: string | null
+        }
+        Insert: {
+          allergies?: string[] | null
+          dietary?: string[] | null
+          floor?: number | null
+          guest_id: string
+          id?: string
+          language?: string | null
+          minibar_pref?: string[] | null
+          newspaper?: boolean | null
+          notes?: string | null
+          pillow?: string | null
+          room_type?: string | null
+          updated_at?: string
+          wake_up_call?: string | null
+        }
+        Update: {
+          allergies?: string[] | null
+          dietary?: string[] | null
+          floor?: number | null
+          guest_id?: string
+          id?: string
+          language?: string | null
+          minibar_pref?: string[] | null
+          newspaper?: boolean | null
+          notes?: string | null
+          pillow?: string | null
+          room_type?: string | null
+          updated_at?: string
+          wake_up_call?: string | null
+        }
+        Relationships: [
+        {
+          foreignKeyName: "guest_preferences_guest_id_fkey"
+          columns: ["guest_id"]
+          isOneToOne: false
+          referencedRelation: "guests"
+          referencedColumns: ["id"]
+        },
+        ]
+      }
+      guest_segment_memberships: {
+        Row: {
+          assigned_at: string
+          assigned_by: string
+          confidence: number
+          guest_id: string
+          id: string
+          segment_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          assigned_by?: string
+          confidence?: number
+          guest_id: string
+          id?: string
+          segment_id: string
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string
+          confidence?: number
+          guest_id?: string
+          id?: string
+          segment_id?: string
+        }
+        Relationships: [
+        {
+          foreignKeyName: "guest_segment_memberships_segment_id_fkey"
+          columns: ["segment_id"]
+          isOneToOne: false
+          referencedRelation: "guest_segments"
+          referencedColumns: ["id"]
+        },
+        {
+          foreignKeyName: "guest_segment_memberships_guest_id_fkey"
+          columns: ["guest_id"]
+          isOneToOne: false
+          referencedRelation: "guests"
+          referencedColumns: ["id"]
+        },
+        ]
+      }
+      guest_segments: {
+        Row: {
+          category: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          is_ai_driven: boolean
+          member_count: number
+          name: string
+          rules: Json
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_ai_driven?: boolean
+          member_count?: number
+          name: string
+          rules?: Json
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_ai_driven?: boolean
+          member_count?: number
+          name?: string
+          rules?: Json
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: [
+        {
+          foreignKeyName: "guest_segment_memberships_segment_id_fkey"
+          columns: ["segment_id"]
+          isOneToOne: false
+          referencedRelation: "guest_segment_memberships"
+          referencedColumns: ["id"]
+        },
+        ]
+      }
+      housekeeping_checklists: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          items: Json
+          name: string
+          room_type: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          items?: Json
+          name: string
+          room_type: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          items?: Json
+          name?: string
+          room_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      loyalty_program: {
+        Row: {
+          benefits: Json
+          created_at: string
+          id: string
+          min_points: number
+          perks: string[] | null
+          tier_level: number
+          tier_name: string
+          updated_at: string
+        }
+        Insert: {
+          benefits?: Json
+          created_at?: string
+          id?: string
+          min_points?: number
+          perks?: string[] | null
+          tier_level: number
+          tier_name: string
+          updated_at?: string
+        }
+        Update: {
+          benefits?: Json
+          created_at?: string
+          id?: string
+          min_points?: number
+          perks?: string[] | null
+          tier_level?: number
+          tier_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      loyalty_transactions: {
+        Row: {
+          balance_after: number
+          created_at: string
+          created_by: string | null
+          guest_id: string
+          id: string
+          points: number
+          reason: string | null
+          reference_id: string | null
+          reference_type: string | null
+          type: string
+        }
+        Insert: {
+          balance_after?: number
+          created_at?: string
+          created_by?: string | null
+          guest_id: string
+          id?: string
+          points?: number
+          reason?: string | null
+          reference_id?: string | null
+          reference_type?: string | null
+          type?: string
+        }
+        Update: {
+          balance_after?: number
+          created_at?: string
+          created_by?: string | null
+          guest_id?: string
+          id?: string
+          points?: number
+          reason?: string | null
+          reference_id?: string | null
+          reference_type?: string | null
+          type?: string
+        }
+        Relationships: [
+        {
+          foreignKeyName: "loyalty_transactions_guest_id_fkey"
+          columns: ["guest_id"]
+          isOneToOne: false
+          referencedRelation: "guests"
+          referencedColumns: ["id"]
+        },
+        ]
+      }
+      maintenance_work_orders: {
+        Row: {
+          amount: number | null
+          created_at: string
+          created_by: string | null
+          id: string
+          invoice_url: string | null
+          po_number: string | null
+          status: string
+          ticket_id: string | null
+          updated_at: string
+          vendor_name: string | null
+          warranty_expiry: string | null
+        }
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          invoice_url?: string | null
+          po_number?: string | null
+          status?: string
+          ticket_id?: string | null
+          updated_at?: string
+          vendor_name?: string | null
+          warranty_expiry?: string | null
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          invoice_url?: string | null
+          po_number?: string | null
+          status?: string
+          ticket_id?: string | null
+          updated_at?: string
+          vendor_name?: string | null
+          warranty_expiry?: string | null
+        }
+        Relationships: [
+        {
+          foreignKeyName: "maintenance_work_orders_ticket_id_fkey"
+          columns: ["ticket_id"]
+          isOneToOne: false
+          referencedRelation: "maintenance_tickets"
+          referencedColumns: ["id"]
+        },
+        ]
+      }
+      marketing_campaigns: {
+        Row: {
+          body: string | null
+          channel: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          name: string
+          segment_ids: string[]
+          send_at: string | null
+          slug: string
+          status: string
+          subject: string | null
+          template: string | null
+          updated_at: string
+        }
+        Insert: {
+          body?: string | null
+          channel?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          name: string
+          segment_ids?: string[]
+          send_at?: string | null
+          slug: string
+          status?: string
+          subject?: string | null
+          template?: string | null
+          updated_at?: string
+        }
+        Update: {
+          body?: string | null
+          channel?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          name?: string
+          segment_ids?: string[]
+          send_at?: string | null
+          slug?: string
+          status?: string
+          subject?: string | null
+          template?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+        {
+          foreignKeyName: "campaign_recipients_campaign_id_fkey"
+          columns: ["campaign_id"]
+          isOneToOne: false
+          referencedRelation: "campaign_recipients"
+          referencedColumns: ["id"]
+        },
+        {
+          foreignKeyName: "campaign_metrics_campaign_id_fkey"
+          columns: ["campaign_id"]
+          isOneToOne: false
+          referencedRelation: "campaign_metrics"
+          referencedColumns: ["id"]
+        },
+        {
+          foreignKeyName: "guest_communications_campaign_id_fkey"
+          columns: ["campaign_id"]
+          isOneToOne: false
+          referencedRelation: "guest_communications"
+          referencedColumns: ["id"]
+        },
+        ]
+      }
+      payment_events: {
+        Row: {
+          event_type: string
+          gateway: string
+          gateway_event_id: string
+          id: string
+          idempotency_key: string
+          payload: Json
+          payment_order_id: string
+          processed: boolean
+          processing_error: string | null
+          received_at: string
+          signature_valid: boolean
+        }
+        Insert: {
+          event_type: string
+          gateway: string
+          gateway_event_id: string
+          id?: string
+          idempotency_key: string
+          payload?: Json
+          payment_order_id: string
+          processed?: boolean
+          processing_error?: string | null
+          received_at?: string
+          signature_valid?: boolean
+        }
+        Update: {
+          event_type?: string
+          gateway?: string
+          gateway_event_id?: string
+          id?: string
+          idempotency_key?: string
+          payload?: Json
+          payment_order_id?: string
+          processed?: boolean
+          processing_error?: string | null
+          received_at?: string
+          signature_valid?: boolean
+        }
+        Relationships: [
+        {
+          foreignKeyName: "payment_events_payment_order_id_fkey"
+          columns: ["payment_order_id"]
+          isOneToOne: false
+          referencedRelation: "payment_orders"
+          referencedColumns: ["id"]
+        },
+        ]
+      }
+      payment_gateway_credentials: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          credential_hint: string
+          credentials_ciphertext: string
+          environment: string
+          gateway: string
+          id: string
+          is_active: boolean
+          label: string
+          property_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          credential_hint: string
+          credentials_ciphertext: string
+          environment?: string
+          gateway?: string
+          id?: string
+          is_active?: boolean
+          label?: string
+          property_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          credential_hint?: string
+          credentials_ciphertext?: string
+          environment?: string
+          gateway?: string
+          id?: string
+          is_active?: boolean
+          label?: string
+          property_id?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      payment_orders: {
+        Row: {
+          amount_paise: number
+          created_at: string
+          currency: string
+          gateway: string
+          gateway_reference: string | null
+          guest_id: string | null
+          id: string
+          idempotency_key: string | null
+          metadata: Json
+          reservation_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount_paise: number
+          created_at?: string
+          currency?: string
+          gateway?: string
+          gateway_reference?: string | null
+          guest_id?: string | null
+          id?: string
+          idempotency_key?: string | null
+          metadata?: Json
+          reservation_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_paise?: number
+          created_at?: string
+          currency?: string
+          gateway?: string
+          gateway_reference?: string | null
+          guest_id?: string | null
+          id?: string
+          idempotency_key?: string | null
+          metadata?: Json
+          reservation_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+        {
+          foreignKeyName: "payment_orders_reservation_id_fkey"
+          columns: ["reservation_id"]
+          isOneToOne: false
+          referencedRelation: "reservations"
+          referencedColumns: ["id"]
+        },
+        {
+          foreignKeyName: "payment_events_payment_order_id_fkey"
+          columns: ["payment_order_id"]
+          isOneToOne: false
+          referencedRelation: "payment_events"
+          referencedColumns: ["id"]
+        },
+        {
+          foreignKeyName: "refunds_payment_order_id_fkey"
+          columns: ["payment_order_id"]
+          isOneToOne: false
+          referencedRelation: "refunds"
+          referencedColumns: ["id"]
+        },
+        ]
+      }
+      preventive_maintenance: {
+        Row: {
+          asset_id: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          frequency_days: number
+          id: string
+          is_active: boolean
+          last_done_at: string | null
+          next_due_at: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          asset_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          frequency_days?: number
+          id?: string
+          is_active?: boolean
+          last_done_at?: string | null
+          next_due_at?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          asset_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          frequency_days?: number
+          id?: string
+          is_active?: boolean
+          last_done_at?: string | null
+          next_due_at?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      refunds: {
+        Row: {
+          amount_paise: number
+          created_at: string
+          currency: string
+          gateway_reference: string | null
+          id: string
+          idempotency_key: string | null
+          metadata: Json
+          payment_order_id: string
+          reason: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount_paise: number
+          created_at?: string
+          currency?: string
+          gateway_reference?: string | null
+          id?: string
+          idempotency_key?: string | null
+          metadata?: Json
+          payment_order_id: string
+          reason?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_paise?: number
+          created_at?: string
+          currency?: string
+          gateway_reference?: string | null
+          id?: string
+          idempotency_key?: string | null
+          metadata?: Json
+          payment_order_id?: string
+          reason?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+        {
+          foreignKeyName: "refunds_payment_order_id_fkey"
+          columns: ["payment_order_id"]
+          isOneToOne: false
+          referencedRelation: "payment_orders"
+          referencedColumns: ["id"]
+        },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -2765,6 +3617,7 @@ export type Database = {
       signup_is_open: { Args: never; Returns: boolean }
     }
     Enums: {
+      app_role_new: "super_admin" | "hotel_owner" | "general_manager" | "receptionist" | "housekeeping" | "restaurant_staff" | "accountant" | "maintenance"
       app_role:
         | "super_admin"
         | "hotel_owner"

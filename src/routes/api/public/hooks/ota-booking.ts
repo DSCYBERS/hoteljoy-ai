@@ -6,6 +6,12 @@ type Payload = {
   bookings: Array<Record<string, unknown>>;
 };
 
+/** Hard caps so a hostile or buggy partner cannot exhaust the worker. */
+const MAX_BODY_BYTES = 256 * 1024;
+const MAX_BOOKINGS = 100;
+/** Signing timestamps older/newer than this are rejected when the header is sent. */
+const MAX_CLOCK_SKEW_MS = 5 * 60 * 1000;
+
 /**
  * Real-time inbound booking webhook. Partners (and the sandbox simulator) POST
  * bookings here and they land in ota_reservations + reservations immediately —
@@ -17,14 +23,29 @@ export const Route = createFileRoute("/api/public/hooks/ota-booking")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const raw = await request.text();
         const secret = process.env["OTA_CREDENTIAL_KEY"];
-        const sig = request.headers.get("x-ota-signature") ?? "";
         if (!secret) return json({ error: "not configured" }, 500);
+
+        const raw = await request.text();
+        if (Buffer.byteLength(raw, "utf8") > MAX_BODY_BYTES) {
+          return json({ error: "payload too large" }, 413);
+        }
+
+        const sig = request.headers.get("x-ota-signature") ?? "";
         const expected = createHmac("sha256", secret).update(raw).digest("hex");
         const a = Buffer.from(sig);
         const b = Buffer.from(expected);
         if (a.length !== b.length || !timingSafeEqual(a, b)) return json({ error: "invalid signature" }, 401);
+
+        // Replay protection: partners that send the signing timestamp must be
+        // within the skew window, so a captured request cannot be re-sent later.
+        const ts = request.headers.get("x-ota-timestamp");
+        if (ts) {
+          const sentAt = Number(ts) * (ts.trim().length > 10 ? 1 : 1000);
+          if (!Number.isFinite(sentAt) || Math.abs(Date.now() - sentAt) > MAX_CLOCK_SKEW_MS) {
+            return json({ error: "stale signature" }, 401);
+          }
+        }
 
         let payload: Payload;
         try {
@@ -34,6 +55,9 @@ export const Route = createFileRoute("/api/public/hooks/ota-booking")({
         }
         if (!payload?.connection_id || !Array.isArray(payload.bookings)) {
           return json({ error: "connection_id and bookings[] required" }, 400);
+        }
+        if (payload.bookings.length === 0 || payload.bookings.length > MAX_BOOKINGS) {
+          return json({ error: `send between 1 and ${MAX_BOOKINGS} bookings` }, 400);
         }
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -93,5 +117,8 @@ export const Route = createFileRoute("/api/public/hooks/ota-booking")({
 });
 
 function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
 }

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
@@ -24,7 +24,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import {
-  Radar, Sparkles, TrendingUp, Plus, Trash2, Check, X, Rocket, MapPin,
+  Radar, Sparkles, TrendingUp, Plus, Trash2, Check, X, Rocket, MapPin, Activity, ShieldCheck, Info,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/market")({
@@ -39,11 +39,25 @@ export const Route = createFileRoute("/_authenticated/market")({
     ],
   }),
   component: MarketPage,
+  errorComponent: MarketError,
 });
 
 const CATEGORIES = [
   "concert", "sports", "conference", "exhibition", "festival",
   "wedding_season", "religious", "political", "public_holiday", "other",
+] as const;
+
+const MARKET_SOURCES = [
+  ["BookMyShow", "https://in.bookmyshow.com/events"],
+  ["District by Zomato", "https://www.district.in/events"],
+  ["AllEvents.in", "https://allevents.in"],
+  ["Townscript", "https://www.townscript.com"],
+  ["Insider.in", "https://insider.in"],
+  ["MeraEvents", "https://www.meraevents.com"],
+  ["10Times", "https://10times.com"],
+  ["Meetup", "https://www.meetup.com/find"],
+  ["Cvent", "https://www.cvent.com/en/events"],
+  ["Eventbrite", "https://www.eventbrite.com/d/india--events"],
 ] as const;
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
@@ -70,7 +84,7 @@ function MarketPage() {
   const fetchIntel = useServerFn(getMarketIntel);
   const scan = useServerFn(scanCityEvents);
 
-  const { data, isLoading } = useQuery({ queryKey: ["market-intel"], queryFn: () => fetchIntel() });
+  const { data, isLoading, isError, error, refetch } = useQuery({ queryKey: ["market-intel"], queryFn: () => fetchIntel(), retry: false });
 
   const [applyFor, setApplyFor] = useState<any | null>(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -90,17 +104,25 @@ function MarketPage() {
   const scanMut = useMutation({
     mutationFn: () => scan({ data: { horizonDays: 90 } }),
     onSuccess: (r: any) => {
+      if (!r?.ok) {
+        toast.error(r?.error ?? "Market scan could not complete");
+        return;
+      }
       toast.success(`${r.created ?? 0} new event(s) found from ${r.found ?? 0} researched`);
       qc.invalidateQueries({ queryKey: ["market-intel"] });
     },
     onError: (e: any) => toast.error(e?.message ?? "Scan failed"),
   });
 
+  if (isError) {
+    return <MarketDataError error={error instanceof Error ? error.message : String(error ?? "Unknown server error")} onRetry={() => refetch()} />;
+  }
+
   return (
     <div>
       <PageHeader
         title="Market intelligence"
-        description="City events, demand peaks and the occupancy gap you can still sell into."
+        description="Live booking pace, verified event signals, demand pressure and revenue actions for your market."
         actions={
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={() => { setEditing(null); setFormOpen(true); }}>
@@ -113,6 +135,12 @@ function MarketPage() {
         }
       />
 
+      {data?.dataError && (
+        <div className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-800">
+          Market data connection: {data.dataError}
+        </div>
+      )}
+
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label="Upcoming events" value={String(kpis.total)} sub={`${kpis.high} high-demand`} />
         <Kpi label="Average occupancy gap" value={`${kpis.gap}%`} sub="rooms still sellable on event dates" />
@@ -123,6 +151,7 @@ function MarketPage() {
       <Tabs defaultValue="events" className="mt-6">
         <TabsList className="flex-wrap">
           <TabsTrigger value="events">Events</TabsTrigger>
+          <TabsTrigger value="pulse">Market pulse</TabsTrigger>
           <TabsTrigger value="scans">Scan history</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
         </TabsList>
@@ -130,11 +159,33 @@ function MarketPage() {
         <TabsContent value="events" className="space-y-4">
           {isLoading && <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">Loading market intel…</div>}
           {!isLoading && events.length === 0 && (
-            <div className="rounded-xl border bg-card p-8 text-center">
-              <Sparkles className="mx-auto mb-3 h-6 w-6 text-primary" />
-              <p className="text-sm text-muted-foreground">
-                No events tracked yet. Run a city scan to research upcoming demand, or add an event you already know about.
+            <div className="rounded-xl border bg-card p-8 text-center shadow-sm">
+              <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <Radar className="h-5 w-5" />
+              </div>
+              <h3 className="font-display text-base font-semibold">Insufficient External Market Data</h3>
+              <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+                External event feeds have not ingested city signals yet. Run a city scan or manually record upcoming local conferences, festivals, and wedding dates to activate dynamic revenue uplift calculations.
               </p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2 text-xs">
+                <span className="rounded-md border bg-muted/50 px-2.5 py-1 text-muted-foreground">
+                  Local Inventory: {data?.sellable ?? 0} keys sellable
+                </span>
+                <span className="rounded-md border bg-muted/50 px-2.5 py-1 text-muted-foreground">
+                  Target City: {data?.settings?.city || "Not configured"}
+                </span>
+                <span className="rounded-md border bg-amber-500/10 px-2.5 py-1 font-medium text-amber-700 border-amber-500/20">
+                  Data Status: Insufficient external data
+                </span>
+              </div>
+              <div className="mt-6 flex justify-center gap-3">
+                <Button size="sm" onClick={() => { setEditing(null); setFormOpen(true); }}>
+                  <Plus className="mr-2 h-4 w-4" /> Add local event
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => scanMut.mutate()} disabled={scanMut.isPending}>
+                  <Radar className="mr-2 h-4 w-4" /> {scanMut.isPending ? "Researching…" : "Scan city"}
+                </Button>
+              </div>
             </div>
           )}
           <div className="grid gap-4 lg:grid-cols-2">
@@ -157,6 +208,10 @@ function MarketPage() {
               </div>
             </details>
           )}
+        </TabsContent>
+
+        <TabsContent value="pulse" className="space-y-4">
+          <MarketPulse analytics={data?.analytics} settings={data?.settings} />
         </TabsContent>
 
         <TabsContent value="scans">
@@ -188,6 +243,13 @@ function MarketPage() {
         </TabsContent>
 
         <TabsContent value="settings">
+          <div className="mb-4 rounded-xl border bg-card p-5">
+            <div className="flex items-center gap-2 font-medium"><ShieldCheck className="h-4 w-4 text-primary" /> Sources checked on every scan</div>
+            <p className="mt-1 text-sm text-muted-foreground">The scanner checks all 10 public event platforms each time and keeps the supporting listing link when one is available.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {MARKET_SOURCES.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noreferrer" className="rounded-full border px-3 py-1 text-xs hover:bg-muted">{name}</a>)}
+            </div>
+          </div>
           <SettingsPanel settings={data?.settings ?? null} />
         </TabsContent>
       </Tabs>
@@ -205,6 +267,23 @@ function MarketPage() {
       />
     </div>
   );
+}
+
+function MarketDataError({ onRetry, error }: { onRetry: () => void; error?: string }) {
+  return (
+    <div className="rounded-xl border bg-card p-8 text-center shadow-sm">
+      <Activity className="mx-auto mb-3 h-7 w-7 text-amber-600" />
+      <h2 className="font-display text-lg font-semibold">Market data is temporarily unavailable</h2>
+      <p className="mx-auto mt-2 max-w-lg text-sm text-muted-foreground">The market request failed. The detail below identifies the failing service or permission.</p>
+      {error && <p className="mx-auto mt-3 max-w-2xl break-words rounded-md bg-muted p-3 text-left font-mono text-xs">{error.slice(0, 400)}</p>}
+      <Button className="mt-5" onClick={onRetry}>Retry market data</Button>
+    </div>
+  );
+}
+
+function MarketError({ reset, error }: ErrorComponentProps) {
+  const errorMsg = error instanceof Error ? error.message : String(error ?? "Unknown Market Intelligence route error");
+  return <MarketDataError onRetry={reset} error={errorMsg} />;
 }
 
 function EventCard({ event: e, onApply, onEdit }: { event: any; onApply: () => void; onEdit: () => void }) {
@@ -240,6 +319,7 @@ function EventCard({ event: e, onApply, onEdit }: { event: any; onApply: () => v
           <Badge variant="outline" className={DEMAND_TONE[e.demand_level] ?? DEMAND_TONE.low}>
             {e.demand_level} · impact {e.impact_score}
           </Badge>
+          <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground"><ShieldCheck className="h-3 w-3" /> {e.confidence}</span>
           <span className="text-[11px] uppercase tracking-wider text-muted-foreground">{e.status}</span>
         </div>
       </div>
@@ -280,6 +360,49 @@ function EventCard({ event: e, onApply, onEdit }: { event: any; onApply: () => v
         </Button>
       </div>
     </div>
+  );
+}
+
+function MarketPulse({ analytics, settings }: { analytics: any; settings: any }) {
+  if (!analytics) return <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">Loading market pulse…</div>;
+  const pulseLabel = analytics.marketPulse === "high-pressure" ? "High demand pressure" : analytics.marketPulse === "building" ? "Demand building" : "Open demand window";
+  const pulseTone = analytics.marketPulse === "high-pressure" ? "text-red-600" : analytics.marketPulse === "building" ? "text-amber-700" : "text-emerald-700";
+  return (
+    <>
+      <div className="rounded-xl border bg-card p-5 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2 text-sm font-semibold"><Activity className="h-4 w-4 text-primary" /> Market pulse</div>
+            <div className={`mt-2 font-display text-2xl font-semibold ${pulseTone}`}>{pulseLabel}</div>
+            <p className="mt-1 text-sm text-muted-foreground">Derived from live on-books reservations and tracked event signals for {settings?.city || "your configured city"}.</p>
+          </div>
+          <Badge variant="outline">As of {new Date(analytics.asOf).toLocaleString("en-IN")}</Badge>
+        </div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Kpi label="Today on-books" value={`${analytics.todayOccupancy}%`} sub="reservation-derived occupancy" />
+        <Kpi label="Next 7 days" value={`${analytics.next7Occupancy}%`} sub={`${analytics.occupancyDelta >= 0 ? "+" : ""}${analytics.occupancyDelta} pts vs next 30 days`} />
+        <Kpi label="Event nights / 30d" value={String(analytics.next30EventNights)} sub={`${analytics.highDemandEvents} high-demand tracked events`} />
+        <Kpi label="Source coverage" value={`${analytics.sourceBackedEvents}/${analytics.totalTrackedEvents}`} sub="events with source + attendance" />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="rounded-xl border bg-card p-5">
+          <h3 className="font-semibold">Commercial readout</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {analytics.marketPulse === "high-pressure"
+              ? "Protect rate and inventory on compressed dates. Review minimum-stay rules, room-type availability and channel parity before publishing an increase."
+              : analytics.marketPulse === "building"
+                ? "Demand is strengthening. Monitor booking pace daily and prepare a controlled rate move only when the event signal has a verified source."
+                : "There is no strong compression signal in the current live data. Focus on conversion, direct-channel visibility and targeted demand capture before discounting."}
+          </p>
+        </div>
+        <div className="rounded-xl border bg-card p-5">
+          <h3 className="flex items-center gap-2 font-semibold"><Info className="h-4 w-4 text-primary" /> Accuracy and coverage</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Event intelligence is AI-assisted and must be verified against the linked organiser or ticketing source. “Source-backed” means the record has both a source URL and an attendance estimate; it is not a guarantee of attendance.</p>
+          <p className="mt-3 text-xs text-muted-foreground">Last scan: {settings?.last_scan_at ? new Date(settings.last_scan_at).toLocaleString("en-IN") : "not run"}</p>
+        </div>
+      </div>
+    </>
   );
 }
 

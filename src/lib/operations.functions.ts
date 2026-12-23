@@ -27,7 +27,10 @@ export const listHousekeepingTasks = createServerFn({ method: "GET" })
     if (data?.room_id) q = q.eq("room_id", data.room_id);
     if (data?.assignee_id) q = q.eq("assignee_id", data.assignee_id);
     const { data: rows, error } = await q;
-    if (error) throw error;
+    if (error) {
+      if (error.code === "PGRST205") return [];
+      throw error;
+    }
     return rows ?? [];
   });
 
@@ -112,7 +115,10 @@ export const listMaintenanceTickets = createServerFn({ method: "GET" })
     if (data?.room_id) q = q.eq("room_id", data.room_id);
     if (data?.assignee_id) q = q.eq("assignee_id", data.assignee_id);
     const { data: rows, error } = await q;
-    if (error) throw error;
+    if (error) {
+      if (error.code === "PGRST205") return [];
+      throw error;
+    }
     return rows ?? [];
   });
 
@@ -192,7 +198,10 @@ export const listAssets = createServerFn({ method: "GET" })
     if (data?.status) q = q.eq("status", data.status);
     if (data?.room_id) q = q.eq("room_id", data.room_id);
     const { data: rows, error } = await q;
-    if (error) throw error;
+    if (error) {
+      if (error.code === "PGRST205") return [];
+      throw error;
+    }
     return rows ?? [];
   });
 

@@ -1,0 +1,23 @@
+User-agent: *
+Allow: /
+Allow: /about
+Allow: /features
+Allow: /features/
+Allow: /sandbox
+Allow: /book
+Allow: /guest
+
+Disallow: /r/
+Disallow: /api/
+Disallow: /auth
+Disallow: /reset-password
+Disallow: /setup
+Disallow: /dashboard/
+Disallow: /rooms
+Disallow: /reservations
+Disallow: /guests
+Disallow: /fnb/
+Disallow: /concierge/
+Disallow: /settings/
+
+Sitemap: https://aihotelos.dscyber.in/sitemap.xml

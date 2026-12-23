@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentResult",
+  "type": "object",
+  "required": ["status","level","findings","changes","tests","risks","blockers","handoff"],
+  "properties": {
+    "status": {"enum":["complete","partial","blocked"]},
+    "level": {"enum":["light","standard","deep","critical"]},
+    "findings": {"type":"array"},
+    "changes": {"type":"array"},
+    "tests": {"type":"array"},
+    "risks": {"type":"array"},
+    "blockers": {"type":"array"},
+    "handoff": {"type":"array"}
+  }
+}

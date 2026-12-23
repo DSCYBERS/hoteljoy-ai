@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listInvoices, createInvoice, listServices, getHotelSettings } from "@/lib/gst.functions";
@@ -20,8 +20,14 @@ import { FileText, Plus, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 
 export const Route = createFileRoute("/_authenticated/billing/invoices")({
-  component: InvoicesPage,
+  component: InvoicesRouteShell,
 });
+
+function InvoicesRouteShell() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname }).replace(/\/+$/, "") || "/";
+  if (pathname !== "/billing/invoices") return <Outlet />;
+  return <InvoicesPage />;
+}
 
 const inr = (n: number) => "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 

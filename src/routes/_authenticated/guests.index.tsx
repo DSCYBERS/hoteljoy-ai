@@ -7,6 +7,7 @@ import { GuestFormDialog, type GuestRecord } from "@/components/guests/guest-for
 import { GuestFlags, LoyaltyBadge, TIER_LABEL } from "@/components/guests/guest-badges";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { Pagination, PaginationContent, PaginationItem, PaginationPrevious, PaginationNext } from "@/components/ui/pagination";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -49,10 +50,14 @@ function GuestsPage() {
   const [tier, setTier] = useState<string>("all");
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<GuestRecord | null>(null);
+  // Pagination state
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
+
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
-    queryKey: ["guests", search, segment, tier],
-    queryFn: () => load({ data: { search, segment, tier: tier as never } }),
+    queryKey: ["guests", search, segment, tier, limit, page],
+    queryFn: () => load({ data: { search, segment, tier: tier as never, limit, offset: (page - 1) * limit } }),
   });
 
   const flagMut = useMutation({
@@ -64,7 +69,11 @@ function GuestsPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const rows = (data ?? []) as unknown as (GuestRecord & { companies?: { name: string } | null })[];
+  const rows = (data?.rows ?? []) as unknown as (GuestRecord & { companies?: { name: string } | null })[];
+  const totalCount = data?.totalCount ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalCount / limit));
+
+
 
   function openCreate() {
     setEditing(null);
@@ -93,13 +102,13 @@ function GuestsPage() {
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
               placeholder="Search name, email, phone or ID…"
               className="pl-9"
               aria-label="Search guests"
             />
           </div>
-          <Select value={tier} onValueChange={setTier}>
+          <Select value={tier} onValueChange={(v) => { setTier(v); setPage(1); }}>
             <SelectTrigger className="w-full sm:w-44"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All tiers</SelectItem>
@@ -109,7 +118,7 @@ function GuestsPage() {
             </SelectContent>
           </Select>
         </div>
-        <Tabs value={segment} onValueChange={(v) => setSegment(v as Segment)}>
+        <Tabs value={segment} onValueChange={(v) => { setSegment(v as Segment); setPage(1); }}>
           <TabsList className="w-full justify-start overflow-x-auto">
             <TabsTrigger value="all">All</TabsTrigger>
             <TabsTrigger value="vip">VIP</TabsTrigger>
@@ -120,6 +129,46 @@ function GuestsPage() {
         </Tabs>
       </div>
 
+      {/* Pagination controls */}
+      {!isLoading && !isError && totalCount > 0 && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-sm text-muted-foreground">
+            {totalCount} guests · Page {page} of {totalPages}
+          </div>
+          <div className="flex items-center gap-3">
+            <Select value={String(limit)} onValueChange={(v) => { setLimit(Number(v)); setPage(1); }}>
+              <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
+              <SelectContent>{[10, 20, 50, 100].map((s) => (<SelectItem key={s} value={String(s)}>{s} / page</SelectItem>))}</SelectContent>
+            </Select>
+            <Pagination className="mx-0 w-auto">
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    href="#prev"
+                    aria-disabled={page <= 1}
+                    className={page <= 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (page > 1) setPage((p) => p - 1);
+                    }}
+                  />
+                </PaginationItem>
+                <PaginationItem>
+                  <PaginationNext
+                    href="#next"
+                    aria-disabled={page >= totalPages}
+                    className={page >= totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (page < totalPages) setPage((p) => p + 1);
+                    }}
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          </div>
+        </div>
+      )}
       {isError && (
         <Alert variant="destructive" className="mb-4">
           <AlertCircle className="h-4 w-4" />

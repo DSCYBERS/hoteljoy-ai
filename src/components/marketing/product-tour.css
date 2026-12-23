@@ -1,0 +1,676 @@
+.hotel-tour {
+  --tour-ink: #182e29;
+  --tour-green: #245548;
+  --tour-rule: #d3d4c8;
+  background: #f5f3ec;
+  color: var(--tour-ink);
+  padding: clamp(68px, 7vw, 116px) 0;
+  scroll-margin-top: 65px;
+}
+
+.tour-container {
+  width: min(1240px, calc(100% - clamp(40px, 11vw, 160px)));
+  margin-inline: auto;
+}
+
+.tour-label,
+.tour-board-bar,
+.tour-screen-label,
+.tour-scope,
+.tour-room small,
+.tour-corridor,
+.tour-timeline time {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+
+.tour-heading {
+  margin-bottom: clamp(28px, 4vw, 62px);
+}
+.tour-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 20px;
+  color: #426455;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tour-label > span {
+  width: 32px;
+  height: 1px;
+  background: currentColor;
+}
+.tour-heading h2,
+.tour-end-copy h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(52px, 6.3vw, 100px);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.064em;
+  margin: 0;
+}
+.tour-heading em {
+  color: #467463;
+}
+.tour-frame {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.68fr) minmax(0, 1.35fr);
+  gap: clamp(26px, 6vw, 92px);
+  align-items: center;
+}
+.tour-tabs {
+  display: grid;
+  border-top: 1px solid var(--tour-rule);
+}
+.tour-tabs button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 58px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  background: transparent;
+  color: #50645b;
+  border: 0;
+  border-bottom: 1px solid var(--tour-rule);
+  cursor: pointer;
+  font-weight: 500;
+  font-size: clamp(14px, 1.2vw, 18px);
+}
+.tour-tabs button svg:last-child {
+  margin-left: auto;
+  opacity: 0;
+}
+.tour-tabs button:hover,
+.tour-tabs button[aria-selected="true"] {
+  color: #133c30;
+  background: #e4e9de;
+}
+.tour-tabs button[aria-selected="true"] svg:last-child {
+  opacity: 1;
+}
+.tour-copy {
+  padding: clamp(18px, 2.5vw, 38px) 0 0;
+}
+.tour-copy h3 {
+  font-family: Georgia, serif;
+  font-size: clamp(24px, 2.4vw, 35px);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+.tour-copy p {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #516058;
+  max-width: 34ch;
+}
+
+.tour-board {
+  border-radius: 14px;
+  border: 1px solid #295345;
+  overflow: hidden;
+  background: #fbfbf5;
+  box-shadow: 0 22px 46px -35px #102f27a6;
+}
+.tour-board-bar,
+.tour-screen-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tour-board-bar {
+  padding: 15px clamp(16px, 2vw, 28px);
+  color: #fbf6e5;
+  background: #163e34;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+.tour-board-bar > span,
+.tour-screen-label > span {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.tour-board-bar small {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.025em;
+  color: #d6e4d5;
+}
+.tour-screen {
+  padding: clamp(16px, 2.3vw, 34px);
+  min-height: 393px;
+}
+.tour-screen-label {
+  color: #4d6156;
+  font-size: 10px;
+  letter-spacing: 0.045em;
+}
+.tour-screen-label > span:nth-child(2) {
+  color: #6b6046;
+}
+.tour-screen h4 {
+  font-size: clamp(25px, 2.3vw, 37px);
+  letter-spacing: -0.055em;
+  font-weight: 550;
+  line-height: 1.1;
+  margin: 24px 0 5px;
+}
+.tour-scope {
+  color: #66736a;
+  font-size: 11px;
+  line-height: 1.4;
+  margin: 0;
+}
+.tour-plan,
+.tour-channel,
+.tour-timeline {
+  height: 166px;
+  margin-top: 20px;
+}
+.tour-plan {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: 1fr 22px 1fr;
+  gap: 0 3px;
+  border: 1px solid #aebdb0;
+  padding: 3px;
+  background: #e6eadd;
+}
+.tour-room {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7px 9px;
+  color: #33483c;
+  border: 1px solid #aebbaa;
+  background: #f8f9ee;
+  position: relative;
+}
+.tour-room:after {
+  content: "";
+  position: absolute;
+  width: 13px;
+  height: 3px;
+  background: #e6eadd;
+  left: 9px;
+  bottom: -2px;
+  border-top: 1px dotted #708773;
+}
+.tour-room:nth-child(n + 5):after {
+  top: -2px;
+  bottom: auto;
+  border-top: 0;
+  border-bottom: 1px dotted #708773;
+}
+.tour-room > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+}
+.tour-room span {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tour-room svg {
+  opacity: 0.72;
+}
+.tour-room small {
+  font-size: 10px;
+}
+.tour-room[data-state="Arrival"] {
+  background: #235c4b;
+  color: #f8fff5;
+  border-color: #235c4b;
+}
+.tour-room[data-state="Cleaning"] {
+  background: #ece1ca;
+}
+.tour-room[data-state="Ready"] {
+  background: #dbe9d8;
+}
+.tour-corridor {
+  grid-column: 1/-1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 9px;
+  color: #506757;
+  letter-spacing: 0.035em;
+}
+.tour-corridor span {
+  width: 15%;
+  height: 1px;
+  background: repeating-linear-gradient(to right, #95aa99 0 4px, transparent 4px 8px);
+}
+.tour-desk-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #dde2d7;
+  padding-top: 16px;
+  margin-top: 18px;
+  min-height: 52px;
+}
+.tour-note-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #e5ecde;
+  color: #346451;
+}
+.tour-desk-note strong,
+.tour-node strong,
+.tour-timeline strong {
+  display: block;
+  font-size: 13px;
+  color: #263e32;
+  font-weight: 600;
+}
+.tour-desk-note small,
+.tour-node small,
+.tour-timeline small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #58685c;
+}
+.tour-channel {
+  background-color: #edf2e8;
+  background-image: radial-gradient(#b5c2ad 0.8px, transparent 0.8px);
+  background-size: 12px 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  border: 1px solid #d2dccd;
+}
+.tour-node {
+  text-align: center;
+  position: relative;
+}
+.tour-node > span {
+  position: relative;
+  z-index: 1;
+  width: 45px;
+  height: 45px;
+  border: 1px solid #b1c1ac;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 7px;
+  background: #fcfdf6;
+  color: #325848;
+}
+.tour-node:nth-child(2) > span {
+  background: #285b47;
+  color: #f6f6ec;
+}
+.tour-node:not(:last-child):after {
+  content: "";
+  position: absolute;
+  left: calc(50% + 22px);
+  width: calc(100% - 44px);
+  top: 22px;
+  border-top: 1px dashed #719380;
+}
+.tour-timeline {
+  list-style: none;
+  padding: 0;
+  display: grid;
+}
+.tour-timeline li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #dce0d5;
+}
+.tour-timeline li:last-child {
+  border: 0;
+}
+.tour-step-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: #365f49;
+  background: #e3ecdd;
+}
+.tour-timeline li:last-child .tour-step-icon {
+  background: #eee3cd;
+  color: #795e36;
+}
+.tour-timeline time {
+  margin-left: auto;
+  color: #627265;
+  font-size: 11px;
+}
+
+.tour-closing {
+  overflow: hidden;
+  color: #fbf5e6;
+  background: #14382f;
+}
+.tour-closing > .tour-container {
+  position: relative;
+  padding: clamp(62px, 8vw, 130px) 0;
+}
+.tour-end-copy {
+  position: relative;
+  z-index: 1;
+}
+.tour-end-copy h2 {
+  font-size: clamp(48px, 6.4vw, 104px);
+}
+.tour-end-copy em {
+  color: #e2ca96;
+}
+.tour-end-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 26px;
+  align-items: center;
+  margin-top: 28px;
+}
+.tour-end-links a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 16px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.tour-end-links a:first-child {
+  background: #f6eddb;
+  color: #173d31;
+  padding: 10px 17px;
+  border-radius: 5px;
+}
+.tour-end-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.tour-arches {
+  position: absolute;
+  top: 12%;
+  bottom: -28%;
+  right: -4%;
+  width: 51%;
+  pointer-events: none;
+  transform: skewY(-8deg);
+}
+.tour-arches i {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border: 1px solid #bfb6895e;
+  border-radius: 50% 50% 0 0;
+}
+.tour-arches i:nth-child(2) {
+  inset: 6% 7% 0;
+}
+.tour-arches i:nth-child(3) {
+  inset: 12% 14% 0;
+}
+.tour-arches i:nth-child(4) {
+  inset: 18% 21% 0;
+}
+.tour-arches i:nth-child(5) {
+  inset: 24% 28% 0;
+}
+.tour-arches i:nth-child(6) {
+  inset: 30% 35% 0;
+}
+.tour-tabs button:focus-visible,
+.tour-screen:focus-visible,
+.tour-end-links a:focus-visible {
+  outline: 3px solid #b88537;
+  outline-offset: 2px;
+}
+@media (min-width: 960px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+  .tour-scroll-stage {
+    position: relative;
+    height: calc(430px + 80vh);
+  }
+  .tour-frame {
+    position: sticky;
+    top: max(76px, calc(50vh - 202px));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tour-copy,
+  .tour-screen:not([hidden]) {
+    animation: tour-enter 220ms ease-out;
+  }
+  @keyframes tour-enter {
+    from {
+      opacity: 0.65;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (max-width: 959px) {
+  .tour-frame {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    align-items: stretch;
+  }
+  .tour-index {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .tour-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tour-tabs button {
+    min-height: 48px;
+    justify-content: center;
+  }
+  .tour-tabs button svg:last-child {
+    display: none;
+  }
+  .tour-copy {
+    padding-top: 18px;
+  }
+  .tour-copy p {
+    max-width: 58ch;
+  }
+  .tour-arches {
+    right: -22%;
+    opacity: 0.6;
+  }
+}
+@media (max-width: 540px) {
+  .tour-tabs button {
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .tour-screen {
+    min-height: 370px;
+  }
+  .tour-room {
+    padding: 5px;
+  }
+  .tour-room svg {
+    width: 12px;
+  }
+  .tour-room small,
+  .tour-node small {
+    font-size: 9px;
+  }
+  .tour-node strong {
+    font-size: 11px;
+  }
+  .tour-arches {
+    right: -20%;
+    width: 46%;
+    opacity: 0.4;
+  }
+}
+
+
+/* New Tour Chapters: Demand Radar & Setup Screen */
+.tour-demand-grid {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+.tour-demand-card {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--tour-rule);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.tour-demand-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.tour-demand-header strong {
+  font-size: 13px;
+  color: #17382d;
+}
+.tour-badge-pill {
+  font: 10px ui-monospace, monospace;
+  background: rgba(16, 185, 129, 0.15);
+  color: #047857;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.tour-demand-card small {
+  display: block;
+  font-size: 11px;
+  color: #5c7067;
+  margin-bottom: 8px;
+}
+.tour-demand-lift {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  padding-top: 6px;
+}
+.tour-demand-lift span {
+  color: #647b71;
+}
+.tour-demand-lift strong {
+  color: #059669;
+}
+
+.tour-setup-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0;
+}
+.tour-setup-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid var(--tour-rule);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+.tour-setup-chip span {
+  font-weight: 500;
+  color: #14352a;
+}
+.tour-setup-chip small {
+  font: 10px ui-monospace, monospace;
+  color: #059669;
+  background: #ecfdf5;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.tour-link-primary {
+  background: #193e32 !important;
+  color: #fffaf0 !important;
+  border-color: #193e32 !important;
+}
+.tour-link-primary:hover {
+  background: #255545 !important;
+}
+
+
+/* --- EXPANDED SMART ROOM QR ROLE MATRIX --- */
+.tour-qr-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 10px;
+}
+.tour-qr-role-btn {
+  padding: 6px 11px;
+  border-radius: 20px;
+  border: 1px solid var(--tour-rule);
+  background: #ffffff;
+  color: #324a40;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.tour-qr-role-btn--active {
+  background: #163e34;
+  color: #fbf6e5;
+  border-color: #163e34;
+}
+.tour-qr-role-card {
+  background: #ffffff;
+  border: 1px solid var(--tour-rule);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.tour-qr-role-card strong {
+  display: block;
+  font-size: 13px;
+  color: #133c30;
+  margin-bottom: 6px;
+}
+.tour-qr-role-card ul {
+  margin: 0;
+  padding-left: 16px;
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: #4b5d55;
+}
+.tour-qr-pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font: 600 10px ui-monospace, monospace;
+  color: #245548;
+  margin-bottom: 12px;
+}
+.tour-qr-pipeline span {
+  background: #e4e9de;
+  padding: 4px 8px;
+  border-radius: 4px;
+}

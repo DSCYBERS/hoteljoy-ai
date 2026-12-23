@@ -9,7 +9,10 @@ export const getHotelSettings = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("hotel_settings").select("*").eq("singleton", true).maybeSingle();
-    if (error) throw error;
+    if (error) {
+      if (error.code === "PGRST205") return null;
+      throw error;
+    }
     return data;
   });
 
@@ -48,7 +51,10 @@ export const listServices = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("service_catalog").select("*").order("category").order("name");
-    if (error) throw error;
+    if (error) {
+      if (error.code === "PGRST205") return [];
+      throw error;
+    }
     return data ?? [];
   });
 
@@ -295,7 +301,10 @@ export const listInvoices = createServerFn({ method: "GET" })
     if (data.to) q = q.lte("issued_at", data.to);
     if (data.q) q = q.or(`invoice_number.ilike.%${data.q}%,bill_to_name.ilike.%${data.q}%,bill_to_gstin.ilike.%${data.q}%`);
     const { data: rows, error } = await q;
-    if (error) throw error;
+    if (error) {
+      if (error.code === "PGRST205") return [];
+      throw error;
+    }
     return rows ?? [];
   });
 

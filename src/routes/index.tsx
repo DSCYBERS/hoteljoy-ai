@@ -1,41 +1,53 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useState } from "react";
-import { Building2, Users, CalendarCheck, ShieldCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
-
-// The 3D hero scene is browser-only: the lazy import below only executes on the
-// client (the mounted gate never renders it during SSR), so the R3F/Three
-// modules never enter the server graph.
-const HeroScene = lazy(() => import("@/components/hero/hero-scene"));
-
-function HeroCanvas() {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  if (!mounted) return null;
-  return (
-    <Suspense fallback={null}>
-      <HeroScene />
-    </Suspense>
-  );
-}
+import { ArrowRight, ArrowUpRight, Compass, Layers3, MousePointer2 } from "lucide-react";
+import { HotelMark } from "@/components/hotel-mark";
+import { Arrival } from "@/components/marketing/arrival";
+import { GuestJourneyChapter } from "@/components/marketing/guest-journey-chapter";
+import { InteractiveSandbox } from "@/components/marketing/interactive-sandbox";
+import { DemandShowcase } from "@/components/marketing/demand-showcase";
+import { SetupShowcase } from "@/components/marketing/setup-showcase";
+import { Architecture } from "@/components/marketing/architecture";
+import ProductTour, { TourClosing } from "@/components/marketing/product-tour";
+import { FEATURE_PAGES, PROPERTY_SOLUTIONS } from "@/lib/marketing/feature-registry";
+import "@/components/marketing/experience.css";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "AI Hotel OS — The calm operating system for modern hotels" },
+      { title: "AI Hotel OS — Smart Guest Experience, AI Demand Radar & Hotel PMS" },
       {
         name: "description",
         content:
-          "Run rooms, guests, reservations, billing and OTA channels from one beautifully designed hotel operating system, with role-based access and audit logs built in.",
+          "One operating system. Every hotel. Every guest. Every moment. Connect Smart Room QR portals, QR food ordering & KDS, AI concierge, guest messaging, encrypted Wi-Fi, white-label setup, and Demand Radar 3.0.",
       },
-      { property: "og:title", content: "AI Hotel OS — The calm operating system for modern hotels" },
+      {
+        name: "keywords",
+        content:
+          "AI hotel management software, hotel QR code room service, digital guest concierge, hotel guest experience platform, QR-based hotel food ordering, hotel guest messaging software, white-label hotel operating system, AI-powered hospitality management",
+      },
+      { property: "og:title", content: "AI Hotel OS — Smart Guest Experience 360 & Hospitality OS" },
       {
         property: "og:description",
         content:
-          "Manage your team, rooms, guests and reservations from one thoughtfully designed workspace. Role-based access and audit logs, baked in.",
+          "From autonomous demand intelligence to seamless in-room experiences, AI Hotel OS connects your entire property through one intelligent hospitality operating system.",
       },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: "/media/arrival.webp" },
+    ],
+    links: [{ rel: "canonical", href: "https://aihotelos.dscyber.in/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          name: "AI Hotel OS",
+          applicationCategory: "BusinessApplication",
+          operatingSystem: "Cloud Web",
+          url: "https://aihotelos.dscyber.in/",
+          description:
+            "Unified hospitality operating system combining Smart Room QR guest concierge, kitchen KDS & billing folio sync, PMS operations, white-label onboarding, and Demand Radar 3.0.",
+        }),
+      },
     ],
   }),
   component: Landing,
@@ -43,66 +55,172 @@ export const Route = createFileRoute("/")({
 
 function Landing() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border/60">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-2">
-            <div className="grid h-9 w-9 place-items-center rounded-lg bg-primary text-primary-foreground">
-              <Building2 className="h-5 w-5" />
-            </div>
-            <span className="font-display text-lg font-semibold">AI Hotel OS</span>
-          </div>
-          <div className="flex gap-2">
-            <Button asChild variant="ghost"><Link to="/book">Book a room</Link></Button>
-            <Button asChild variant="ghost"><Link to="/auth">Sign in</Link></Button>
-            <Button asChild><Link to="/auth">Get started</Link></Button>
-          </div>
-        </div>
-      </header>
-
+    <div className="hotel-experience">
+      <a className="experience-skip" href="#guest-journey">
+        Skip to Smart Guest Experience 360
+      </a>
       <main>
-        <section className="relative overflow-hidden">
-          <div className="absolute inset-0" aria-hidden>
-            <HeroCanvas />
-          </div>
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background via-background/40 to-background/10" aria-hidden />
-          <div className="relative mx-auto max-w-6xl px-6 pb-28 pt-20 md:pt-28">
-            <div className="glass-panel mx-auto max-w-3xl rounded-2xl p-8 text-center md:p-12">
-              <p className="mb-4 inline-block rounded-full border border-border/60 bg-secondary/70 px-3 py-1 text-xs font-medium text-secondary-foreground">
-                Built for owners, managers, front desk, housekeeping, F&B, accounting & maintenance
-              </p>
-              <h1 className="text-4xl font-bold leading-tight md:text-6xl">
-                The calm operating system for modern hotels.
-              </h1>
-              <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-                Manage your team, rooms, guests and reservations from one thoughtfully designed workspace. Role-based access and audit logs, baked in.
-              </p>
-              <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <Button asChild size="lg"><Link to="/auth">Open the dashboard</Link></Button>
-                <Button asChild size="lg" variant="outline"><Link to="/book">Book direct</Link></Button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="mx-auto grid max-w-6xl gap-6 px-6 pb-24 md:grid-cols-3">
-          {[
-            { icon: Users, title: "Staff & roles", body: "8 built-in roles from Super Admin to Maintenance, with granular permissions." },
-            { icon: CalendarCheck, title: "Reservations", body: "Track bookings across your rooms with clear statuses." },
-            { icon: ShieldCheck, title: "Audit logs", body: "Every sensitive action is logged and searchable." },
-          ].map(({ icon: Icon, title, body }) => (
-            <div key={title} className="glass-panel rounded-xl p-6">
-              <div className="mb-3 inline-flex rounded-lg bg-secondary p-2 text-primary"><Icon className="h-5 w-5" /></div>
-              <h3 className="font-display text-lg font-semibold">{title}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{body}</p>
-            </div>
-          ))}
-        </section>
+        <Arrival />
+        <GuestJourneyChapter />
+        <InteractiveSandbox />
+        <DemandShowcase />
+        <ProductTour />
+        <BespokeDesign />
+        <FeatureDirectoryBand />
+        <SolutionsShowcaseBand />
+        <SetupShowcase />
+        <Architecture />
+        <TourClosing />
       </main>
-
-      <footer className="border-t py-8 text-center text-sm text-muted-foreground">
-        © {new Date().getFullYear()} AI Hotel OS
+      <footer className="experience-footer">
+        <a className="hotel-wordmark" href="#arrival" aria-label="AI Hotel OS, back to top">
+          <HotelMark />
+          <span>
+            AI Hotel <strong>OS</strong>
+          </span>
+        </a>
+        <nav aria-label="Footer navigation" className="experience-footer-nav">
+          <Link to="/features">All features</Link>
+          <Link to="/features/$slug" params={{ slug: "smart-room-qr" }}>Smart Room QR</Link>
+          <Link to="/sandbox">Live sandbox</Link>
+          <Link to="/about">Why us &amp; 7 Pillars</Link>
+          <a href="#platform">Platform tour</a>
+          <a href="#demand-radar">Demand radar 3.0</a>
+          <Link to="/setup">Hotel setup center</Link>
+          <Link to="/guest">Guest portal</Link>
+          <Link to="/book">Book a room</Link>
+          <Link to="/auth">
+            Staff sign in <ArrowUpRight size={14} />
+          </Link>
+        </nav>
       </footer>
     </div>
+  );
+}
+
+function BespokeDesign() {
+  const principles = [
+    {
+      icon: Compass,
+      label: "Built around your operation",
+      text: "Every screen follows the way your property actually works — from front desk rhythm and Smart Room QR concierges to revenue decisions.",
+    },
+    {
+      icon: MousePointer2,
+      label: "Calm for every role",
+      text: "Clear actions, automatic department routing and live kitchen/housekeeping sync help teams move faster without losing control.",
+    },
+    {
+      icon: Layers3,
+      label: "Ready to grow with you",
+      text: "A flexible interface for one boutique hotel today, a multi-property or white-label reseller fleet tomorrow.",
+    },
+  ];
+
+  return (
+    <section className="bespoke-design" id="design" aria-labelledby="bespoke-design-title">
+      <div className="bespoke-design-container">
+        <div className="bespoke-design-heading">
+          <div className="experience-kicker"><span /> Bespoke UX/UI Design</div>
+          <h2 id="bespoke-design-title">A better system<br /><em>feels made for you.</em></h2>
+          <p>AI Hotel OS brings enterprise-grade capability into an interface that feels intentional, focused and unmistakably yours.</p>
+        </div>
+        <div className="bespoke-design-grid">
+          {principles.map(({ icon: Icon, label, text }, index) => (
+            <article className="bespoke-design-card" key={label}>
+              <div className="bespoke-design-index">0{index + 1}</div>
+              <Icon className="bespoke-design-icon" size={22} strokeWidth={1.5} />
+              <h3>{label}</h3>
+              <p>{text}</p>
+            </article>
+          ))}
+        </div>
+        <Link className="bespoke-design-link" to="/features">Explore all 8 modules <ArrowUpRight size={16} /></Link>
+      </div>
+    </section>
+  );
+}
+
+function FeatureDirectoryBand() {
+  return (
+    <section className="features-hub-section" id="capabilities" aria-labelledby="capabilities-title">
+      <div className="about-container">
+        <div className="about-section-header">
+          <p className="experience-kicker">
+            <span /> Smart Guest Experience 360 &amp; Platform Suite
+          </p>
+          <h2 id="capabilities-title">
+            Eight connected modules.
+            <br />
+            <em>Every capability verified in code.</em>
+          </h2>
+        </div>
+
+        <div className="features-hub-grid">
+          {FEATURE_PAGES.map((feat, idx) => (
+            <Link
+              key={feat.slug}
+              to="/features/$slug"
+              params={{ slug: feat.slug }}
+              className="feature-hub-card"
+            >
+              <div className="feature-hub-top">
+                <span className="feature-hub-num">0{idx + 1}</span>
+                <small>{feat.kicker}</small>
+              </div>
+              <h3>{feat.name}</h3>
+              <p>{feat.tagline}</p>
+              <span>
+                Explore module <ArrowRight size={14} />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SolutionsShowcaseBand() {
+  return (
+    <section className="solutions-band" id="solutions" aria-labelledby="solutions-title">
+      <div className="about-container">
+        <div className="about-section-header">
+          <p className="experience-kicker">
+            <span /> Hospitality Business Solutions
+          </p>
+          <h2 id="solutions-title">
+            Tailored to every property model
+            <br />
+            <em>on one shared infrastructure.</em>
+          </h2>
+        </div>
+
+        <div className="solutions-grid">
+          {PROPERTY_SOLUTIONS.map((sol) => (
+            <article key={sol.id} className="solution-card">
+              <div className="solution-card-head">
+                <small>{sol.roomRange}</small>
+                <h3>{sol.segment}</h3>
+              </div>
+              <p className="solution-headline">{sol.headline}</p>
+              <p className="solution-challenge">{sol.challenge}</p>
+              <ul className="solution-list">
+                {sol.configurationHighlights.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <div className="solution-links">
+                {sol.recommendedModules.map((m) => (
+                  <Link key={m.to} to={m.to as any}>
+                    {m.label} <ArrowRight size={12} />
+                  </Link>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

@@ -5,6 +5,7 @@ AI Hotel OS — an enterprise AI-native hotel management & CRM platform that uni
 ## Features
 
 - **PMS Core**: reservations, rooms, guests, check-in/out, folio, night audit
+- **Smart Room QR & Digital Guest Concierge**: per-room cryptographic QR codes (`/r/$qrToken`), stay-verified Wi-Fi reveal & `WIFI:` QR, live in-room dining menu & kitchen queue (`/fnb/menu`), curated nearby places with verified distances (`/settings/concierge`), automatic department service dispatch, multilingual Gemini AI concierge + human takeover inbox (`/concierge/inbox`), and express digital checkout
 - **CRM & Marketing** (Phase 2): guest segments, marketing campaigns, loyalty program, communications
 - **OTA Channel Manager**: live connectors, manual booking import (JSON/CSV)
 - **AI Agents**: revenue manager, OTA manager, concierge, housekeeping, maintenance, marketing, night auditor

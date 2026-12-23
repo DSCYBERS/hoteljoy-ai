@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+node_modules
+.output
+.vercel
+dist
+coverage
+logs
+*.log
+backup
+postgres_data
+prometheus_data
+caddy_data
+caddy_config

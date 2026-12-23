@@ -9,59 +9,133 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as BookRouteImport } from './routes/book'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ApiChatRouteImport } from './routes/api/chat'
-import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
-import { Route as AuthenticatedRoomsRouteImport } from './routes/_authenticated/rooms'
-import { Route as AuthenticatedRevenueRouteImport } from './routes/_authenticated/revenue'
-import { Route as AuthenticatedReservationsRouteImport } from './routes/_authenticated/reservations'
-import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
-import { Route as AuthenticatedMarketRouteImport } from './routes/_authenticated/market'
-import { Route as AuthenticatedMaintenanceRouteImport } from './routes/_authenticated/maintenance'
-import { Route as AuthenticatedHousekeepingRouteImport } from './routes/_authenticated/housekeeping'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedAuditLogsRouteImport } from './routes/_authenticated/audit-logs'
-import { Route as AuthenticatedAssetsRouteImport } from './routes/_authenticated/assets'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BookRouteImport } from './routes/book'
+import { Route as GuestRouteImport } from './routes/guest'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SandboxRouteImport } from './routes/sandbox'
+import { Route as SetupRouteImport } from './routes/setup'
+import { Route as StaffRouteImport } from './routes/staff'
 import { Route as AuthenticatedAiManagerRouteImport } from './routes/_authenticated/ai-manager'
-import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authenticated/staff.index'
-import { Route as AuthenticatedOtaIndexRouteImport } from './routes/_authenticated/ota.index'
-import { Route as AuthenticatedGuestsIndexRouteImport } from './routes/_authenticated/guests.index'
-import { Route as ApiPaymentsWebhookRouteImport } from './routes/api/payments.webhook'
-import { Route as AuthenticatedStaffRolesRouteImport } from './routes/_authenticated/staff.roles'
-import { Route as AuthenticatedSettingsPaymentGatewayRouteImport } from './routes/_authenticated/settings/payment-gateway'
-import { Route as AuthenticatedSettingsGstRouteImport } from './routes/_authenticated/settings.gst'
-import { Route as AuthenticatedOtaRatesRouteImport } from './routes/_authenticated/ota.rates'
-import { Route as AuthenticatedOtaMarketplaceRouteImport } from './routes/_authenticated/ota.marketplace'
-import { Route as AuthenticatedOtaInventoryRouteImport } from './routes/_authenticated/ota.inventory'
-import { Route as AuthenticatedOtaImportRouteImport } from './routes/_authenticated/ota/import'
-import { Route as AuthenticatedOtaConnectRouteImport } from './routes/_authenticated/ota.connect'
-import { Route as AuthenticatedOtaAnalyticsRouteImport } from './routes/_authenticated/ota.analytics'
-import { Route as AuthenticatedGuestsIdRouteImport } from './routes/_authenticated/guests.$id'
-import { Route as AuthenticatedDashboardCorporateRouteImport } from './routes/_authenticated/dashboard.corporate'
-import { Route as AuthenticatedCrmSegmentsRouteImport } from './routes/_authenticated/crm/segments'
-import { Route as AuthenticatedCrmLoyaltyRouteImport } from './routes/_authenticated/crm/loyalty'
-import { Route as AuthenticatedCrmCommunicationsRouteImport } from './routes/_authenticated/crm/communications'
-import { Route as AuthenticatedCrmCampaignsRouteImport } from './routes/_authenticated/crm/campaigns'
-import { Route as AuthenticatedCorporateCompaniesRouteImport } from './routes/_authenticated/corporate.companies'
+import { Route as AuthenticatedAssetsRouteImport } from './routes/_authenticated/assets'
+import { Route as AuthenticatedAuditLogsRouteImport } from './routes/_authenticated/audit-logs'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedExecutiveRouteImport } from './routes/_authenticated/executive'
+import { Route as AuthenticatedHousekeepingRouteImport } from './routes/_authenticated/housekeeping'
+import { Route as AuthenticatedMaintenanceRouteImport } from './routes/_authenticated/maintenance'
+import { Route as AuthenticatedMarketRouteImport } from './routes/_authenticated/market'
+import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
+import { Route as AuthenticatedReservationsRouteImport } from './routes/_authenticated/reservations'
+import { Route as AuthenticatedRevenueRouteImport } from './routes/_authenticated/revenue'
+import { Route as AuthenticatedRoomsRouteImport } from './routes/_authenticated/rooms'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as FeaturesIndexRouteImport } from './routes/features.index'
+import { Route as FeaturesSlugRouteImport } from './routes/features.$slug'
+import { Route as GuestV2RouteImport } from './routes/guest.v2'
+import { Route as RQrTokenRouteImport } from './routes/r.$qrToken'
+import { Route as AuthenticatedAiStudioRouteImport } from './routes/_authenticated/ai.studio'
 import { Route as AuthenticatedBillingInvoicesRouteImport } from './routes/_authenticated/billing.invoices'
-import { Route as ApiPublicHooksOtaSyncRouteImport } from './routes/api/public/hooks/ota-sync'
-import { Route as ApiPublicHooksOtaBookingRouteImport } from './routes/api/public/hooks/ota-booking'
-import { Route as AuthenticatedCorporateCompaniesIdRouteImport } from './routes/_authenticated/corporate.companies.$id'
+import { Route as AuthenticatedConciergeInboxRouteImport } from './routes/_authenticated/concierge.inbox'
+import { Route as AuthenticatedCorporateCompaniesRouteImport } from './routes/_authenticated/corporate.companies'
+import { Route as AuthenticatedCorporateKpisRouteImport } from './routes/_authenticated/corporate.kpis'
+import { Route as AuthenticatedCrmCampaignsRouteImport } from './routes/_authenticated/crm/campaigns'
+import { Route as AuthenticatedCrmCommunicationsRouteImport } from './routes/_authenticated/crm/communications'
+import { Route as AuthenticatedCrmLoyaltyRouteImport } from './routes/_authenticated/crm/loyalty'
+import { Route as AuthenticatedCrmSegmentsRouteImport } from './routes/_authenticated/crm/segments'
+import { Route as AuthenticatedDashboardAiAgentsRouteImport } from './routes/_authenticated/dashboard.ai-agents'
+import { Route as AuthenticatedDashboardAppsRouteImport } from './routes/_authenticated/dashboard.apps'
+import { Route as AuthenticatedDashboardCorporateRouteImport } from './routes/_authenticated/dashboard.corporate'
+import { Route as AuthenticatedDashboardDemandRouteImport } from './routes/_authenticated/dashboard.demand'
+import { Route as AuthenticatedDashboardFinanceRouteImport } from './routes/_authenticated/dashboard.finance'
+import { Route as AuthenticatedDashboardFinanceV2RouteImport } from './routes/_authenticated/dashboard.finance-v2'
+import { Route as AuthenticatedDashboardFleetEdgeRouteImport } from './routes/_authenticated/dashboard.fleet-edge'
+import { Route as AuthenticatedDashboardFleetEdgeV2RouteImport } from './routes/_authenticated/dashboard.fleet-edge-v2'
+import { Route as AuthenticatedDashboardGuestExperienceRouteImport } from './routes/_authenticated/dashboard.guest-experience'
+import { Route as AuthenticatedDashboardGuestExperienceV2RouteImport } from './routes/_authenticated/dashboard.guest-experience-v2'
+import { Route as AuthenticatedDashboardInfrastructureRouteImport } from './routes/_authenticated/dashboard.infrastructure'
+import { Route as AuthenticatedDashboardIntelligenceRouteImport } from './routes/_authenticated/dashboard.intelligence'
+import { Route as AuthenticatedDashboardIntelligenceV2RouteImport } from './routes/_authenticated/dashboard.intelligence-v2'
+import { Route as AuthenticatedDashboardLaunchRouteImport } from './routes/_authenticated/dashboard.launch'
+import { Route as AuthenticatedDashboardLaunchV2RouteImport } from './routes/_authenticated/dashboard.launch-v2'
+import { Route as AuthenticatedDashboardMarketplaceRouteImport } from './routes/_authenticated/dashboard.marketplace'
+import { Route as AuthenticatedDashboardMarketplaceV4RouteImport } from './routes/_authenticated/dashboard.marketplace-v4'
+import { Route as AuthenticatedDashboardOperationsRouteImport } from './routes/_authenticated/dashboard.operations'
+import { Route as AuthenticatedDashboardRevenueRouteImport } from './routes/_authenticated/dashboard.revenue'
+import { Route as AuthenticatedDashboardSaasRouteImport } from './routes/_authenticated/dashboard.saas'
+import { Route as AuthenticatedDashboardWorkforceRouteImport } from './routes/_authenticated/dashboard.workforce'
+import { Route as AuthenticatedDevelopersPortalRouteImport } from './routes/_authenticated/developers.portal'
+import { Route as AuthenticatedDevelopmentOverviewRouteImport } from './routes/_authenticated/development.overview'
+import { Route as AuthenticatedDevelopmentPreopeningRouteImport } from './routes/_authenticated/development.preopening'
+import { Route as AuthenticatedDevelopmentQualityRouteImport } from './routes/_authenticated/development.quality'
+import { Route as AuthenticatedDevelopmentScheduleRouteImport } from './routes/_authenticated/development.schedule'
+import { Route as AuthenticatedDistributionOverbookingsRouteImport } from './routes/_authenticated/distribution.overbookings'
+import { Route as AuthenticatedFnbMenuRouteImport } from './routes/_authenticated/fnb.menu'
+import { Route as AuthenticatedGuestsIndexRouteImport } from './routes/_authenticated/guests.index'
+import { Route as AuthenticatedGuestsIdRouteImport } from './routes/_authenticated/guests.$id'
+import { Route as AuthenticatedNetworkCoordinationRouteImport } from './routes/_authenticated/network.coordination'
+import { Route as AuthenticatedNetworkDecisionsRouteImport } from './routes/_authenticated/network.decisions'
+import { Route as AuthenticatedNetworkIntelligenceRouteImport } from './routes/_authenticated/network.intelligence'
+import { Route as AuthenticatedNetworkOverviewRouteImport } from './routes/_authenticated/network.overview'
+import { Route as AuthenticatedOperationsCommandRouteImport } from './routes/_authenticated/operations.command'
+import { Route as AuthenticatedOtaIndexRouteImport } from './routes/_authenticated/ota.index'
+import { Route as AuthenticatedOtaAnalyticsRouteImport } from './routes/_authenticated/ota.analytics'
+import { Route as AuthenticatedOtaConnectRouteImport } from './routes/_authenticated/ota.connect'
+import { Route as AuthenticatedOtaImportRouteImport } from './routes/_authenticated/ota/import'
+import { Route as AuthenticatedOtaInventoryRouteImport } from './routes/_authenticated/ota.inventory'
+import { Route as AuthenticatedOtaMarketplaceRouteImport } from './routes/_authenticated/ota.marketplace'
+import { Route as AuthenticatedOtaRatesRouteImport } from './routes/_authenticated/ota.rates'
+import { Route as AuthenticatedPlatformAssuranceRouteImport } from './routes/_authenticated/platform.assurance'
+import { Route as AuthenticatedPlatformCommercialRouteImport } from './routes/_authenticated/platform.commercial'
+import { Route as AuthenticatedPlatformIntelligenceRouteImport } from './routes/_authenticated/platform.intelligence'
+import { Route as AuthenticatedPlatformMarketplaceRouteImport } from './routes/_authenticated/platform.marketplace'
+import { Route as AuthenticatedPlatformOperationsRouteImport } from './routes/_authenticated/platform.operations'
+import { Route as AuthenticatedPlatformOperationsV2RouteImport } from './routes/_authenticated/platform.operations-v2'
+import { Route as AuthenticatedPlatformSupportRouteImport } from './routes/_authenticated/platform.support'
+import { Route as AuthenticatedPlatformTrustPortalRouteImport } from './routes/_authenticated/platform.trust-portal'
+import { Route as AuthenticatedRevenueCommandRouteImport } from './routes/_authenticated/revenue.command'
+import { Route as AuthenticatedSaasTenantsRouteImport } from './routes/_authenticated/saas.tenants'
+import { Route as AuthenticatedSaasWhiteLabelRouteImport } from './routes/_authenticated/saas.white-label'
+import { Route as AuthenticatedSettingsConciergeRouteImport } from './routes/_authenticated/settings.concierge'
+import { Route as AuthenticatedSettingsGstRouteImport } from './routes/_authenticated/settings.gst'
+import { Route as AuthenticatedSettingsPaymentGatewayRouteImport } from './routes/_authenticated/settings/payment-gateway'
+import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authenticated/staff.index'
+import { Route as AuthenticatedStaffRolesRouteImport } from './routes/_authenticated/staff.roles'
+import { Route as AuthenticatedStrategyDealsRouteImport } from './routes/_authenticated/strategy.deals'
+import { Route as AuthenticatedStrategyGovernanceRouteImport } from './routes/_authenticated/strategy.governance'
+import { Route as AuthenticatedStrategyOverviewRouteImport } from './routes/_authenticated/strategy.overview'
+import { Route as AuthenticatedStrategyUnderwritingRouteImport } from './routes/_authenticated/strategy.underwriting'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiCronWeeklyBackupRouteImport } from './routes/api/cron/weekly-backup'
+import { Route as ApiPaymentsWebhookRouteImport } from './routes/api/payments.webhook'
+import { Route as ApiRoomQrActionRouteImport } from './routes/api/room-qr.$action'
 import { Route as AuthenticatedBillingInvoicesIdRouteImport } from './routes/_authenticated/billing.invoices.$id'
+import { Route as AuthenticatedCorporateCompaniesIdRouteImport } from './routes/_authenticated/corporate.companies.$id'
+import { Route as AuthenticatedDashboardRevenueApprovalsRouteImport } from './routes/_authenticated/dashboard.revenue.approvals'
+import { Route as AuthenticatedDashboardRevenueForecastingRouteImport } from './routes/_authenticated/dashboard.revenue.forecasting'
+import { Route as AuthenticatedDashboardRevenueSimulatorRouteImport } from './routes/_authenticated/dashboard.revenue.simulator'
+import { Route as AuthenticatedPlatformAiControlRouteImport } from './routes/_authenticated/platform.ai.control'
+import { Route as AuthenticatedPlatformCommercialPartnersRouteImport } from './routes/_authenticated/platform.commercial.partners'
+import { Route as ApiPublicHooksOtaBookingRouteImport } from './routes/api/public/hooks/ota-booking'
+import { Route as ApiPublicHooksOtaSyncRouteImport } from './routes/api/public/hooks/ota-sync'
+import { Route as ApiPublicIcalRoomTypeIdRouteImport } from './routes/api/public/ical.$roomTypeId'
 import { Route as ApiPublicMockChannexSplatRouteImport } from './routes/api/public/mock/channex/$'
 
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BookRoute = BookRouteImport.update({
-  id: '/book',
-  path: '/book',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -69,33 +143,81 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const BookRoute = BookRouteImport.update({
+  id: '/book',
+  path: '/book',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const GuestRoute = GuestRouteImport.update({
+  id: '/guest',
+  path: '/guest',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiChatRoute = ApiChatRouteImport.update({
-  id: '/api/chat',
-  path: '/api/chat',
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
+const SandboxRoute = SandboxRouteImport.update({
+  id: '/sandbox',
+  path: '/sandbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetupRoute = SetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StaffRoute = StaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAiManagerRoute = AuthenticatedAiManagerRouteImport.update({
+  id: '/ai-manager',
+  path: '/ai-manager',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedRoomsRoute = AuthenticatedRoomsRouteImport.update({
-  id: '/rooms',
-  path: '/rooms',
+const AuthenticatedAssetsRoute = AuthenticatedAssetsRouteImport.update({
+  id: '/assets',
+  path: '/assets',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedRevenueRoute = AuthenticatedRevenueRouteImport.update({
-  id: '/revenue',
-  path: '/revenue',
+const AuthenticatedAuditLogsRoute = AuthenticatedAuditLogsRouteImport.update({
+  id: '/audit-logs',
+  path: '/audit-logs',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedExecutiveRoute = AuthenticatedExecutiveRouteImport.update({
+  id: '/executive',
+  path: '/executive',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedHousekeepingRoute =
+  AuthenticatedHousekeepingRouteImport.update({
+    id: '/housekeeping',
+    path: '/housekeeping',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMaintenanceRoute =
+  AuthenticatedMaintenanceRouteImport.update({
+    id: '/maintenance',
+    path: '/maintenance',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMarketRoute = AuthenticatedMarketRouteImport.update({
+  id: '/market',
+  path: '/market',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedReservationsRoute =
@@ -104,151 +226,61 @@ const AuthenticatedReservationsRoute =
     path: '/reservations',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
-  id: '/reports',
-  path: '/reports',
+const AuthenticatedRevenueRoute = AuthenticatedRevenueRouteImport.update({
+  id: '/revenue',
+  path: '/revenue',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedMarketRoute = AuthenticatedMarketRouteImport.update({
-  id: '/market',
-  path: '/market',
+const AuthenticatedRoomsRoute = AuthenticatedRoomsRouteImport.update({
+  id: '/rooms',
+  path: '/rooms',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedMaintenanceRoute =
-  AuthenticatedMaintenanceRouteImport.update({
-    id: '/maintenance',
-    path: '/maintenance',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedHousekeepingRoute =
-  AuthenticatedHousekeepingRouteImport.update({
-    id: '/housekeeping',
-    path: '/housekeeping',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedAuditLogsRoute = AuthenticatedAuditLogsRouteImport.update({
-  id: '/audit-logs',
-  path: '/audit-logs',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAssetsRoute = AuthenticatedAssetsRouteImport.update({
-  id: '/assets',
-  path: '/assets',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAiManagerRoute = AuthenticatedAiManagerRouteImport.update({
-  id: '/ai-manager',
-  path: '/ai-manager',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedStaffIndexRoute = AuthenticatedStaffIndexRouteImport.update({
-  id: '/staff/',
-  path: '/staff/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedOtaIndexRoute = AuthenticatedOtaIndexRouteImport.update({
-  id: '/ota/',
-  path: '/ota/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedGuestsIndexRoute =
-  AuthenticatedGuestsIndexRouteImport.update({
-    id: '/guests/',
-    path: '/guests/',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const ApiPaymentsWebhookRoute = ApiPaymentsWebhookRouteImport.update({
-  id: '/api/payments/webhook',
-  path: '/api/payments/webhook',
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedStaffRolesRoute = AuthenticatedStaffRolesRouteImport.update({
-  id: '/staff/roles',
-  path: '/staff/roles',
+const FeaturesIndexRoute = FeaturesIndexRouteImport.update({
+  id: '/features/',
+  path: '/features/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeaturesSlugRoute = FeaturesSlugRouteImport.update({
+  id: '/features/$slug',
+  path: '/features/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuestV2Route = GuestV2RouteImport.update({
+  id: '/v2',
+  path: '/v2',
+  getParentRoute: () => GuestRoute,
+} as any)
+const RQrTokenRoute = RQrTokenRouteImport.update({
+  id: '/r/$qrToken',
+  path: '/r/$qrToken',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAiStudioRoute = AuthenticatedAiStudioRouteImport.update({
+  id: '/ai/studio',
+  path: '/ai/studio',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedSettingsPaymentGatewayRoute =
-  AuthenticatedSettingsPaymentGatewayRouteImport.update({
-    id: '/payment-gateway',
-    path: '/payment-gateway',
-    getParentRoute: () => AuthenticatedSettingsRoute,
-  } as any)
-const AuthenticatedSettingsGstRoute =
-  AuthenticatedSettingsGstRouteImport.update({
-    id: '/gst',
-    path: '/gst',
-    getParentRoute: () => AuthenticatedSettingsRoute,
-  } as any)
-const AuthenticatedOtaRatesRoute = AuthenticatedOtaRatesRouteImport.update({
-  id: '/ota/rates',
-  path: '/ota/rates',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedOtaMarketplaceRoute =
-  AuthenticatedOtaMarketplaceRouteImport.update({
-    id: '/ota/marketplace',
-    path: '/ota/marketplace',
+const AuthenticatedBillingInvoicesRoute =
+  AuthenticatedBillingInvoicesRouteImport.update({
+    id: '/billing/invoices',
+    path: '/billing/invoices',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedOtaInventoryRoute =
-  AuthenticatedOtaInventoryRouteImport.update({
-    id: '/ota/inventory',
-    path: '/ota/inventory',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedOtaImportRoute = AuthenticatedOtaImportRouteImport.update({
-  id: '/ota/import',
-  path: '/ota/import',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedOtaConnectRoute = AuthenticatedOtaConnectRouteImport.update({
-  id: '/ota/connect',
-  path: '/ota/connect',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedOtaAnalyticsRoute =
-  AuthenticatedOtaAnalyticsRouteImport.update({
-    id: '/ota/analytics',
-    path: '/ota/analytics',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedGuestsIdRoute = AuthenticatedGuestsIdRouteImport.update({
-  id: '/guests/$id',
-  path: '/guests/$id',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedDashboardCorporateRoute =
-  AuthenticatedDashboardCorporateRouteImport.update({
-    id: '/corporate',
-    path: '/corporate',
-    getParentRoute: () => AuthenticatedDashboardRoute,
-  } as any)
-const AuthenticatedCrmSegmentsRoute =
-  AuthenticatedCrmSegmentsRouteImport.update({
-    id: '/crm/segments',
-    path: '/crm/segments',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedCrmLoyaltyRoute = AuthenticatedCrmLoyaltyRouteImport.update({
-  id: '/crm/loyalty',
-  path: '/crm/loyalty',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedCrmCommunicationsRoute =
-  AuthenticatedCrmCommunicationsRouteImport.update({
-    id: '/crm/communications',
-    path: '/crm/communications',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedCrmCampaignsRoute =
-  AuthenticatedCrmCampaignsRouteImport.update({
-    id: '/crm/campaigns',
-    path: '/crm/campaigns',
+const AuthenticatedConciergeInboxRoute =
+  AuthenticatedConciergeInboxRouteImport.update({
+    id: '/concierge/inbox',
+    path: '/concierge/inbox',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedCorporateCompaniesRoute =
@@ -257,22 +289,424 @@ const AuthenticatedCorporateCompaniesRoute =
     path: '/corporate/companies',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedBillingInvoicesRoute =
-  AuthenticatedBillingInvoicesRouteImport.update({
-    id: '/billing/invoices',
-    path: '/billing/invoices',
+const AuthenticatedCorporateKpisRoute =
+  AuthenticatedCorporateKpisRouteImport.update({
+    id: '/corporate/kpis',
+    path: '/corporate/kpis',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const ApiPublicHooksOtaSyncRoute = ApiPublicHooksOtaSyncRouteImport.update({
-  id: '/api/public/hooks/ota-sync',
-  path: '/api/public/hooks/ota-sync',
+const AuthenticatedCrmCampaignsRoute =
+  AuthenticatedCrmCampaignsRouteImport.update({
+    id: '/crm/campaigns',
+    path: '/crm/campaigns',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCrmCommunicationsRoute =
+  AuthenticatedCrmCommunicationsRouteImport.update({
+    id: '/crm/communications',
+    path: '/crm/communications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCrmLoyaltyRoute = AuthenticatedCrmLoyaltyRouteImport.update({
+  id: '/crm/loyalty',
+  path: '/crm/loyalty',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCrmSegmentsRoute =
+  AuthenticatedCrmSegmentsRouteImport.update({
+    id: '/crm/segments',
+    path: '/crm/segments',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardAiAgentsRoute =
+  AuthenticatedDashboardAiAgentsRouteImport.update({
+    id: '/ai-agents',
+    path: '/ai-agents',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardAppsRoute =
+  AuthenticatedDashboardAppsRouteImport.update({
+    id: '/apps',
+    path: '/apps',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardCorporateRoute =
+  AuthenticatedDashboardCorporateRouteImport.update({
+    id: '/corporate',
+    path: '/corporate',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardDemandRoute =
+  AuthenticatedDashboardDemandRouteImport.update({
+    id: '/demand',
+    path: '/demand',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardFinanceRoute =
+  AuthenticatedDashboardFinanceRouteImport.update({
+    id: '/finance',
+    path: '/finance',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardFinanceV2Route =
+  AuthenticatedDashboardFinanceV2RouteImport.update({
+    id: '/finance-v2',
+    path: '/finance-v2',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardFleetEdgeRoute =
+  AuthenticatedDashboardFleetEdgeRouteImport.update({
+    id: '/fleet-edge',
+    path: '/fleet-edge',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardFleetEdgeV2Route =
+  AuthenticatedDashboardFleetEdgeV2RouteImport.update({
+    id: '/fleet-edge-v2',
+    path: '/fleet-edge-v2',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardGuestExperienceRoute =
+  AuthenticatedDashboardGuestExperienceRouteImport.update({
+    id: '/guest-experience',
+    path: '/guest-experience',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardGuestExperienceV2Route =
+  AuthenticatedDashboardGuestExperienceV2RouteImport.update({
+    id: '/guest-experience-v2',
+    path: '/guest-experience-v2',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardInfrastructureRoute =
+  AuthenticatedDashboardInfrastructureRouteImport.update({
+    id: '/infrastructure',
+    path: '/infrastructure',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardIntelligenceRoute =
+  AuthenticatedDashboardIntelligenceRouteImport.update({
+    id: '/intelligence',
+    path: '/intelligence',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardIntelligenceV2Route =
+  AuthenticatedDashboardIntelligenceV2RouteImport.update({
+    id: '/intelligence-v2',
+    path: '/intelligence-v2',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardLaunchRoute =
+  AuthenticatedDashboardLaunchRouteImport.update({
+    id: '/launch',
+    path: '/launch',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardLaunchV2Route =
+  AuthenticatedDashboardLaunchV2RouteImport.update({
+    id: '/launch-v2',
+    path: '/launch-v2',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardMarketplaceRoute =
+  AuthenticatedDashboardMarketplaceRouteImport.update({
+    id: '/marketplace',
+    path: '/marketplace',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardMarketplaceV4Route =
+  AuthenticatedDashboardMarketplaceV4RouteImport.update({
+    id: '/marketplace-v4',
+    path: '/marketplace-v4',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardOperationsRoute =
+  AuthenticatedDashboardOperationsRouteImport.update({
+    id: '/operations',
+    path: '/operations',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardRevenueRoute =
+  AuthenticatedDashboardRevenueRouteImport.update({
+    id: '/revenue',
+    path: '/revenue',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardSaasRoute =
+  AuthenticatedDashboardSaasRouteImport.update({
+    id: '/saas',
+    path: '/saas',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardWorkforceRoute =
+  AuthenticatedDashboardWorkforceRouteImport.update({
+    id: '/workforce',
+    path: '/workforce',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDevelopersPortalRoute =
+  AuthenticatedDevelopersPortalRouteImport.update({
+    id: '/developers/portal',
+    path: '/developers/portal',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDevelopmentOverviewRoute =
+  AuthenticatedDevelopmentOverviewRouteImport.update({
+    id: '/development/overview',
+    path: '/development/overview',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDevelopmentPreopeningRoute =
+  AuthenticatedDevelopmentPreopeningRouteImport.update({
+    id: '/development/preopening',
+    path: '/development/preopening',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDevelopmentQualityRoute =
+  AuthenticatedDevelopmentQualityRouteImport.update({
+    id: '/development/quality',
+    path: '/development/quality',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDevelopmentScheduleRoute =
+  AuthenticatedDevelopmentScheduleRouteImport.update({
+    id: '/development/schedule',
+    path: '/development/schedule',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDistributionOverbookingsRoute =
+  AuthenticatedDistributionOverbookingsRouteImport.update({
+    id: '/distribution/overbookings',
+    path: '/distribution/overbookings',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedFnbMenuRoute = AuthenticatedFnbMenuRouteImport.update({
+  id: '/fnb/menu',
+  path: '/fnb/menu',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedGuestsIndexRoute =
+  AuthenticatedGuestsIndexRouteImport.update({
+    id: '/guests/',
+    path: '/guests/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedGuestsIdRoute = AuthenticatedGuestsIdRouteImport.update({
+  id: '/guests/$id',
+  path: '/guests/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedNetworkCoordinationRoute =
+  AuthenticatedNetworkCoordinationRouteImport.update({
+    id: '/network/coordination',
+    path: '/network/coordination',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedNetworkDecisionsRoute =
+  AuthenticatedNetworkDecisionsRouteImport.update({
+    id: '/network/decisions',
+    path: '/network/decisions',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedNetworkIntelligenceRoute =
+  AuthenticatedNetworkIntelligenceRouteImport.update({
+    id: '/network/intelligence',
+    path: '/network/intelligence',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedNetworkOverviewRoute =
+  AuthenticatedNetworkOverviewRouteImport.update({
+    id: '/network/overview',
+    path: '/network/overview',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOperationsCommandRoute =
+  AuthenticatedOperationsCommandRouteImport.update({
+    id: '/operations/command',
+    path: '/operations/command',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOtaIndexRoute = AuthenticatedOtaIndexRouteImport.update({
+  id: '/ota/',
+  path: '/ota/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedOtaAnalyticsRoute =
+  AuthenticatedOtaAnalyticsRouteImport.update({
+    id: '/ota/analytics',
+    path: '/ota/analytics',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOtaConnectRoute = AuthenticatedOtaConnectRouteImport.update({
+  id: '/ota/connect',
+  path: '/ota/connect',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedOtaImportRoute = AuthenticatedOtaImportRouteImport.update({
+  id: '/ota/import',
+  path: '/ota/import',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedOtaInventoryRoute =
+  AuthenticatedOtaInventoryRouteImport.update({
+    id: '/ota/inventory',
+    path: '/ota/inventory',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOtaMarketplaceRoute =
+  AuthenticatedOtaMarketplaceRouteImport.update({
+    id: '/ota/marketplace',
+    path: '/ota/marketplace',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOtaRatesRoute = AuthenticatedOtaRatesRouteImport.update({
+  id: '/ota/rates',
+  path: '/ota/rates',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPlatformAssuranceRoute =
+  AuthenticatedPlatformAssuranceRouteImport.update({
+    id: '/platform/assurance',
+    path: '/platform/assurance',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPlatformCommercialRoute =
+  AuthenticatedPlatformCommercialRouteImport.update({
+    id: '/platform/commercial',
+    path: '/platform/commercial',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPlatformIntelligenceRoute =
+  AuthenticatedPlatformIntelligenceRouteImport.update({
+    id: '/platform/intelligence',
+    path: '/platform/intelligence',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPlatformMarketplaceRoute =
+  AuthenticatedPlatformMarketplaceRouteImport.update({
+    id: '/platform/marketplace',
+    path: '/platform/marketplace',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPlatformOperationsRoute =
+  AuthenticatedPlatformOperationsRouteImport.update({
+    id: '/platform/operations',
+    path: '/platform/operations',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPlatformOperationsV2Route =
+  AuthenticatedPlatformOperationsV2RouteImport.update({
+    id: '/platform/operations-v2',
+    path: '/platform/operations-v2',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPlatformSupportRoute =
+  AuthenticatedPlatformSupportRouteImport.update({
+    id: '/platform/support',
+    path: '/platform/support',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPlatformTrustPortalRoute =
+  AuthenticatedPlatformTrustPortalRouteImport.update({
+    id: '/platform/trust-portal',
+    path: '/platform/trust-portal',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRevenueCommandRoute =
+  AuthenticatedRevenueCommandRouteImport.update({
+    id: '/command',
+    path: '/command',
+    getParentRoute: () => AuthenticatedRevenueRoute,
+  } as any)
+const AuthenticatedSaasTenantsRoute =
+  AuthenticatedSaasTenantsRouteImport.update({
+    id: '/saas/tenants',
+    path: '/saas/tenants',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSaasWhiteLabelRoute =
+  AuthenticatedSaasWhiteLabelRouteImport.update({
+    id: '/saas/white-label',
+    path: '/saas/white-label',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSettingsConciergeRoute =
+  AuthenticatedSettingsConciergeRouteImport.update({
+    id: '/concierge',
+    path: '/concierge',
+    getParentRoute: () => AuthenticatedSettingsRoute,
+  } as any)
+const AuthenticatedSettingsGstRoute =
+  AuthenticatedSettingsGstRouteImport.update({
+    id: '/gst',
+    path: '/gst',
+    getParentRoute: () => AuthenticatedSettingsRoute,
+  } as any)
+const AuthenticatedSettingsPaymentGatewayRoute =
+  AuthenticatedSettingsPaymentGatewayRouteImport.update({
+    id: '/payment-gateway',
+    path: '/payment-gateway',
+    getParentRoute: () => AuthenticatedSettingsRoute,
+  } as any)
+const AuthenticatedStaffIndexRoute = AuthenticatedStaffIndexRouteImport.update({
+  id: '/staff/',
+  path: '/staff/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedStaffRolesRoute = AuthenticatedStaffRolesRouteImport.update({
+  id: '/staff/roles',
+  path: '/staff/roles',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedStrategyDealsRoute =
+  AuthenticatedStrategyDealsRouteImport.update({
+    id: '/strategy/deals',
+    path: '/strategy/deals',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedStrategyGovernanceRoute =
+  AuthenticatedStrategyGovernanceRouteImport.update({
+    id: '/strategy/governance',
+    path: '/strategy/governance',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedStrategyOverviewRoute =
+  AuthenticatedStrategyOverviewRouteImport.update({
+    id: '/strategy/overview',
+    path: '/strategy/overview',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedStrategyUnderwritingRoute =
+  AuthenticatedStrategyUnderwritingRouteImport.update({
+    id: '/strategy/underwriting',
+    path: '/strategy/underwriting',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicHooksOtaBookingRoute =
-  ApiPublicHooksOtaBookingRouteImport.update({
-    id: '/api/public/hooks/ota-booking',
-    path: '/api/public/hooks/ota-booking',
-    getParentRoute: () => rootRouteImport,
+const ApiCronWeeklyBackupRoute = ApiCronWeeklyBackupRouteImport.update({
+  id: '/api/cron/weekly-backup',
+  path: '/api/cron/weekly-backup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPaymentsWebhookRoute = ApiPaymentsWebhookRouteImport.update({
+  id: '/api/payments/webhook',
+  path: '/api/payments/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRoomQrActionRoute = ApiRoomQrActionRouteImport.update({
+  id: '/api/room-qr/$action',
+  path: '/api/room-qr/$action',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedBillingInvoicesIdRoute =
+  AuthenticatedBillingInvoicesIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => AuthenticatedBillingInvoicesRoute,
   } as any)
 const AuthenticatedCorporateCompaniesIdRoute =
   AuthenticatedCorporateCompaniesIdRouteImport.update({
@@ -280,12 +714,52 @@ const AuthenticatedCorporateCompaniesIdRoute =
     path: '/$id',
     getParentRoute: () => AuthenticatedCorporateCompaniesRoute,
   } as any)
-const AuthenticatedBillingInvoicesIdRoute =
-  AuthenticatedBillingInvoicesIdRouteImport.update({
-    id: '/$id',
-    path: '/$id',
-    getParentRoute: () => AuthenticatedBillingInvoicesRoute,
+const AuthenticatedDashboardRevenueApprovalsRoute =
+  AuthenticatedDashboardRevenueApprovalsRouteImport.update({
+    id: '/approvals',
+    path: '/approvals',
+    getParentRoute: () => AuthenticatedDashboardRevenueRoute,
   } as any)
+const AuthenticatedDashboardRevenueForecastingRoute =
+  AuthenticatedDashboardRevenueForecastingRouteImport.update({
+    id: '/forecasting',
+    path: '/forecasting',
+    getParentRoute: () => AuthenticatedDashboardRevenueRoute,
+  } as any)
+const AuthenticatedDashboardRevenueSimulatorRoute =
+  AuthenticatedDashboardRevenueSimulatorRouteImport.update({
+    id: '/simulator',
+    path: '/simulator',
+    getParentRoute: () => AuthenticatedDashboardRevenueRoute,
+  } as any)
+const AuthenticatedPlatformAiControlRoute =
+  AuthenticatedPlatformAiControlRouteImport.update({
+    id: '/platform/ai/control',
+    path: '/platform/ai/control',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPlatformCommercialPartnersRoute =
+  AuthenticatedPlatformCommercialPartnersRouteImport.update({
+    id: '/partners',
+    path: '/partners',
+    getParentRoute: () => AuthenticatedPlatformCommercialRoute,
+  } as any)
+const ApiPublicHooksOtaBookingRoute =
+  ApiPublicHooksOtaBookingRouteImport.update({
+    id: '/api/public/hooks/ota-booking',
+    path: '/api/public/hooks/ota-booking',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksOtaSyncRoute = ApiPublicHooksOtaSyncRouteImport.update({
+  id: '/api/public/hooks/ota-sync',
+  path: '/api/public/hooks/ota-sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicIcalRoomTypeIdRoute = ApiPublicIcalRoomTypeIdRouteImport.update({
+  id: '/api/public/ical/$roomTypeId',
+  path: '/api/public/ical/$roomTypeId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMockChannexSplatRoute =
   ApiPublicMockChannexSplatRouteImport.update({
     id: '/api/public/mock/channex/$',
@@ -295,152 +769,367 @@ const ApiPublicMockChannexSplatRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/book': typeof BookRoute
+  '/guest': typeof GuestRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
+  '/sandbox': typeof SandboxRoute
+  '/setup': typeof SetupRoute
+  '/staff': typeof StaffRoute
   '/ai-manager': typeof AuthenticatedAiManagerRoute
   '/assets': typeof AuthenticatedAssetsRoute
   '/audit-logs': typeof AuthenticatedAuditLogsRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
+  '/executive': typeof AuthenticatedExecutiveRoute
   '/housekeeping': typeof AuthenticatedHousekeepingRoute
   '/maintenance': typeof AuthenticatedMaintenanceRoute
   '/market': typeof AuthenticatedMarketRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/reservations': typeof AuthenticatedReservationsRoute
-  '/revenue': typeof AuthenticatedRevenueRoute
+  '/revenue': typeof AuthenticatedRevenueRouteWithChildren
   '/rooms': typeof AuthenticatedRoomsRoute
   '/settings': typeof AuthenticatedSettingsRouteWithChildren
   '/api/chat': typeof ApiChatRoute
+  '/features/$slug': typeof FeaturesSlugRoute
+  '/guest/v2': typeof GuestV2Route
+  '/r/$qrToken': typeof RQrTokenRoute
+  '/features/': typeof FeaturesIndexRoute
+  '/ai/studio': typeof AuthenticatedAiStudioRoute
   '/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
+  '/concierge/inbox': typeof AuthenticatedConciergeInboxRoute
   '/corporate/companies': typeof AuthenticatedCorporateCompaniesRouteWithChildren
+  '/corporate/kpis': typeof AuthenticatedCorporateKpisRoute
   '/crm/campaigns': typeof AuthenticatedCrmCampaignsRoute
   '/crm/communications': typeof AuthenticatedCrmCommunicationsRoute
   '/crm/loyalty': typeof AuthenticatedCrmLoyaltyRoute
   '/crm/segments': typeof AuthenticatedCrmSegmentsRoute
+  '/dashboard/ai-agents': typeof AuthenticatedDashboardAiAgentsRoute
+  '/dashboard/apps': typeof AuthenticatedDashboardAppsRoute
   '/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
+  '/dashboard/demand': typeof AuthenticatedDashboardDemandRoute
+  '/dashboard/finance': typeof AuthenticatedDashboardFinanceRoute
+  '/dashboard/finance-v2': typeof AuthenticatedDashboardFinanceV2Route
+  '/dashboard/fleet-edge': typeof AuthenticatedDashboardFleetEdgeRoute
+  '/dashboard/fleet-edge-v2': typeof AuthenticatedDashboardFleetEdgeV2Route
+  '/dashboard/guest-experience': typeof AuthenticatedDashboardGuestExperienceRoute
+  '/dashboard/guest-experience-v2': typeof AuthenticatedDashboardGuestExperienceV2Route
+  '/dashboard/infrastructure': typeof AuthenticatedDashboardInfrastructureRoute
+  '/dashboard/intelligence': typeof AuthenticatedDashboardIntelligenceRoute
+  '/dashboard/intelligence-v2': typeof AuthenticatedDashboardIntelligenceV2Route
+  '/dashboard/launch': typeof AuthenticatedDashboardLaunchRoute
+  '/dashboard/launch-v2': typeof AuthenticatedDashboardLaunchV2Route
+  '/dashboard/marketplace': typeof AuthenticatedDashboardMarketplaceRoute
+  '/dashboard/marketplace-v4': typeof AuthenticatedDashboardMarketplaceV4Route
+  '/dashboard/operations': typeof AuthenticatedDashboardOperationsRoute
+  '/dashboard/revenue': typeof AuthenticatedDashboardRevenueRouteWithChildren
+  '/dashboard/saas': typeof AuthenticatedDashboardSaasRoute
+  '/dashboard/workforce': typeof AuthenticatedDashboardWorkforceRoute
+  '/developers/portal': typeof AuthenticatedDevelopersPortalRoute
+  '/development/overview': typeof AuthenticatedDevelopmentOverviewRoute
+  '/development/preopening': typeof AuthenticatedDevelopmentPreopeningRoute
+  '/development/quality': typeof AuthenticatedDevelopmentQualityRoute
+  '/development/schedule': typeof AuthenticatedDevelopmentScheduleRoute
+  '/distribution/overbookings': typeof AuthenticatedDistributionOverbookingsRoute
+  '/fnb/menu': typeof AuthenticatedFnbMenuRoute
   '/guests/$id': typeof AuthenticatedGuestsIdRoute
+  '/network/coordination': typeof AuthenticatedNetworkCoordinationRoute
+  '/network/decisions': typeof AuthenticatedNetworkDecisionsRoute
+  '/network/intelligence': typeof AuthenticatedNetworkIntelligenceRoute
+  '/network/overview': typeof AuthenticatedNetworkOverviewRoute
+  '/operations/command': typeof AuthenticatedOperationsCommandRoute
   '/ota/analytics': typeof AuthenticatedOtaAnalyticsRoute
   '/ota/connect': typeof AuthenticatedOtaConnectRoute
   '/ota/import': typeof AuthenticatedOtaImportRoute
   '/ota/inventory': typeof AuthenticatedOtaInventoryRoute
   '/ota/marketplace': typeof AuthenticatedOtaMarketplaceRoute
   '/ota/rates': typeof AuthenticatedOtaRatesRoute
+  '/platform/assurance': typeof AuthenticatedPlatformAssuranceRoute
+  '/platform/commercial': typeof AuthenticatedPlatformCommercialRouteWithChildren
+  '/platform/intelligence': typeof AuthenticatedPlatformIntelligenceRoute
+  '/platform/marketplace': typeof AuthenticatedPlatformMarketplaceRoute
+  '/platform/operations': typeof AuthenticatedPlatformOperationsRoute
+  '/platform/operations-v2': typeof AuthenticatedPlatformOperationsV2Route
+  '/platform/support': typeof AuthenticatedPlatformSupportRoute
+  '/platform/trust-portal': typeof AuthenticatedPlatformTrustPortalRoute
+  '/revenue/command': typeof AuthenticatedRevenueCommandRoute
+  '/saas/tenants': typeof AuthenticatedSaasTenantsRoute
+  '/saas/white-label': typeof AuthenticatedSaasWhiteLabelRoute
+  '/settings/concierge': typeof AuthenticatedSettingsConciergeRoute
   '/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/settings/payment-gateway': typeof AuthenticatedSettingsPaymentGatewayRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
+  '/strategy/deals': typeof AuthenticatedStrategyDealsRoute
+  '/strategy/governance': typeof AuthenticatedStrategyGovernanceRoute
+  '/strategy/overview': typeof AuthenticatedStrategyOverviewRoute
+  '/strategy/underwriting': typeof AuthenticatedStrategyUnderwritingRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/cron/weekly-backup': typeof ApiCronWeeklyBackupRoute
   '/api/payments/webhook': typeof ApiPaymentsWebhookRoute
+  '/api/room-qr/$action': typeof ApiRoomQrActionRoute
   '/guests/': typeof AuthenticatedGuestsIndexRoute
   '/ota/': typeof AuthenticatedOtaIndexRoute
   '/staff/': typeof AuthenticatedStaffIndexRoute
   '/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
   '/corporate/companies/$id': typeof AuthenticatedCorporateCompaniesIdRoute
+  '/dashboard/revenue/approvals': typeof AuthenticatedDashboardRevenueApprovalsRoute
+  '/dashboard/revenue/forecasting': typeof AuthenticatedDashboardRevenueForecastingRoute
+  '/dashboard/revenue/simulator': typeof AuthenticatedDashboardRevenueSimulatorRoute
+  '/platform/ai/control': typeof AuthenticatedPlatformAiControlRoute
+  '/platform/commercial/partners': typeof AuthenticatedPlatformCommercialPartnersRoute
   '/api/public/hooks/ota-booking': typeof ApiPublicHooksOtaBookingRoute
   '/api/public/hooks/ota-sync': typeof ApiPublicHooksOtaSyncRoute
+  '/api/public/ical/$roomTypeId': typeof ApiPublicIcalRoomTypeIdRoute
   '/api/public/mock/channex/$': typeof ApiPublicMockChannexSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/book': typeof BookRoute
+  '/guest': typeof GuestRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
+  '/sandbox': typeof SandboxRoute
+  '/setup': typeof SetupRoute
+  '/staff': typeof AuthenticatedStaffIndexRoute
   '/ai-manager': typeof AuthenticatedAiManagerRoute
   '/assets': typeof AuthenticatedAssetsRoute
   '/audit-logs': typeof AuthenticatedAuditLogsRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
+  '/executive': typeof AuthenticatedExecutiveRoute
   '/housekeeping': typeof AuthenticatedHousekeepingRoute
   '/maintenance': typeof AuthenticatedMaintenanceRoute
   '/market': typeof AuthenticatedMarketRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/reservations': typeof AuthenticatedReservationsRoute
-  '/revenue': typeof AuthenticatedRevenueRoute
+  '/revenue': typeof AuthenticatedRevenueRouteWithChildren
   '/rooms': typeof AuthenticatedRoomsRoute
   '/settings': typeof AuthenticatedSettingsRouteWithChildren
   '/api/chat': typeof ApiChatRoute
+  '/features/$slug': typeof FeaturesSlugRoute
+  '/guest/v2': typeof GuestV2Route
+  '/r/$qrToken': typeof RQrTokenRoute
+  '/features': typeof FeaturesIndexRoute
+  '/ai/studio': typeof AuthenticatedAiStudioRoute
   '/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
+  '/concierge/inbox': typeof AuthenticatedConciergeInboxRoute
   '/corporate/companies': typeof AuthenticatedCorporateCompaniesRouteWithChildren
+  '/corporate/kpis': typeof AuthenticatedCorporateKpisRoute
   '/crm/campaigns': typeof AuthenticatedCrmCampaignsRoute
   '/crm/communications': typeof AuthenticatedCrmCommunicationsRoute
   '/crm/loyalty': typeof AuthenticatedCrmLoyaltyRoute
   '/crm/segments': typeof AuthenticatedCrmSegmentsRoute
+  '/dashboard/ai-agents': typeof AuthenticatedDashboardAiAgentsRoute
+  '/dashboard/apps': typeof AuthenticatedDashboardAppsRoute
   '/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
+  '/dashboard/demand': typeof AuthenticatedDashboardDemandRoute
+  '/dashboard/finance': typeof AuthenticatedDashboardFinanceRoute
+  '/dashboard/finance-v2': typeof AuthenticatedDashboardFinanceV2Route
+  '/dashboard/fleet-edge': typeof AuthenticatedDashboardFleetEdgeRoute
+  '/dashboard/fleet-edge-v2': typeof AuthenticatedDashboardFleetEdgeV2Route
+  '/dashboard/guest-experience': typeof AuthenticatedDashboardGuestExperienceRoute
+  '/dashboard/guest-experience-v2': typeof AuthenticatedDashboardGuestExperienceV2Route
+  '/dashboard/infrastructure': typeof AuthenticatedDashboardInfrastructureRoute
+  '/dashboard/intelligence': typeof AuthenticatedDashboardIntelligenceRoute
+  '/dashboard/intelligence-v2': typeof AuthenticatedDashboardIntelligenceV2Route
+  '/dashboard/launch': typeof AuthenticatedDashboardLaunchRoute
+  '/dashboard/launch-v2': typeof AuthenticatedDashboardLaunchV2Route
+  '/dashboard/marketplace': typeof AuthenticatedDashboardMarketplaceRoute
+  '/dashboard/marketplace-v4': typeof AuthenticatedDashboardMarketplaceV4Route
+  '/dashboard/operations': typeof AuthenticatedDashboardOperationsRoute
+  '/dashboard/revenue': typeof AuthenticatedDashboardRevenueRouteWithChildren
+  '/dashboard/saas': typeof AuthenticatedDashboardSaasRoute
+  '/dashboard/workforce': typeof AuthenticatedDashboardWorkforceRoute
+  '/developers/portal': typeof AuthenticatedDevelopersPortalRoute
+  '/development/overview': typeof AuthenticatedDevelopmentOverviewRoute
+  '/development/preopening': typeof AuthenticatedDevelopmentPreopeningRoute
+  '/development/quality': typeof AuthenticatedDevelopmentQualityRoute
+  '/development/schedule': typeof AuthenticatedDevelopmentScheduleRoute
+  '/distribution/overbookings': typeof AuthenticatedDistributionOverbookingsRoute
+  '/fnb/menu': typeof AuthenticatedFnbMenuRoute
   '/guests/$id': typeof AuthenticatedGuestsIdRoute
+  '/network/coordination': typeof AuthenticatedNetworkCoordinationRoute
+  '/network/decisions': typeof AuthenticatedNetworkDecisionsRoute
+  '/network/intelligence': typeof AuthenticatedNetworkIntelligenceRoute
+  '/network/overview': typeof AuthenticatedNetworkOverviewRoute
+  '/operations/command': typeof AuthenticatedOperationsCommandRoute
   '/ota/analytics': typeof AuthenticatedOtaAnalyticsRoute
   '/ota/connect': typeof AuthenticatedOtaConnectRoute
   '/ota/import': typeof AuthenticatedOtaImportRoute
   '/ota/inventory': typeof AuthenticatedOtaInventoryRoute
   '/ota/marketplace': typeof AuthenticatedOtaMarketplaceRoute
   '/ota/rates': typeof AuthenticatedOtaRatesRoute
+  '/platform/assurance': typeof AuthenticatedPlatformAssuranceRoute
+  '/platform/commercial': typeof AuthenticatedPlatformCommercialRouteWithChildren
+  '/platform/intelligence': typeof AuthenticatedPlatformIntelligenceRoute
+  '/platform/marketplace': typeof AuthenticatedPlatformMarketplaceRoute
+  '/platform/operations': typeof AuthenticatedPlatformOperationsRoute
+  '/platform/operations-v2': typeof AuthenticatedPlatformOperationsV2Route
+  '/platform/support': typeof AuthenticatedPlatformSupportRoute
+  '/platform/trust-portal': typeof AuthenticatedPlatformTrustPortalRoute
+  '/revenue/command': typeof AuthenticatedRevenueCommandRoute
+  '/saas/tenants': typeof AuthenticatedSaasTenantsRoute
+  '/saas/white-label': typeof AuthenticatedSaasWhiteLabelRoute
+  '/settings/concierge': typeof AuthenticatedSettingsConciergeRoute
   '/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/settings/payment-gateway': typeof AuthenticatedSettingsPaymentGatewayRoute
   '/staff/roles': typeof AuthenticatedStaffRolesRoute
+  '/strategy/deals': typeof AuthenticatedStrategyDealsRoute
+  '/strategy/governance': typeof AuthenticatedStrategyGovernanceRoute
+  '/strategy/overview': typeof AuthenticatedStrategyOverviewRoute
+  '/strategy/underwriting': typeof AuthenticatedStrategyUnderwritingRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/cron/weekly-backup': typeof ApiCronWeeklyBackupRoute
   '/api/payments/webhook': typeof ApiPaymentsWebhookRoute
+  '/api/room-qr/$action': typeof ApiRoomQrActionRoute
   '/guests': typeof AuthenticatedGuestsIndexRoute
   '/ota': typeof AuthenticatedOtaIndexRoute
-  '/staff': typeof AuthenticatedStaffIndexRoute
   '/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
   '/corporate/companies/$id': typeof AuthenticatedCorporateCompaniesIdRoute
+  '/dashboard/revenue/approvals': typeof AuthenticatedDashboardRevenueApprovalsRoute
+  '/dashboard/revenue/forecasting': typeof AuthenticatedDashboardRevenueForecastingRoute
+  '/dashboard/revenue/simulator': typeof AuthenticatedDashboardRevenueSimulatorRoute
+  '/platform/ai/control': typeof AuthenticatedPlatformAiControlRoute
+  '/platform/commercial/partners': typeof AuthenticatedPlatformCommercialPartnersRoute
   '/api/public/hooks/ota-booking': typeof ApiPublicHooksOtaBookingRoute
   '/api/public/hooks/ota-sync': typeof ApiPublicHooksOtaSyncRoute
+  '/api/public/ical/$roomTypeId': typeof ApiPublicIcalRoomTypeIdRoute
   '/api/public/mock/channex/$': typeof ApiPublicMockChannexSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/book': typeof BookRoute
+  '/guest': typeof GuestRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
+  '/sandbox': typeof SandboxRoute
+  '/setup': typeof SetupRoute
+  '/staff': typeof StaffRoute
   '/_authenticated/ai-manager': typeof AuthenticatedAiManagerRoute
   '/_authenticated/assets': typeof AuthenticatedAssetsRoute
   '/_authenticated/audit-logs': typeof AuthenticatedAuditLogsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
+  '/_authenticated/executive': typeof AuthenticatedExecutiveRoute
   '/_authenticated/housekeeping': typeof AuthenticatedHousekeepingRoute
   '/_authenticated/maintenance': typeof AuthenticatedMaintenanceRoute
   '/_authenticated/market': typeof AuthenticatedMarketRoute
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
   '/_authenticated/reservations': typeof AuthenticatedReservationsRoute
-  '/_authenticated/revenue': typeof AuthenticatedRevenueRoute
+  '/_authenticated/revenue': typeof AuthenticatedRevenueRouteWithChildren
   '/_authenticated/rooms': typeof AuthenticatedRoomsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRouteWithChildren
   '/api/chat': typeof ApiChatRoute
+  '/features/$slug': typeof FeaturesSlugRoute
+  '/guest/v2': typeof GuestV2Route
+  '/r/$qrToken': typeof RQrTokenRoute
+  '/features/': typeof FeaturesIndexRoute
+  '/_authenticated/ai/studio': typeof AuthenticatedAiStudioRoute
   '/_authenticated/billing/invoices': typeof AuthenticatedBillingInvoicesRouteWithChildren
+  '/_authenticated/concierge/inbox': typeof AuthenticatedConciergeInboxRoute
   '/_authenticated/corporate/companies': typeof AuthenticatedCorporateCompaniesRouteWithChildren
+  '/_authenticated/corporate/kpis': typeof AuthenticatedCorporateKpisRoute
   '/_authenticated/crm/campaigns': typeof AuthenticatedCrmCampaignsRoute
   '/_authenticated/crm/communications': typeof AuthenticatedCrmCommunicationsRoute
   '/_authenticated/crm/loyalty': typeof AuthenticatedCrmLoyaltyRoute
   '/_authenticated/crm/segments': typeof AuthenticatedCrmSegmentsRoute
+  '/_authenticated/dashboard/ai-agents': typeof AuthenticatedDashboardAiAgentsRoute
+  '/_authenticated/dashboard/apps': typeof AuthenticatedDashboardAppsRoute
   '/_authenticated/dashboard/corporate': typeof AuthenticatedDashboardCorporateRoute
+  '/_authenticated/dashboard/demand': typeof AuthenticatedDashboardDemandRoute
+  '/_authenticated/dashboard/finance': typeof AuthenticatedDashboardFinanceRoute
+  '/_authenticated/dashboard/finance-v2': typeof AuthenticatedDashboardFinanceV2Route
+  '/_authenticated/dashboard/fleet-edge': typeof AuthenticatedDashboardFleetEdgeRoute
+  '/_authenticated/dashboard/fleet-edge-v2': typeof AuthenticatedDashboardFleetEdgeV2Route
+  '/_authenticated/dashboard/guest-experience': typeof AuthenticatedDashboardGuestExperienceRoute
+  '/_authenticated/dashboard/guest-experience-v2': typeof AuthenticatedDashboardGuestExperienceV2Route
+  '/_authenticated/dashboard/infrastructure': typeof AuthenticatedDashboardInfrastructureRoute
+  '/_authenticated/dashboard/intelligence': typeof AuthenticatedDashboardIntelligenceRoute
+  '/_authenticated/dashboard/intelligence-v2': typeof AuthenticatedDashboardIntelligenceV2Route
+  '/_authenticated/dashboard/launch': typeof AuthenticatedDashboardLaunchRoute
+  '/_authenticated/dashboard/launch-v2': typeof AuthenticatedDashboardLaunchV2Route
+  '/_authenticated/dashboard/marketplace': typeof AuthenticatedDashboardMarketplaceRoute
+  '/_authenticated/dashboard/marketplace-v4': typeof AuthenticatedDashboardMarketplaceV4Route
+  '/_authenticated/dashboard/operations': typeof AuthenticatedDashboardOperationsRoute
+  '/_authenticated/dashboard/revenue': typeof AuthenticatedDashboardRevenueRouteWithChildren
+  '/_authenticated/dashboard/saas': typeof AuthenticatedDashboardSaasRoute
+  '/_authenticated/dashboard/workforce': typeof AuthenticatedDashboardWorkforceRoute
+  '/_authenticated/developers/portal': typeof AuthenticatedDevelopersPortalRoute
+  '/_authenticated/development/overview': typeof AuthenticatedDevelopmentOverviewRoute
+  '/_authenticated/development/preopening': typeof AuthenticatedDevelopmentPreopeningRoute
+  '/_authenticated/development/quality': typeof AuthenticatedDevelopmentQualityRoute
+  '/_authenticated/development/schedule': typeof AuthenticatedDevelopmentScheduleRoute
+  '/_authenticated/distribution/overbookings': typeof AuthenticatedDistributionOverbookingsRoute
+  '/_authenticated/fnb/menu': typeof AuthenticatedFnbMenuRoute
   '/_authenticated/guests/$id': typeof AuthenticatedGuestsIdRoute
+  '/_authenticated/network/coordination': typeof AuthenticatedNetworkCoordinationRoute
+  '/_authenticated/network/decisions': typeof AuthenticatedNetworkDecisionsRoute
+  '/_authenticated/network/intelligence': typeof AuthenticatedNetworkIntelligenceRoute
+  '/_authenticated/network/overview': typeof AuthenticatedNetworkOverviewRoute
+  '/_authenticated/operations/command': typeof AuthenticatedOperationsCommandRoute
   '/_authenticated/ota/analytics': typeof AuthenticatedOtaAnalyticsRoute
   '/_authenticated/ota/connect': typeof AuthenticatedOtaConnectRoute
   '/_authenticated/ota/import': typeof AuthenticatedOtaImportRoute
   '/_authenticated/ota/inventory': typeof AuthenticatedOtaInventoryRoute
   '/_authenticated/ota/marketplace': typeof AuthenticatedOtaMarketplaceRoute
   '/_authenticated/ota/rates': typeof AuthenticatedOtaRatesRoute
+  '/_authenticated/platform/assurance': typeof AuthenticatedPlatformAssuranceRoute
+  '/_authenticated/platform/commercial': typeof AuthenticatedPlatformCommercialRouteWithChildren
+  '/_authenticated/platform/intelligence': typeof AuthenticatedPlatformIntelligenceRoute
+  '/_authenticated/platform/marketplace': typeof AuthenticatedPlatformMarketplaceRoute
+  '/_authenticated/platform/operations': typeof AuthenticatedPlatformOperationsRoute
+  '/_authenticated/platform/operations-v2': typeof AuthenticatedPlatformOperationsV2Route
+  '/_authenticated/platform/support': typeof AuthenticatedPlatformSupportRoute
+  '/_authenticated/platform/trust-portal': typeof AuthenticatedPlatformTrustPortalRoute
+  '/_authenticated/revenue/command': typeof AuthenticatedRevenueCommandRoute
+  '/_authenticated/saas/tenants': typeof AuthenticatedSaasTenantsRoute
+  '/_authenticated/saas/white-label': typeof AuthenticatedSaasWhiteLabelRoute
+  '/_authenticated/settings/concierge': typeof AuthenticatedSettingsConciergeRoute
   '/_authenticated/settings/gst': typeof AuthenticatedSettingsGstRoute
   '/_authenticated/settings/payment-gateway': typeof AuthenticatedSettingsPaymentGatewayRoute
   '/_authenticated/staff/roles': typeof AuthenticatedStaffRolesRoute
+  '/_authenticated/strategy/deals': typeof AuthenticatedStrategyDealsRoute
+  '/_authenticated/strategy/governance': typeof AuthenticatedStrategyGovernanceRoute
+  '/_authenticated/strategy/overview': typeof AuthenticatedStrategyOverviewRoute
+  '/_authenticated/strategy/underwriting': typeof AuthenticatedStrategyUnderwritingRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/cron/weekly-backup': typeof ApiCronWeeklyBackupRoute
   '/api/payments/webhook': typeof ApiPaymentsWebhookRoute
+  '/api/room-qr/$action': typeof ApiRoomQrActionRoute
   '/_authenticated/guests/': typeof AuthenticatedGuestsIndexRoute
   '/_authenticated/ota/': typeof AuthenticatedOtaIndexRoute
   '/_authenticated/staff/': typeof AuthenticatedStaffIndexRoute
   '/_authenticated/billing/invoices/$id': typeof AuthenticatedBillingInvoicesIdRoute
   '/_authenticated/corporate/companies/$id': typeof AuthenticatedCorporateCompaniesIdRoute
+  '/_authenticated/dashboard/revenue/approvals': typeof AuthenticatedDashboardRevenueApprovalsRoute
+  '/_authenticated/dashboard/revenue/forecasting': typeof AuthenticatedDashboardRevenueForecastingRoute
+  '/_authenticated/dashboard/revenue/simulator': typeof AuthenticatedDashboardRevenueSimulatorRoute
+  '/_authenticated/platform/ai/control': typeof AuthenticatedPlatformAiControlRoute
+  '/_authenticated/platform/commercial/partners': typeof AuthenticatedPlatformCommercialPartnersRoute
   '/api/public/hooks/ota-booking': typeof ApiPublicHooksOtaBookingRoute
   '/api/public/hooks/ota-sync': typeof ApiPublicHooksOtaSyncRoute
+  '/api/public/ical/$roomTypeId': typeof ApiPublicIcalRoomTypeIdRoute
   '/api/public/mock/channex/$': typeof ApiPublicMockChannexSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/auth'
     | '/book'
+    | '/guest'
     | '/reset-password'
+    | '/sandbox'
+    | '/setup'
+    | '/staff'
     | '/ai-manager'
     | '/assets'
     | '/audit-logs'
     | '/dashboard'
+    | '/executive'
     | '/housekeeping'
     | '/maintenance'
     | '/market'
@@ -450,42 +1139,112 @@ export interface FileRouteTypes {
     | '/rooms'
     | '/settings'
     | '/api/chat'
+    | '/features/$slug'
+    | '/guest/v2'
+    | '/r/$qrToken'
+    | '/features/'
+    | '/ai/studio'
     | '/billing/invoices'
+    | '/concierge/inbox'
     | '/corporate/companies'
+    | '/corporate/kpis'
     | '/crm/campaigns'
     | '/crm/communications'
     | '/crm/loyalty'
     | '/crm/segments'
+    | '/dashboard/ai-agents'
+    | '/dashboard/apps'
     | '/dashboard/corporate'
+    | '/dashboard/demand'
+    | '/dashboard/finance'
+    | '/dashboard/finance-v2'
+    | '/dashboard/fleet-edge'
+    | '/dashboard/fleet-edge-v2'
+    | '/dashboard/guest-experience'
+    | '/dashboard/guest-experience-v2'
+    | '/dashboard/infrastructure'
+    | '/dashboard/intelligence'
+    | '/dashboard/intelligence-v2'
+    | '/dashboard/launch'
+    | '/dashboard/launch-v2'
+    | '/dashboard/marketplace'
+    | '/dashboard/marketplace-v4'
+    | '/dashboard/operations'
+    | '/dashboard/revenue'
+    | '/dashboard/saas'
+    | '/dashboard/workforce'
+    | '/developers/portal'
+    | '/development/overview'
+    | '/development/preopening'
+    | '/development/quality'
+    | '/development/schedule'
+    | '/distribution/overbookings'
+    | '/fnb/menu'
     | '/guests/$id'
+    | '/network/coordination'
+    | '/network/decisions'
+    | '/network/intelligence'
+    | '/network/overview'
+    | '/operations/command'
     | '/ota/analytics'
     | '/ota/connect'
     | '/ota/import'
     | '/ota/inventory'
     | '/ota/marketplace'
     | '/ota/rates'
+    | '/platform/assurance'
+    | '/platform/commercial'
+    | '/platform/intelligence'
+    | '/platform/marketplace'
+    | '/platform/operations'
+    | '/platform/operations-v2'
+    | '/platform/support'
+    | '/platform/trust-portal'
+    | '/revenue/command'
+    | '/saas/tenants'
+    | '/saas/white-label'
+    | '/settings/concierge'
     | '/settings/gst'
     | '/settings/payment-gateway'
     | '/staff/roles'
+    | '/strategy/deals'
+    | '/strategy/governance'
+    | '/strategy/overview'
+    | '/strategy/underwriting'
+    | '/api/auth/$'
+    | '/api/cron/weekly-backup'
     | '/api/payments/webhook'
+    | '/api/room-qr/$action'
     | '/guests/'
     | '/ota/'
     | '/staff/'
     | '/billing/invoices/$id'
     | '/corporate/companies/$id'
+    | '/dashboard/revenue/approvals'
+    | '/dashboard/revenue/forecasting'
+    | '/dashboard/revenue/simulator'
+    | '/platform/ai/control'
+    | '/platform/commercial/partners'
     | '/api/public/hooks/ota-booking'
     | '/api/public/hooks/ota-sync'
+    | '/api/public/ical/$roomTypeId'
     | '/api/public/mock/channex/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/auth'
     | '/book'
+    | '/guest'
     | '/reset-password'
+    | '/sandbox'
+    | '/setup'
+    | '/staff'
     | '/ai-manager'
     | '/assets'
     | '/audit-logs'
     | '/dashboard'
+    | '/executive'
     | '/housekeeping'
     | '/maintenance'
     | '/market'
@@ -495,43 +1254,112 @@ export interface FileRouteTypes {
     | '/rooms'
     | '/settings'
     | '/api/chat'
+    | '/features/$slug'
+    | '/guest/v2'
+    | '/r/$qrToken'
+    | '/features'
+    | '/ai/studio'
     | '/billing/invoices'
+    | '/concierge/inbox'
     | '/corporate/companies'
+    | '/corporate/kpis'
     | '/crm/campaigns'
     | '/crm/communications'
     | '/crm/loyalty'
     | '/crm/segments'
+    | '/dashboard/ai-agents'
+    | '/dashboard/apps'
     | '/dashboard/corporate'
+    | '/dashboard/demand'
+    | '/dashboard/finance'
+    | '/dashboard/finance-v2'
+    | '/dashboard/fleet-edge'
+    | '/dashboard/fleet-edge-v2'
+    | '/dashboard/guest-experience'
+    | '/dashboard/guest-experience-v2'
+    | '/dashboard/infrastructure'
+    | '/dashboard/intelligence'
+    | '/dashboard/intelligence-v2'
+    | '/dashboard/launch'
+    | '/dashboard/launch-v2'
+    | '/dashboard/marketplace'
+    | '/dashboard/marketplace-v4'
+    | '/dashboard/operations'
+    | '/dashboard/revenue'
+    | '/dashboard/saas'
+    | '/dashboard/workforce'
+    | '/developers/portal'
+    | '/development/overview'
+    | '/development/preopening'
+    | '/development/quality'
+    | '/development/schedule'
+    | '/distribution/overbookings'
+    | '/fnb/menu'
     | '/guests/$id'
+    | '/network/coordination'
+    | '/network/decisions'
+    | '/network/intelligence'
+    | '/network/overview'
+    | '/operations/command'
     | '/ota/analytics'
     | '/ota/connect'
     | '/ota/import'
     | '/ota/inventory'
     | '/ota/marketplace'
     | '/ota/rates'
+    | '/platform/assurance'
+    | '/platform/commercial'
+    | '/platform/intelligence'
+    | '/platform/marketplace'
+    | '/platform/operations'
+    | '/platform/operations-v2'
+    | '/platform/support'
+    | '/platform/trust-portal'
+    | '/revenue/command'
+    | '/saas/tenants'
+    | '/saas/white-label'
+    | '/settings/concierge'
     | '/settings/gst'
     | '/settings/payment-gateway'
     | '/staff/roles'
+    | '/strategy/deals'
+    | '/strategy/governance'
+    | '/strategy/overview'
+    | '/strategy/underwriting'
+    | '/api/auth/$'
+    | '/api/cron/weekly-backup'
     | '/api/payments/webhook'
+    | '/api/room-qr/$action'
     | '/guests'
     | '/ota'
-    | '/staff'
     | '/billing/invoices/$id'
     | '/corporate/companies/$id'
+    | '/dashboard/revenue/approvals'
+    | '/dashboard/revenue/forecasting'
+    | '/dashboard/revenue/simulator'
+    | '/platform/ai/control'
+    | '/platform/commercial/partners'
     | '/api/public/hooks/ota-booking'
     | '/api/public/hooks/ota-sync'
+    | '/api/public/ical/$roomTypeId'
     | '/api/public/mock/channex/$'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/about'
     | '/auth'
     | '/book'
+    | '/guest'
     | '/reset-password'
+    | '/sandbox'
+    | '/setup'
+    | '/staff'
     | '/_authenticated/ai-manager'
     | '/_authenticated/assets'
     | '/_authenticated/audit-logs'
     | '/_authenticated/dashboard'
+    | '/_authenticated/executive'
     | '/_authenticated/housekeeping'
     | '/_authenticated/maintenance'
     | '/_authenticated/market'
@@ -541,68 +1369,130 @@ export interface FileRouteTypes {
     | '/_authenticated/rooms'
     | '/_authenticated/settings'
     | '/api/chat'
+    | '/features/$slug'
+    | '/guest/v2'
+    | '/r/$qrToken'
+    | '/features/'
+    | '/_authenticated/ai/studio'
     | '/_authenticated/billing/invoices'
+    | '/_authenticated/concierge/inbox'
     | '/_authenticated/corporate/companies'
+    | '/_authenticated/corporate/kpis'
     | '/_authenticated/crm/campaigns'
     | '/_authenticated/crm/communications'
     | '/_authenticated/crm/loyalty'
     | '/_authenticated/crm/segments'
+    | '/_authenticated/dashboard/ai-agents'
+    | '/_authenticated/dashboard/apps'
     | '/_authenticated/dashboard/corporate'
+    | '/_authenticated/dashboard/demand'
+    | '/_authenticated/dashboard/finance'
+    | '/_authenticated/dashboard/finance-v2'
+    | '/_authenticated/dashboard/fleet-edge'
+    | '/_authenticated/dashboard/fleet-edge-v2'
+    | '/_authenticated/dashboard/guest-experience'
+    | '/_authenticated/dashboard/guest-experience-v2'
+    | '/_authenticated/dashboard/infrastructure'
+    | '/_authenticated/dashboard/intelligence'
+    | '/_authenticated/dashboard/intelligence-v2'
+    | '/_authenticated/dashboard/launch'
+    | '/_authenticated/dashboard/launch-v2'
+    | '/_authenticated/dashboard/marketplace'
+    | '/_authenticated/dashboard/marketplace-v4'
+    | '/_authenticated/dashboard/operations'
+    | '/_authenticated/dashboard/revenue'
+    | '/_authenticated/dashboard/saas'
+    | '/_authenticated/dashboard/workforce'
+    | '/_authenticated/developers/portal'
+    | '/_authenticated/development/overview'
+    | '/_authenticated/development/preopening'
+    | '/_authenticated/development/quality'
+    | '/_authenticated/development/schedule'
+    | '/_authenticated/distribution/overbookings'
+    | '/_authenticated/fnb/menu'
     | '/_authenticated/guests/$id'
+    | '/_authenticated/network/coordination'
+    | '/_authenticated/network/decisions'
+    | '/_authenticated/network/intelligence'
+    | '/_authenticated/network/overview'
+    | '/_authenticated/operations/command'
     | '/_authenticated/ota/analytics'
     | '/_authenticated/ota/connect'
     | '/_authenticated/ota/import'
     | '/_authenticated/ota/inventory'
     | '/_authenticated/ota/marketplace'
     | '/_authenticated/ota/rates'
+    | '/_authenticated/platform/assurance'
+    | '/_authenticated/platform/commercial'
+    | '/_authenticated/platform/intelligence'
+    | '/_authenticated/platform/marketplace'
+    | '/_authenticated/platform/operations'
+    | '/_authenticated/platform/operations-v2'
+    | '/_authenticated/platform/support'
+    | '/_authenticated/platform/trust-portal'
+    | '/_authenticated/revenue/command'
+    | '/_authenticated/saas/tenants'
+    | '/_authenticated/saas/white-label'
+    | '/_authenticated/settings/concierge'
     | '/_authenticated/settings/gst'
     | '/_authenticated/settings/payment-gateway'
     | '/_authenticated/staff/roles'
+    | '/_authenticated/strategy/deals'
+    | '/_authenticated/strategy/governance'
+    | '/_authenticated/strategy/overview'
+    | '/_authenticated/strategy/underwriting'
+    | '/api/auth/$'
+    | '/api/cron/weekly-backup'
     | '/api/payments/webhook'
+    | '/api/room-qr/$action'
     | '/_authenticated/guests/'
     | '/_authenticated/ota/'
     | '/_authenticated/staff/'
     | '/_authenticated/billing/invoices/$id'
     | '/_authenticated/corporate/companies/$id'
+    | '/_authenticated/dashboard/revenue/approvals'
+    | '/_authenticated/dashboard/revenue/forecasting'
+    | '/_authenticated/dashboard/revenue/simulator'
+    | '/_authenticated/platform/ai/control'
+    | '/_authenticated/platform/commercial/partners'
     | '/api/public/hooks/ota-booking'
     | '/api/public/hooks/ota-sync'
+    | '/api/public/ical/$roomTypeId'
     | '/api/public/mock/channex/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   BookRoute: typeof BookRoute
+  GuestRoute: typeof GuestRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SandboxRoute: typeof SandboxRoute
+  SetupRoute: typeof SetupRoute
+  StaffRoute: typeof StaffRoute
   ApiChatRoute: typeof ApiChatRoute
+  FeaturesSlugRoute: typeof FeaturesSlugRoute
+  RQrTokenRoute: typeof RQrTokenRoute
+  FeaturesIndexRoute: typeof FeaturesIndexRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiCronWeeklyBackupRoute: typeof ApiCronWeeklyBackupRoute
   ApiPaymentsWebhookRoute: typeof ApiPaymentsWebhookRoute
+  ApiRoomQrActionRoute: typeof ApiRoomQrActionRoute
   ApiPublicHooksOtaBookingRoute: typeof ApiPublicHooksOtaBookingRoute
   ApiPublicHooksOtaSyncRoute: typeof ApiPublicHooksOtaSyncRoute
+  ApiPublicIcalRoomTypeIdRoute: typeof ApiPublicIcalRoomTypeIdRoute
   ApiPublicMockChannexSplatRoute: typeof ApiPublicMockChannexSplatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/book': {
-      id: '/book'
-      path: '/book'
-      fullPath: '/book'
-      preLoaderRoute: typeof BookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -612,88 +1502,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/chat': {
-      id: '/api/chat'
-      path: '/api/chat'
-      fullPath: '/api/chat'
-      preLoaderRoute: typeof ApiChatRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/settings': {
-      id: '/_authenticated/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/book': {
+      id: '/book'
+      path: '/book'
+      fullPath: '/book'
+      preLoaderRoute: typeof BookRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/rooms': {
-      id: '/_authenticated/rooms'
-      path: '/rooms'
-      fullPath: '/rooms'
-      preLoaderRoute: typeof AuthenticatedRoomsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/guest': {
+      id: '/guest'
+      path: '/guest'
+      fullPath: '/guest'
+      preLoaderRoute: typeof GuestRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/revenue': {
-      id: '/_authenticated/revenue'
-      path: '/revenue'
-      fullPath: '/revenue'
-      preLoaderRoute: typeof AuthenticatedRevenueRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/reservations': {
-      id: '/_authenticated/reservations'
-      path: '/reservations'
-      fullPath: '/reservations'
-      preLoaderRoute: typeof AuthenticatedReservationsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/sandbox': {
+      id: '/sandbox'
+      path: '/sandbox'
+      fullPath: '/sandbox'
+      preLoaderRoute: typeof SandboxRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/reports': {
-      id: '/_authenticated/reports'
-      path: '/reports'
-      fullPath: '/reports'
-      preLoaderRoute: typeof AuthenticatedReportsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/setup': {
+      id: '/setup'
+      path: '/setup'
+      fullPath: '/setup'
+      preLoaderRoute: typeof SetupRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/market': {
-      id: '/_authenticated/market'
-      path: '/market'
-      fullPath: '/market'
-      preLoaderRoute: typeof AuthenticatedMarketRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/staff': {
+      id: '/staff'
+      path: '/staff'
+      fullPath: '/staff'
+      preLoaderRoute: typeof StaffRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/maintenance': {
-      id: '/_authenticated/maintenance'
-      path: '/maintenance'
-      fullPath: '/maintenance'
-      preLoaderRoute: typeof AuthenticatedMaintenanceRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/housekeeping': {
-      id: '/_authenticated/housekeeping'
-      path: '/housekeeping'
-      fullPath: '/housekeeping'
-      preLoaderRoute: typeof AuthenticatedHousekeepingRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/audit-logs': {
-      id: '/_authenticated/audit-logs'
-      path: '/audit-logs'
-      fullPath: '/audit-logs'
-      preLoaderRoute: typeof AuthenticatedAuditLogsRouteImport
+    '/_authenticated/ai-manager': {
+      id: '/_authenticated/ai-manager'
+      path: '/ai-manager'
+      fullPath: '/ai-manager'
+      preLoaderRoute: typeof AuthenticatedAiManagerRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/assets': {
@@ -703,151 +1572,123 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAssetsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/ai-manager': {
-      id: '/_authenticated/ai-manager'
-      path: '/ai-manager'
-      fullPath: '/ai-manager'
-      preLoaderRoute: typeof AuthenticatedAiManagerRouteImport
+    '/_authenticated/audit-logs': {
+      id: '/_authenticated/audit-logs'
+      path: '/audit-logs'
+      fullPath: '/audit-logs'
+      preLoaderRoute: typeof AuthenticatedAuditLogsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/staff/': {
-      id: '/_authenticated/staff/'
-      path: '/staff'
-      fullPath: '/staff/'
-      preLoaderRoute: typeof AuthenticatedStaffIndexRouteImport
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/ota/': {
-      id: '/_authenticated/ota/'
-      path: '/ota'
-      fullPath: '/ota/'
-      preLoaderRoute: typeof AuthenticatedOtaIndexRouteImport
+    '/_authenticated/executive': {
+      id: '/_authenticated/executive'
+      path: '/executive'
+      fullPath: '/executive'
+      preLoaderRoute: typeof AuthenticatedExecutiveRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/guests/': {
-      id: '/_authenticated/guests/'
-      path: '/guests'
-      fullPath: '/guests/'
-      preLoaderRoute: typeof AuthenticatedGuestsIndexRouteImport
+    '/_authenticated/housekeeping': {
+      id: '/_authenticated/housekeeping'
+      path: '/housekeeping'
+      fullPath: '/housekeeping'
+      preLoaderRoute: typeof AuthenticatedHousekeepingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/payments/webhook': {
-      id: '/api/payments/webhook'
-      path: '/api/payments/webhook'
-      fullPath: '/api/payments/webhook'
-      preLoaderRoute: typeof ApiPaymentsWebhookRouteImport
+    '/_authenticated/maintenance': {
+      id: '/_authenticated/maintenance'
+      path: '/maintenance'
+      fullPath: '/maintenance'
+      preLoaderRoute: typeof AuthenticatedMaintenanceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/market': {
+      id: '/_authenticated/market'
+      path: '/market'
+      fullPath: '/market'
+      preLoaderRoute: typeof AuthenticatedMarketRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reports': {
+      id: '/_authenticated/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof AuthenticatedReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reservations': {
+      id: '/_authenticated/reservations'
+      path: '/reservations'
+      fullPath: '/reservations'
+      preLoaderRoute: typeof AuthenticatedReservationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/revenue': {
+      id: '/_authenticated/revenue'
+      path: '/revenue'
+      fullPath: '/revenue'
+      preLoaderRoute: typeof AuthenticatedRevenueRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rooms': {
+      id: '/_authenticated/rooms'
+      path: '/rooms'
+      fullPath: '/rooms'
+      preLoaderRoute: typeof AuthenticatedRoomsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/staff/roles': {
-      id: '/_authenticated/staff/roles'
-      path: '/staff/roles'
-      fullPath: '/staff/roles'
-      preLoaderRoute: typeof AuthenticatedStaffRolesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/features/': {
+      id: '/features/'
+      path: '/features'
+      fullPath: '/features/'
+      preLoaderRoute: typeof FeaturesIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/settings/payment-gateway': {
-      id: '/_authenticated/settings/payment-gateway'
-      path: '/payment-gateway'
-      fullPath: '/settings/payment-gateway'
-      preLoaderRoute: typeof AuthenticatedSettingsPaymentGatewayRouteImport
-      parentRoute: typeof AuthenticatedSettingsRoute
+    '/features/$slug': {
+      id: '/features/$slug'
+      path: '/features/$slug'
+      fullPath: '/features/$slug'
+      preLoaderRoute: typeof FeaturesSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/settings/gst': {
-      id: '/_authenticated/settings/gst'
-      path: '/gst'
-      fullPath: '/settings/gst'
-      preLoaderRoute: typeof AuthenticatedSettingsGstRouteImport
-      parentRoute: typeof AuthenticatedSettingsRoute
+    '/guest/v2': {
+      id: '/guest/v2'
+      path: '/v2'
+      fullPath: '/guest/v2'
+      preLoaderRoute: typeof GuestV2RouteImport
+      parentRoute: typeof GuestRoute
     }
-    '/_authenticated/ota/rates': {
-      id: '/_authenticated/ota/rates'
-      path: '/ota/rates'
-      fullPath: '/ota/rates'
-      preLoaderRoute: typeof AuthenticatedOtaRatesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/r/$qrToken': {
+      id: '/r/$qrToken'
+      path: '/r/$qrToken'
+      fullPath: '/r/$qrToken'
+      preLoaderRoute: typeof RQrTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/ota/marketplace': {
-      id: '/_authenticated/ota/marketplace'
-      path: '/ota/marketplace'
-      fullPath: '/ota/marketplace'
-      preLoaderRoute: typeof AuthenticatedOtaMarketplaceRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/ota/inventory': {
-      id: '/_authenticated/ota/inventory'
-      path: '/ota/inventory'
-      fullPath: '/ota/inventory'
-      preLoaderRoute: typeof AuthenticatedOtaInventoryRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/ota/import': {
-      id: '/_authenticated/ota/import'
-      path: '/ota/import'
-      fullPath: '/ota/import'
-      preLoaderRoute: typeof AuthenticatedOtaImportRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/ota/connect': {
-      id: '/_authenticated/ota/connect'
-      path: '/ota/connect'
-      fullPath: '/ota/connect'
-      preLoaderRoute: typeof AuthenticatedOtaConnectRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/ota/analytics': {
-      id: '/_authenticated/ota/analytics'
-      path: '/ota/analytics'
-      fullPath: '/ota/analytics'
-      preLoaderRoute: typeof AuthenticatedOtaAnalyticsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/guests/$id': {
-      id: '/_authenticated/guests/$id'
-      path: '/guests/$id'
-      fullPath: '/guests/$id'
-      preLoaderRoute: typeof AuthenticatedGuestsIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/dashboard/corporate': {
-      id: '/_authenticated/dashboard/corporate'
-      path: '/corporate'
-      fullPath: '/dashboard/corporate'
-      preLoaderRoute: typeof AuthenticatedDashboardCorporateRouteImport
-      parentRoute: typeof AuthenticatedDashboardRoute
-    }
-    '/_authenticated/crm/segments': {
-      id: '/_authenticated/crm/segments'
-      path: '/crm/segments'
-      fullPath: '/crm/segments'
-      preLoaderRoute: typeof AuthenticatedCrmSegmentsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/crm/loyalty': {
-      id: '/_authenticated/crm/loyalty'
-      path: '/crm/loyalty'
-      fullPath: '/crm/loyalty'
-      preLoaderRoute: typeof AuthenticatedCrmLoyaltyRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/crm/communications': {
-      id: '/_authenticated/crm/communications'
-      path: '/crm/communications'
-      fullPath: '/crm/communications'
-      preLoaderRoute: typeof AuthenticatedCrmCommunicationsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/crm/campaigns': {
-      id: '/_authenticated/crm/campaigns'
-      path: '/crm/campaigns'
-      fullPath: '/crm/campaigns'
-      preLoaderRoute: typeof AuthenticatedCrmCampaignsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/corporate/companies': {
-      id: '/_authenticated/corporate/companies'
-      path: '/corporate/companies'
-      fullPath: '/corporate/companies'
-      preLoaderRoute: typeof AuthenticatedCorporateCompaniesRouteImport
+    '/_authenticated/ai/studio': {
+      id: '/_authenticated/ai/studio'
+      path: '/ai/studio'
+      fullPath: '/ai/studio'
+      preLoaderRoute: typeof AuthenticatedAiStudioRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/billing/invoices': {
@@ -857,19 +1698,523 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBillingInvoicesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/hooks/ota-sync': {
-      id: '/api/public/hooks/ota-sync'
-      path: '/api/public/hooks/ota-sync'
-      fullPath: '/api/public/hooks/ota-sync'
-      preLoaderRoute: typeof ApiPublicHooksOtaSyncRouteImport
+    '/_authenticated/concierge/inbox': {
+      id: '/_authenticated/concierge/inbox'
+      path: '/concierge/inbox'
+      fullPath: '/concierge/inbox'
+      preLoaderRoute: typeof AuthenticatedConciergeInboxRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/corporate/companies': {
+      id: '/_authenticated/corporate/companies'
+      path: '/corporate/companies'
+      fullPath: '/corporate/companies'
+      preLoaderRoute: typeof AuthenticatedCorporateCompaniesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/corporate/kpis': {
+      id: '/_authenticated/corporate/kpis'
+      path: '/corporate/kpis'
+      fullPath: '/corporate/kpis'
+      preLoaderRoute: typeof AuthenticatedCorporateKpisRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/crm/campaigns': {
+      id: '/_authenticated/crm/campaigns'
+      path: '/crm/campaigns'
+      fullPath: '/crm/campaigns'
+      preLoaderRoute: typeof AuthenticatedCrmCampaignsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/crm/communications': {
+      id: '/_authenticated/crm/communications'
+      path: '/crm/communications'
+      fullPath: '/crm/communications'
+      preLoaderRoute: typeof AuthenticatedCrmCommunicationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/crm/loyalty': {
+      id: '/_authenticated/crm/loyalty'
+      path: '/crm/loyalty'
+      fullPath: '/crm/loyalty'
+      preLoaderRoute: typeof AuthenticatedCrmLoyaltyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/crm/segments': {
+      id: '/_authenticated/crm/segments'
+      path: '/crm/segments'
+      fullPath: '/crm/segments'
+      preLoaderRoute: typeof AuthenticatedCrmSegmentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/ai-agents': {
+      id: '/_authenticated/dashboard/ai-agents'
+      path: '/ai-agents'
+      fullPath: '/dashboard/ai-agents'
+      preLoaderRoute: typeof AuthenticatedDashboardAiAgentsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/apps': {
+      id: '/_authenticated/dashboard/apps'
+      path: '/apps'
+      fullPath: '/dashboard/apps'
+      preLoaderRoute: typeof AuthenticatedDashboardAppsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/corporate': {
+      id: '/_authenticated/dashboard/corporate'
+      path: '/corporate'
+      fullPath: '/dashboard/corporate'
+      preLoaderRoute: typeof AuthenticatedDashboardCorporateRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/demand': {
+      id: '/_authenticated/dashboard/demand'
+      path: '/demand'
+      fullPath: '/dashboard/demand'
+      preLoaderRoute: typeof AuthenticatedDashboardDemandRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/finance': {
+      id: '/_authenticated/dashboard/finance'
+      path: '/finance'
+      fullPath: '/dashboard/finance'
+      preLoaderRoute: typeof AuthenticatedDashboardFinanceRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/finance-v2': {
+      id: '/_authenticated/dashboard/finance-v2'
+      path: '/finance-v2'
+      fullPath: '/dashboard/finance-v2'
+      preLoaderRoute: typeof AuthenticatedDashboardFinanceV2RouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/fleet-edge': {
+      id: '/_authenticated/dashboard/fleet-edge'
+      path: '/fleet-edge'
+      fullPath: '/dashboard/fleet-edge'
+      preLoaderRoute: typeof AuthenticatedDashboardFleetEdgeRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/fleet-edge-v2': {
+      id: '/_authenticated/dashboard/fleet-edge-v2'
+      path: '/fleet-edge-v2'
+      fullPath: '/dashboard/fleet-edge-v2'
+      preLoaderRoute: typeof AuthenticatedDashboardFleetEdgeV2RouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/guest-experience': {
+      id: '/_authenticated/dashboard/guest-experience'
+      path: '/guest-experience'
+      fullPath: '/dashboard/guest-experience'
+      preLoaderRoute: typeof AuthenticatedDashboardGuestExperienceRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/guest-experience-v2': {
+      id: '/_authenticated/dashboard/guest-experience-v2'
+      path: '/guest-experience-v2'
+      fullPath: '/dashboard/guest-experience-v2'
+      preLoaderRoute: typeof AuthenticatedDashboardGuestExperienceV2RouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/infrastructure': {
+      id: '/_authenticated/dashboard/infrastructure'
+      path: '/infrastructure'
+      fullPath: '/dashboard/infrastructure'
+      preLoaderRoute: typeof AuthenticatedDashboardInfrastructureRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/intelligence': {
+      id: '/_authenticated/dashboard/intelligence'
+      path: '/intelligence'
+      fullPath: '/dashboard/intelligence'
+      preLoaderRoute: typeof AuthenticatedDashboardIntelligenceRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/intelligence-v2': {
+      id: '/_authenticated/dashboard/intelligence-v2'
+      path: '/intelligence-v2'
+      fullPath: '/dashboard/intelligence-v2'
+      preLoaderRoute: typeof AuthenticatedDashboardIntelligenceV2RouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/launch': {
+      id: '/_authenticated/dashboard/launch'
+      path: '/launch'
+      fullPath: '/dashboard/launch'
+      preLoaderRoute: typeof AuthenticatedDashboardLaunchRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/launch-v2': {
+      id: '/_authenticated/dashboard/launch-v2'
+      path: '/launch-v2'
+      fullPath: '/dashboard/launch-v2'
+      preLoaderRoute: typeof AuthenticatedDashboardLaunchV2RouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/marketplace': {
+      id: '/_authenticated/dashboard/marketplace'
+      path: '/marketplace'
+      fullPath: '/dashboard/marketplace'
+      preLoaderRoute: typeof AuthenticatedDashboardMarketplaceRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/marketplace-v4': {
+      id: '/_authenticated/dashboard/marketplace-v4'
+      path: '/marketplace-v4'
+      fullPath: '/dashboard/marketplace-v4'
+      preLoaderRoute: typeof AuthenticatedDashboardMarketplaceV4RouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/operations': {
+      id: '/_authenticated/dashboard/operations'
+      path: '/operations'
+      fullPath: '/dashboard/operations'
+      preLoaderRoute: typeof AuthenticatedDashboardOperationsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/revenue': {
+      id: '/_authenticated/dashboard/revenue'
+      path: '/revenue'
+      fullPath: '/dashboard/revenue'
+      preLoaderRoute: typeof AuthenticatedDashboardRevenueRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/saas': {
+      id: '/_authenticated/dashboard/saas'
+      path: '/saas'
+      fullPath: '/dashboard/saas'
+      preLoaderRoute: typeof AuthenticatedDashboardSaasRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/workforce': {
+      id: '/_authenticated/dashboard/workforce'
+      path: '/workforce'
+      fullPath: '/dashboard/workforce'
+      preLoaderRoute: typeof AuthenticatedDashboardWorkforceRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/developers/portal': {
+      id: '/_authenticated/developers/portal'
+      path: '/developers/portal'
+      fullPath: '/developers/portal'
+      preLoaderRoute: typeof AuthenticatedDevelopersPortalRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/development/overview': {
+      id: '/_authenticated/development/overview'
+      path: '/development/overview'
+      fullPath: '/development/overview'
+      preLoaderRoute: typeof AuthenticatedDevelopmentOverviewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/development/preopening': {
+      id: '/_authenticated/development/preopening'
+      path: '/development/preopening'
+      fullPath: '/development/preopening'
+      preLoaderRoute: typeof AuthenticatedDevelopmentPreopeningRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/development/quality': {
+      id: '/_authenticated/development/quality'
+      path: '/development/quality'
+      fullPath: '/development/quality'
+      preLoaderRoute: typeof AuthenticatedDevelopmentQualityRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/development/schedule': {
+      id: '/_authenticated/development/schedule'
+      path: '/development/schedule'
+      fullPath: '/development/schedule'
+      preLoaderRoute: typeof AuthenticatedDevelopmentScheduleRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/distribution/overbookings': {
+      id: '/_authenticated/distribution/overbookings'
+      path: '/distribution/overbookings'
+      fullPath: '/distribution/overbookings'
+      preLoaderRoute: typeof AuthenticatedDistributionOverbookingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/fnb/menu': {
+      id: '/_authenticated/fnb/menu'
+      path: '/fnb/menu'
+      fullPath: '/fnb/menu'
+      preLoaderRoute: typeof AuthenticatedFnbMenuRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/guests/': {
+      id: '/_authenticated/guests/'
+      path: '/guests'
+      fullPath: '/guests/'
+      preLoaderRoute: typeof AuthenticatedGuestsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/guests/$id': {
+      id: '/_authenticated/guests/$id'
+      path: '/guests/$id'
+      fullPath: '/guests/$id'
+      preLoaderRoute: typeof AuthenticatedGuestsIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/network/coordination': {
+      id: '/_authenticated/network/coordination'
+      path: '/network/coordination'
+      fullPath: '/network/coordination'
+      preLoaderRoute: typeof AuthenticatedNetworkCoordinationRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/network/decisions': {
+      id: '/_authenticated/network/decisions'
+      path: '/network/decisions'
+      fullPath: '/network/decisions'
+      preLoaderRoute: typeof AuthenticatedNetworkDecisionsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/network/intelligence': {
+      id: '/_authenticated/network/intelligence'
+      path: '/network/intelligence'
+      fullPath: '/network/intelligence'
+      preLoaderRoute: typeof AuthenticatedNetworkIntelligenceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/network/overview': {
+      id: '/_authenticated/network/overview'
+      path: '/network/overview'
+      fullPath: '/network/overview'
+      preLoaderRoute: typeof AuthenticatedNetworkOverviewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/operations/command': {
+      id: '/_authenticated/operations/command'
+      path: '/operations/command'
+      fullPath: '/operations/command'
+      preLoaderRoute: typeof AuthenticatedOperationsCommandRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ota/': {
+      id: '/_authenticated/ota/'
+      path: '/ota'
+      fullPath: '/ota/'
+      preLoaderRoute: typeof AuthenticatedOtaIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ota/analytics': {
+      id: '/_authenticated/ota/analytics'
+      path: '/ota/analytics'
+      fullPath: '/ota/analytics'
+      preLoaderRoute: typeof AuthenticatedOtaAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ota/connect': {
+      id: '/_authenticated/ota/connect'
+      path: '/ota/connect'
+      fullPath: '/ota/connect'
+      preLoaderRoute: typeof AuthenticatedOtaConnectRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ota/import': {
+      id: '/_authenticated/ota/import'
+      path: '/ota/import'
+      fullPath: '/ota/import'
+      preLoaderRoute: typeof AuthenticatedOtaImportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ota/inventory': {
+      id: '/_authenticated/ota/inventory'
+      path: '/ota/inventory'
+      fullPath: '/ota/inventory'
+      preLoaderRoute: typeof AuthenticatedOtaInventoryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ota/marketplace': {
+      id: '/_authenticated/ota/marketplace'
+      path: '/ota/marketplace'
+      fullPath: '/ota/marketplace'
+      preLoaderRoute: typeof AuthenticatedOtaMarketplaceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ota/rates': {
+      id: '/_authenticated/ota/rates'
+      path: '/ota/rates'
+      fullPath: '/ota/rates'
+      preLoaderRoute: typeof AuthenticatedOtaRatesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/platform/assurance': {
+      id: '/_authenticated/platform/assurance'
+      path: '/platform/assurance'
+      fullPath: '/platform/assurance'
+      preLoaderRoute: typeof AuthenticatedPlatformAssuranceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/platform/commercial': {
+      id: '/_authenticated/platform/commercial'
+      path: '/platform/commercial'
+      fullPath: '/platform/commercial'
+      preLoaderRoute: typeof AuthenticatedPlatformCommercialRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/platform/intelligence': {
+      id: '/_authenticated/platform/intelligence'
+      path: '/platform/intelligence'
+      fullPath: '/platform/intelligence'
+      preLoaderRoute: typeof AuthenticatedPlatformIntelligenceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/platform/marketplace': {
+      id: '/_authenticated/platform/marketplace'
+      path: '/platform/marketplace'
+      fullPath: '/platform/marketplace'
+      preLoaderRoute: typeof AuthenticatedPlatformMarketplaceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/platform/operations': {
+      id: '/_authenticated/platform/operations'
+      path: '/platform/operations'
+      fullPath: '/platform/operations'
+      preLoaderRoute: typeof AuthenticatedPlatformOperationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/platform/operations-v2': {
+      id: '/_authenticated/platform/operations-v2'
+      path: '/platform/operations-v2'
+      fullPath: '/platform/operations-v2'
+      preLoaderRoute: typeof AuthenticatedPlatformOperationsV2RouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/platform/support': {
+      id: '/_authenticated/platform/support'
+      path: '/platform/support'
+      fullPath: '/platform/support'
+      preLoaderRoute: typeof AuthenticatedPlatformSupportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/platform/trust-portal': {
+      id: '/_authenticated/platform/trust-portal'
+      path: '/platform/trust-portal'
+      fullPath: '/platform/trust-portal'
+      preLoaderRoute: typeof AuthenticatedPlatformTrustPortalRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/revenue/command': {
+      id: '/_authenticated/revenue/command'
+      path: '/command'
+      fullPath: '/revenue/command'
+      preLoaderRoute: typeof AuthenticatedRevenueCommandRouteImport
+      parentRoute: typeof AuthenticatedRevenueRoute
+    }
+    '/_authenticated/saas/tenants': {
+      id: '/_authenticated/saas/tenants'
+      path: '/saas/tenants'
+      fullPath: '/saas/tenants'
+      preLoaderRoute: typeof AuthenticatedSaasTenantsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/saas/white-label': {
+      id: '/_authenticated/saas/white-label'
+      path: '/saas/white-label'
+      fullPath: '/saas/white-label'
+      preLoaderRoute: typeof AuthenticatedSaasWhiteLabelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/settings/concierge': {
+      id: '/_authenticated/settings/concierge'
+      path: '/concierge'
+      fullPath: '/settings/concierge'
+      preLoaderRoute: typeof AuthenticatedSettingsConciergeRouteImport
+      parentRoute: typeof AuthenticatedSettingsRoute
+    }
+    '/_authenticated/settings/gst': {
+      id: '/_authenticated/settings/gst'
+      path: '/gst'
+      fullPath: '/settings/gst'
+      preLoaderRoute: typeof AuthenticatedSettingsGstRouteImport
+      parentRoute: typeof AuthenticatedSettingsRoute
+    }
+    '/_authenticated/settings/payment-gateway': {
+      id: '/_authenticated/settings/payment-gateway'
+      path: '/payment-gateway'
+      fullPath: '/settings/payment-gateway'
+      preLoaderRoute: typeof AuthenticatedSettingsPaymentGatewayRouteImport
+      parentRoute: typeof AuthenticatedSettingsRoute
+    }
+    '/_authenticated/staff/': {
+      id: '/_authenticated/staff/'
+      path: '/staff'
+      fullPath: '/staff/'
+      preLoaderRoute: typeof AuthenticatedStaffIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/staff/roles': {
+      id: '/_authenticated/staff/roles'
+      path: '/staff/roles'
+      fullPath: '/staff/roles'
+      preLoaderRoute: typeof AuthenticatedStaffRolesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/strategy/deals': {
+      id: '/_authenticated/strategy/deals'
+      path: '/strategy/deals'
+      fullPath: '/strategy/deals'
+      preLoaderRoute: typeof AuthenticatedStrategyDealsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/strategy/governance': {
+      id: '/_authenticated/strategy/governance'
+      path: '/strategy/governance'
+      fullPath: '/strategy/governance'
+      preLoaderRoute: typeof AuthenticatedStrategyGovernanceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/strategy/overview': {
+      id: '/_authenticated/strategy/overview'
+      path: '/strategy/overview'
+      fullPath: '/strategy/overview'
+      preLoaderRoute: typeof AuthenticatedStrategyOverviewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/strategy/underwriting': {
+      id: '/_authenticated/strategy/underwriting'
+      path: '/strategy/underwriting'
+      fullPath: '/strategy/underwriting'
+      preLoaderRoute: typeof AuthenticatedStrategyUnderwritingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/ota-booking': {
-      id: '/api/public/hooks/ota-booking'
-      path: '/api/public/hooks/ota-booking'
-      fullPath: '/api/public/hooks/ota-booking'
-      preLoaderRoute: typeof ApiPublicHooksOtaBookingRouteImport
+    '/api/cron/weekly-backup': {
+      id: '/api/cron/weekly-backup'
+      path: '/api/cron/weekly-backup'
+      fullPath: '/api/cron/weekly-backup'
+      preLoaderRoute: typeof ApiCronWeeklyBackupRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/payments/webhook': {
+      id: '/api/payments/webhook'
+      path: '/api/payments/webhook'
+      fullPath: '/api/payments/webhook'
+      preLoaderRoute: typeof ApiPaymentsWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/room-qr/$action': {
+      id: '/api/room-qr/$action'
+      path: '/api/room-qr/$action'
+      fullPath: '/api/room-qr/$action'
+      preLoaderRoute: typeof ApiRoomQrActionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/billing/invoices/$id': {
+      id: '/_authenticated/billing/invoices/$id'
+      path: '/$id'
+      fullPath: '/billing/invoices/$id'
+      preLoaderRoute: typeof AuthenticatedBillingInvoicesIdRouteImport
+      parentRoute: typeof AuthenticatedBillingInvoicesRoute
     }
     '/_authenticated/corporate/companies/$id': {
       id: '/_authenticated/corporate/companies/$id'
@@ -878,12 +2223,61 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCorporateCompaniesIdRouteImport
       parentRoute: typeof AuthenticatedCorporateCompaniesRoute
     }
-    '/_authenticated/billing/invoices/$id': {
-      id: '/_authenticated/billing/invoices/$id'
-      path: '/$id'
-      fullPath: '/billing/invoices/$id'
-      preLoaderRoute: typeof AuthenticatedBillingInvoicesIdRouteImport
-      parentRoute: typeof AuthenticatedBillingInvoicesRoute
+    '/_authenticated/dashboard/revenue/approvals': {
+      id: '/_authenticated/dashboard/revenue/approvals'
+      path: '/approvals'
+      fullPath: '/dashboard/revenue/approvals'
+      preLoaderRoute: typeof AuthenticatedDashboardRevenueApprovalsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRevenueRoute
+    }
+    '/_authenticated/dashboard/revenue/forecasting': {
+      id: '/_authenticated/dashboard/revenue/forecasting'
+      path: '/forecasting'
+      fullPath: '/dashboard/revenue/forecasting'
+      preLoaderRoute: typeof AuthenticatedDashboardRevenueForecastingRouteImport
+      parentRoute: typeof AuthenticatedDashboardRevenueRoute
+    }
+    '/_authenticated/dashboard/revenue/simulator': {
+      id: '/_authenticated/dashboard/revenue/simulator'
+      path: '/simulator'
+      fullPath: '/dashboard/revenue/simulator'
+      preLoaderRoute: typeof AuthenticatedDashboardRevenueSimulatorRouteImport
+      parentRoute: typeof AuthenticatedDashboardRevenueRoute
+    }
+    '/_authenticated/platform/ai/control': {
+      id: '/_authenticated/platform/ai/control'
+      path: '/platform/ai/control'
+      fullPath: '/platform/ai/control'
+      preLoaderRoute: typeof AuthenticatedPlatformAiControlRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/platform/commercial/partners': {
+      id: '/_authenticated/platform/commercial/partners'
+      path: '/partners'
+      fullPath: '/platform/commercial/partners'
+      preLoaderRoute: typeof AuthenticatedPlatformCommercialPartnersRouteImport
+      parentRoute: typeof AuthenticatedPlatformCommercialRoute
+    }
+    '/api/public/hooks/ota-booking': {
+      id: '/api/public/hooks/ota-booking'
+      path: '/api/public/hooks/ota-booking'
+      fullPath: '/api/public/hooks/ota-booking'
+      preLoaderRoute: typeof ApiPublicHooksOtaBookingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/ota-sync': {
+      id: '/api/public/hooks/ota-sync'
+      path: '/api/public/hooks/ota-sync'
+      fullPath: '/api/public/hooks/ota-sync'
+      preLoaderRoute: typeof ApiPublicHooksOtaSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ical/$roomTypeId': {
+      id: '/api/public/ical/$roomTypeId'
+      path: '/api/public/ical/$roomTypeId'
+      fullPath: '/api/public/ical/$roomTypeId'
+      preLoaderRoute: typeof ApiPublicIcalRoomTypeIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/mock/channex/$': {
       id: '/api/public/mock/channex/$'
@@ -895,13 +2289,84 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedDashboardRevenueRouteChildren {
+  AuthenticatedDashboardRevenueApprovalsRoute: typeof AuthenticatedDashboardRevenueApprovalsRoute
+  AuthenticatedDashboardRevenueForecastingRoute: typeof AuthenticatedDashboardRevenueForecastingRoute
+  AuthenticatedDashboardRevenueSimulatorRoute: typeof AuthenticatedDashboardRevenueSimulatorRoute
+}
+
+const AuthenticatedDashboardRevenueRouteChildren: AuthenticatedDashboardRevenueRouteChildren =
+  {
+    AuthenticatedDashboardRevenueApprovalsRoute:
+      AuthenticatedDashboardRevenueApprovalsRoute,
+    AuthenticatedDashboardRevenueForecastingRoute:
+      AuthenticatedDashboardRevenueForecastingRoute,
+    AuthenticatedDashboardRevenueSimulatorRoute:
+      AuthenticatedDashboardRevenueSimulatorRoute,
+  }
+
+const AuthenticatedDashboardRevenueRouteWithChildren =
+  AuthenticatedDashboardRevenueRoute._addFileChildren(
+    AuthenticatedDashboardRevenueRouteChildren,
+  )
+
 interface AuthenticatedDashboardRouteChildren {
+  AuthenticatedDashboardAiAgentsRoute: typeof AuthenticatedDashboardAiAgentsRoute
+  AuthenticatedDashboardAppsRoute: typeof AuthenticatedDashboardAppsRoute
   AuthenticatedDashboardCorporateRoute: typeof AuthenticatedDashboardCorporateRoute
+  AuthenticatedDashboardDemandRoute: typeof AuthenticatedDashboardDemandRoute
+  AuthenticatedDashboardFinanceRoute: typeof AuthenticatedDashboardFinanceRoute
+  AuthenticatedDashboardFinanceV2Route: typeof AuthenticatedDashboardFinanceV2Route
+  AuthenticatedDashboardFleetEdgeRoute: typeof AuthenticatedDashboardFleetEdgeRoute
+  AuthenticatedDashboardFleetEdgeV2Route: typeof AuthenticatedDashboardFleetEdgeV2Route
+  AuthenticatedDashboardGuestExperienceRoute: typeof AuthenticatedDashboardGuestExperienceRoute
+  AuthenticatedDashboardGuestExperienceV2Route: typeof AuthenticatedDashboardGuestExperienceV2Route
+  AuthenticatedDashboardInfrastructureRoute: typeof AuthenticatedDashboardInfrastructureRoute
+  AuthenticatedDashboardIntelligenceRoute: typeof AuthenticatedDashboardIntelligenceRoute
+  AuthenticatedDashboardIntelligenceV2Route: typeof AuthenticatedDashboardIntelligenceV2Route
+  AuthenticatedDashboardLaunchRoute: typeof AuthenticatedDashboardLaunchRoute
+  AuthenticatedDashboardLaunchV2Route: typeof AuthenticatedDashboardLaunchV2Route
+  AuthenticatedDashboardMarketplaceRoute: typeof AuthenticatedDashboardMarketplaceRoute
+  AuthenticatedDashboardMarketplaceV4Route: typeof AuthenticatedDashboardMarketplaceV4Route
+  AuthenticatedDashboardOperationsRoute: typeof AuthenticatedDashboardOperationsRoute
+  AuthenticatedDashboardRevenueRoute: typeof AuthenticatedDashboardRevenueRouteWithChildren
+  AuthenticatedDashboardSaasRoute: typeof AuthenticatedDashboardSaasRoute
+  AuthenticatedDashboardWorkforceRoute: typeof AuthenticatedDashboardWorkforceRoute
 }
 
 const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
   {
+    AuthenticatedDashboardAiAgentsRoute: AuthenticatedDashboardAiAgentsRoute,
+    AuthenticatedDashboardAppsRoute: AuthenticatedDashboardAppsRoute,
     AuthenticatedDashboardCorporateRoute: AuthenticatedDashboardCorporateRoute,
+    AuthenticatedDashboardDemandRoute: AuthenticatedDashboardDemandRoute,
+    AuthenticatedDashboardFinanceRoute: AuthenticatedDashboardFinanceRoute,
+    AuthenticatedDashboardFinanceV2Route: AuthenticatedDashboardFinanceV2Route,
+    AuthenticatedDashboardFleetEdgeRoute: AuthenticatedDashboardFleetEdgeRoute,
+    AuthenticatedDashboardFleetEdgeV2Route:
+      AuthenticatedDashboardFleetEdgeV2Route,
+    AuthenticatedDashboardGuestExperienceRoute:
+      AuthenticatedDashboardGuestExperienceRoute,
+    AuthenticatedDashboardGuestExperienceV2Route:
+      AuthenticatedDashboardGuestExperienceV2Route,
+    AuthenticatedDashboardInfrastructureRoute:
+      AuthenticatedDashboardInfrastructureRoute,
+    AuthenticatedDashboardIntelligenceRoute:
+      AuthenticatedDashboardIntelligenceRoute,
+    AuthenticatedDashboardIntelligenceV2Route:
+      AuthenticatedDashboardIntelligenceV2Route,
+    AuthenticatedDashboardLaunchRoute: AuthenticatedDashboardLaunchRoute,
+    AuthenticatedDashboardLaunchV2Route: AuthenticatedDashboardLaunchV2Route,
+    AuthenticatedDashboardMarketplaceRoute:
+      AuthenticatedDashboardMarketplaceRoute,
+    AuthenticatedDashboardMarketplaceV4Route:
+      AuthenticatedDashboardMarketplaceV4Route,
+    AuthenticatedDashboardOperationsRoute:
+      AuthenticatedDashboardOperationsRoute,
+    AuthenticatedDashboardRevenueRoute:
+      AuthenticatedDashboardRevenueRouteWithChildren,
+    AuthenticatedDashboardSaasRoute: AuthenticatedDashboardSaasRoute,
+    AuthenticatedDashboardWorkforceRoute: AuthenticatedDashboardWorkforceRoute,
   }
 
 const AuthenticatedDashboardRouteWithChildren =
@@ -909,12 +2374,25 @@ const AuthenticatedDashboardRouteWithChildren =
     AuthenticatedDashboardRouteChildren,
   )
 
+interface AuthenticatedRevenueRouteChildren {
+  AuthenticatedRevenueCommandRoute: typeof AuthenticatedRevenueCommandRoute
+}
+
+const AuthenticatedRevenueRouteChildren: AuthenticatedRevenueRouteChildren = {
+  AuthenticatedRevenueCommandRoute: AuthenticatedRevenueCommandRoute,
+}
+
+const AuthenticatedRevenueRouteWithChildren =
+  AuthenticatedRevenueRoute._addFileChildren(AuthenticatedRevenueRouteChildren)
+
 interface AuthenticatedSettingsRouteChildren {
+  AuthenticatedSettingsConciergeRoute: typeof AuthenticatedSettingsConciergeRoute
   AuthenticatedSettingsGstRoute: typeof AuthenticatedSettingsGstRoute
   AuthenticatedSettingsPaymentGatewayRoute: typeof AuthenticatedSettingsPaymentGatewayRoute
 }
 
 const AuthenticatedSettingsRouteChildren: AuthenticatedSettingsRouteChildren = {
+  AuthenticatedSettingsConciergeRoute: AuthenticatedSettingsConciergeRoute,
   AuthenticatedSettingsGstRoute: AuthenticatedSettingsGstRoute,
   AuthenticatedSettingsPaymentGatewayRoute:
     AuthenticatedSettingsPaymentGatewayRoute,
@@ -954,36 +2432,82 @@ const AuthenticatedCorporateCompaniesRouteWithChildren =
     AuthenticatedCorporateCompaniesRouteChildren,
   )
 
+interface AuthenticatedPlatformCommercialRouteChildren {
+  AuthenticatedPlatformCommercialPartnersRoute: typeof AuthenticatedPlatformCommercialPartnersRoute
+}
+
+const AuthenticatedPlatformCommercialRouteChildren: AuthenticatedPlatformCommercialRouteChildren =
+  {
+    AuthenticatedPlatformCommercialPartnersRoute:
+      AuthenticatedPlatformCommercialPartnersRoute,
+  }
+
+const AuthenticatedPlatformCommercialRouteWithChildren =
+  AuthenticatedPlatformCommercialRoute._addFileChildren(
+    AuthenticatedPlatformCommercialRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAiManagerRoute: typeof AuthenticatedAiManagerRoute
   AuthenticatedAssetsRoute: typeof AuthenticatedAssetsRoute
   AuthenticatedAuditLogsRoute: typeof AuthenticatedAuditLogsRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRouteWithChildren
+  AuthenticatedExecutiveRoute: typeof AuthenticatedExecutiveRoute
   AuthenticatedHousekeepingRoute: typeof AuthenticatedHousekeepingRoute
   AuthenticatedMaintenanceRoute: typeof AuthenticatedMaintenanceRoute
   AuthenticatedMarketRoute: typeof AuthenticatedMarketRoute
   AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
   AuthenticatedReservationsRoute: typeof AuthenticatedReservationsRoute
-  AuthenticatedRevenueRoute: typeof AuthenticatedRevenueRoute
+  AuthenticatedRevenueRoute: typeof AuthenticatedRevenueRouteWithChildren
   AuthenticatedRoomsRoute: typeof AuthenticatedRoomsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRouteWithChildren
+  AuthenticatedAiStudioRoute: typeof AuthenticatedAiStudioRoute
   AuthenticatedBillingInvoicesRoute: typeof AuthenticatedBillingInvoicesRouteWithChildren
+  AuthenticatedConciergeInboxRoute: typeof AuthenticatedConciergeInboxRoute
   AuthenticatedCorporateCompaniesRoute: typeof AuthenticatedCorporateCompaniesRouteWithChildren
+  AuthenticatedCorporateKpisRoute: typeof AuthenticatedCorporateKpisRoute
   AuthenticatedCrmCampaignsRoute: typeof AuthenticatedCrmCampaignsRoute
   AuthenticatedCrmCommunicationsRoute: typeof AuthenticatedCrmCommunicationsRoute
   AuthenticatedCrmLoyaltyRoute: typeof AuthenticatedCrmLoyaltyRoute
   AuthenticatedCrmSegmentsRoute: typeof AuthenticatedCrmSegmentsRoute
+  AuthenticatedDevelopersPortalRoute: typeof AuthenticatedDevelopersPortalRoute
+  AuthenticatedDevelopmentOverviewRoute: typeof AuthenticatedDevelopmentOverviewRoute
+  AuthenticatedDevelopmentPreopeningRoute: typeof AuthenticatedDevelopmentPreopeningRoute
+  AuthenticatedDevelopmentQualityRoute: typeof AuthenticatedDevelopmentQualityRoute
+  AuthenticatedDevelopmentScheduleRoute: typeof AuthenticatedDevelopmentScheduleRoute
+  AuthenticatedDistributionOverbookingsRoute: typeof AuthenticatedDistributionOverbookingsRoute
+  AuthenticatedFnbMenuRoute: typeof AuthenticatedFnbMenuRoute
   AuthenticatedGuestsIdRoute: typeof AuthenticatedGuestsIdRoute
+  AuthenticatedNetworkCoordinationRoute: typeof AuthenticatedNetworkCoordinationRoute
+  AuthenticatedNetworkDecisionsRoute: typeof AuthenticatedNetworkDecisionsRoute
+  AuthenticatedNetworkIntelligenceRoute: typeof AuthenticatedNetworkIntelligenceRoute
+  AuthenticatedNetworkOverviewRoute: typeof AuthenticatedNetworkOverviewRoute
+  AuthenticatedOperationsCommandRoute: typeof AuthenticatedOperationsCommandRoute
   AuthenticatedOtaAnalyticsRoute: typeof AuthenticatedOtaAnalyticsRoute
   AuthenticatedOtaConnectRoute: typeof AuthenticatedOtaConnectRoute
   AuthenticatedOtaImportRoute: typeof AuthenticatedOtaImportRoute
   AuthenticatedOtaInventoryRoute: typeof AuthenticatedOtaInventoryRoute
   AuthenticatedOtaMarketplaceRoute: typeof AuthenticatedOtaMarketplaceRoute
   AuthenticatedOtaRatesRoute: typeof AuthenticatedOtaRatesRoute
+  AuthenticatedPlatformAssuranceRoute: typeof AuthenticatedPlatformAssuranceRoute
+  AuthenticatedPlatformCommercialRoute: typeof AuthenticatedPlatformCommercialRouteWithChildren
+  AuthenticatedPlatformIntelligenceRoute: typeof AuthenticatedPlatformIntelligenceRoute
+  AuthenticatedPlatformMarketplaceRoute: typeof AuthenticatedPlatformMarketplaceRoute
+  AuthenticatedPlatformOperationsRoute: typeof AuthenticatedPlatformOperationsRoute
+  AuthenticatedPlatformOperationsV2Route: typeof AuthenticatedPlatformOperationsV2Route
+  AuthenticatedPlatformSupportRoute: typeof AuthenticatedPlatformSupportRoute
+  AuthenticatedPlatformTrustPortalRoute: typeof AuthenticatedPlatformTrustPortalRoute
+  AuthenticatedSaasTenantsRoute: typeof AuthenticatedSaasTenantsRoute
+  AuthenticatedSaasWhiteLabelRoute: typeof AuthenticatedSaasWhiteLabelRoute
   AuthenticatedStaffRolesRoute: typeof AuthenticatedStaffRolesRoute
+  AuthenticatedStrategyDealsRoute: typeof AuthenticatedStrategyDealsRoute
+  AuthenticatedStrategyGovernanceRoute: typeof AuthenticatedStrategyGovernanceRoute
+  AuthenticatedStrategyOverviewRoute: typeof AuthenticatedStrategyOverviewRoute
+  AuthenticatedStrategyUnderwritingRoute: typeof AuthenticatedStrategyUnderwritingRoute
   AuthenticatedGuestsIndexRoute: typeof AuthenticatedGuestsIndexRoute
   AuthenticatedOtaIndexRoute: typeof AuthenticatedOtaIndexRoute
   AuthenticatedStaffIndexRoute: typeof AuthenticatedStaffIndexRoute
+  AuthenticatedPlatformAiControlRoute: typeof AuthenticatedPlatformAiControlRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -991,48 +2515,107 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAssetsRoute: AuthenticatedAssetsRoute,
   AuthenticatedAuditLogsRoute: AuthenticatedAuditLogsRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRouteWithChildren,
+  AuthenticatedExecutiveRoute: AuthenticatedExecutiveRoute,
   AuthenticatedHousekeepingRoute: AuthenticatedHousekeepingRoute,
   AuthenticatedMaintenanceRoute: AuthenticatedMaintenanceRoute,
   AuthenticatedMarketRoute: AuthenticatedMarketRoute,
   AuthenticatedReportsRoute: AuthenticatedReportsRoute,
   AuthenticatedReservationsRoute: AuthenticatedReservationsRoute,
-  AuthenticatedRevenueRoute: AuthenticatedRevenueRoute,
+  AuthenticatedRevenueRoute: AuthenticatedRevenueRouteWithChildren,
   AuthenticatedRoomsRoute: AuthenticatedRoomsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRouteWithChildren,
+  AuthenticatedAiStudioRoute: AuthenticatedAiStudioRoute,
   AuthenticatedBillingInvoicesRoute:
     AuthenticatedBillingInvoicesRouteWithChildren,
+  AuthenticatedConciergeInboxRoute: AuthenticatedConciergeInboxRoute,
   AuthenticatedCorporateCompaniesRoute:
     AuthenticatedCorporateCompaniesRouteWithChildren,
+  AuthenticatedCorporateKpisRoute: AuthenticatedCorporateKpisRoute,
   AuthenticatedCrmCampaignsRoute: AuthenticatedCrmCampaignsRoute,
   AuthenticatedCrmCommunicationsRoute: AuthenticatedCrmCommunicationsRoute,
   AuthenticatedCrmLoyaltyRoute: AuthenticatedCrmLoyaltyRoute,
   AuthenticatedCrmSegmentsRoute: AuthenticatedCrmSegmentsRoute,
+  AuthenticatedDevelopersPortalRoute: AuthenticatedDevelopersPortalRoute,
+  AuthenticatedDevelopmentOverviewRoute: AuthenticatedDevelopmentOverviewRoute,
+  AuthenticatedDevelopmentPreopeningRoute:
+    AuthenticatedDevelopmentPreopeningRoute,
+  AuthenticatedDevelopmentQualityRoute: AuthenticatedDevelopmentQualityRoute,
+  AuthenticatedDevelopmentScheduleRoute: AuthenticatedDevelopmentScheduleRoute,
+  AuthenticatedDistributionOverbookingsRoute:
+    AuthenticatedDistributionOverbookingsRoute,
+  AuthenticatedFnbMenuRoute: AuthenticatedFnbMenuRoute,
   AuthenticatedGuestsIdRoute: AuthenticatedGuestsIdRoute,
+  AuthenticatedNetworkCoordinationRoute: AuthenticatedNetworkCoordinationRoute,
+  AuthenticatedNetworkDecisionsRoute: AuthenticatedNetworkDecisionsRoute,
+  AuthenticatedNetworkIntelligenceRoute: AuthenticatedNetworkIntelligenceRoute,
+  AuthenticatedNetworkOverviewRoute: AuthenticatedNetworkOverviewRoute,
+  AuthenticatedOperationsCommandRoute: AuthenticatedOperationsCommandRoute,
   AuthenticatedOtaAnalyticsRoute: AuthenticatedOtaAnalyticsRoute,
   AuthenticatedOtaConnectRoute: AuthenticatedOtaConnectRoute,
   AuthenticatedOtaImportRoute: AuthenticatedOtaImportRoute,
   AuthenticatedOtaInventoryRoute: AuthenticatedOtaInventoryRoute,
   AuthenticatedOtaMarketplaceRoute: AuthenticatedOtaMarketplaceRoute,
   AuthenticatedOtaRatesRoute: AuthenticatedOtaRatesRoute,
+  AuthenticatedPlatformAssuranceRoute: AuthenticatedPlatformAssuranceRoute,
+  AuthenticatedPlatformCommercialRoute:
+    AuthenticatedPlatformCommercialRouteWithChildren,
+  AuthenticatedPlatformIntelligenceRoute:
+    AuthenticatedPlatformIntelligenceRoute,
+  AuthenticatedPlatformMarketplaceRoute: AuthenticatedPlatformMarketplaceRoute,
+  AuthenticatedPlatformOperationsRoute: AuthenticatedPlatformOperationsRoute,
+  AuthenticatedPlatformOperationsV2Route:
+    AuthenticatedPlatformOperationsV2Route,
+  AuthenticatedPlatformSupportRoute: AuthenticatedPlatformSupportRoute,
+  AuthenticatedPlatformTrustPortalRoute: AuthenticatedPlatformTrustPortalRoute,
+  AuthenticatedSaasTenantsRoute: AuthenticatedSaasTenantsRoute,
+  AuthenticatedSaasWhiteLabelRoute: AuthenticatedSaasWhiteLabelRoute,
   AuthenticatedStaffRolesRoute: AuthenticatedStaffRolesRoute,
+  AuthenticatedStrategyDealsRoute: AuthenticatedStrategyDealsRoute,
+  AuthenticatedStrategyGovernanceRoute: AuthenticatedStrategyGovernanceRoute,
+  AuthenticatedStrategyOverviewRoute: AuthenticatedStrategyOverviewRoute,
+  AuthenticatedStrategyUnderwritingRoute:
+    AuthenticatedStrategyUnderwritingRoute,
   AuthenticatedGuestsIndexRoute: AuthenticatedGuestsIndexRoute,
   AuthenticatedOtaIndexRoute: AuthenticatedOtaIndexRoute,
   AuthenticatedStaffIndexRoute: AuthenticatedStaffIndexRoute,
+  AuthenticatedPlatformAiControlRoute: AuthenticatedPlatformAiControlRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface GuestRouteChildren {
+  GuestV2Route: typeof GuestV2Route
+}
+
+const GuestRouteChildren: GuestRouteChildren = {
+  GuestV2Route: GuestV2Route,
+}
+
+const GuestRouteWithChildren = GuestRoute._addFileChildren(GuestRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   BookRoute: BookRoute,
+  GuestRoute: GuestRouteWithChildren,
   ResetPasswordRoute: ResetPasswordRoute,
+  SandboxRoute: SandboxRoute,
+  SetupRoute: SetupRoute,
+  StaffRoute: StaffRoute,
   ApiChatRoute: ApiChatRoute,
+  FeaturesSlugRoute: FeaturesSlugRoute,
+  RQrTokenRoute: RQrTokenRoute,
+  FeaturesIndexRoute: FeaturesIndexRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiCronWeeklyBackupRoute: ApiCronWeeklyBackupRoute,
   ApiPaymentsWebhookRoute: ApiPaymentsWebhookRoute,
+  ApiRoomQrActionRoute: ApiRoomQrActionRoute,
   ApiPublicHooksOtaBookingRoute: ApiPublicHooksOtaBookingRoute,
   ApiPublicHooksOtaSyncRoute: ApiPublicHooksOtaSyncRoute,
+  ApiPublicIcalRoomTypeIdRoute: ApiPublicIcalRoomTypeIdRoute,
   ApiPublicMockChannexSplatRoute: ApiPublicMockChannexSplatRoute,
 }
 export const routeTree = rootRouteImport

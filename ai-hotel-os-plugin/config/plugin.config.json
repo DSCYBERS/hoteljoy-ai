@@ -1,0 +1,46 @@
+{
+  "projectName": "AI Hotel OS",
+  "defaultLevel": "standard",
+  "levels": {
+    "light": {
+      "maxParallelAgents": 2,
+      "verificationDepth": 1,
+      "testScope": "targeted",
+      "requiresSecurityReview": false,
+      "requiresReleaseGate": false
+    },
+    "standard": {
+      "maxParallelAgents": 4,
+      "verificationDepth": 2,
+      "testScope": "module",
+      "requiresSecurityReview": true,
+      "requiresReleaseGate": false
+    },
+    "deep": {
+      "maxParallelAgents": 6,
+      "verificationDepth": 3,
+      "testScope": "cross-module",
+      "requiresSecurityReview": true,
+      "requiresReleaseGate": true
+    },
+    "critical": {
+      "maxParallelAgents": 8,
+      "verificationDepth": 4,
+      "testScope": "end-to-end",
+      "requiresSecurityReview": true,
+      "requiresReleaseGate": true,
+      "requiresRollbackPlan": true,
+      "requiresHumanApprovalForLiveExternalChanges": true
+    }
+  },
+  "riskEscalation": {
+    "production_data": "critical",
+    "payments": "critical",
+    "ota_live_sync": "critical",
+    "auth_or_tenancy": "critical",
+    "schema_migration": "deep",
+    "pricing_logic": "deep",
+    "reservation_logic": "deep",
+    "ui_only": "light"
+  }
+}

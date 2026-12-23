@@ -1,250 +1,342 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
-import { getSignupStatus } from "@/lib/auth-status.functions";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Building2, MailCheck } from "lucide-react";
+import { HospitalityBrand } from "@/components/hospitality-brand";
+import { verifyAuthChallenge, checkDirectLoginRateLimit } from "@/lib/auth-security.functions";
+import { useUnifiedSession, useStableSession } from "@/lib/unified-auth";
+import { DIRECT_LOGIN_ACCOUNTS } from "@/lib/direct-login-accounts";
+import { TurnstileWidget } from "@/components/turnstile-widget";
+import {
+  ShieldCheck,
+  Sparkles,
+  Building2,
+  KeyRound,
+  CheckCircle2,
+  Eye,
+  Lock,
+  MailCheck,
+} from "lucide-react";
 import { toast } from "sonner";
-import { z } from "zod";
+import { authClient } from "@/lib/better-auth-client";
 
 export const Route = createFileRoute("/auth")({
+  head: () => ({
+    meta: [
+      { title: "Direct Role Login — AI Hotel OS" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
+  validateSearch: (search: Record<string, unknown>): { mode?: "signin" | "signup" | "direct" } => ({
+    mode:
+      search.mode === "direct"
+        ? "direct"
+        : search.mode === "signup"
+          ? "signup"
+          : search.mode === "signin"
+            ? "signin"
+            : undefined,
+  }),
   component: AuthPage,
 });
 
-const emailSchema = z.string().trim().email("Enter a valid email").max(255);
-const passwordSchema = z.string().min(8, "Password must be at least 8 characters").max(72);
-
 function AuthPage() {
   const navigate = useNavigate();
-  const status = useServerFn(getSignupStatus);
-  const { data: signupStatus } = useQuery({
-    queryKey: ["signup-status"],
-    queryFn: () => status(),
-    staleTime: 30_000,
-  });
-  const signupOpen = signupStatus?.open ?? false;
+  const { mode } = Route.useSearch();
+  const verifyChallenge = useServerFn(verifyAuthChallenge);
+  const checkLoginLimit = useServerFn(checkDirectLoginRateLimit);
+  const { enterDemoMode, signInWithPassword } = useUnifiedSession();
+  const { session: stableSession, isReady } = useStableSession();
 
-  const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
+  const [tab, setTab] = useState<"login" | "reset">(mode === "signup" ? "login" : "login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [verifyEmail, setVerifyEmail] = useState<string | null>(null);
+  const [resetEmail, setResetEmail] = useState("");
   const [resetSent, setResetSent] = useState(false);
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/dashboard" });
-    });
-  }, [navigate]);
+    if (isReady && stableSession) {
+      void navigate({ to: "/dashboard", replace: true });
+    }
+  }, [isReady, stableSession, navigate]);
 
-  // Auto-flip signup->signin when signups close
-  useEffect(() => {
-    if (mode === "signup" && !signupOpen) setMode("signin");
-  }, [mode, signupOpen]);
-
-  async function submit(e: React.FormEvent) {
+  async function handleDirectLogin(e: React.FormEvent) {
     e.preventDefault();
-    const ep = emailSchema.safeParse(email);
-    if (!ep.success) return toast.error(ep.error.issues[0].message);
-
-    if (mode === "forgot") {
-      setLoading(true);
-      try {
-        const { error } = await supabase.auth.resetPasswordForEmail(ep.data, {
-          redirectTo: `${window.location.origin}/reset-password`,
-        });
-        if (error) throw error;
-        setResetSent(true);
-      } catch (err: any) {
-        toast.error(err.message ?? "Could not send reset email");
-      } finally {
-        setLoading(false);
-      }
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !password) {
+      toast.error("Please enter both email and password.");
       return;
     }
 
-    const pp = passwordSchema.safeParse(password);
-    if (!pp.success) return toast.error(pp.error.issues[0].message);
-
-    setLoading(true);
+    setLoginLoading(true);
     try {
-      if (mode === "signup") {
-        if (!signupOpen) {
-          toast.error("Public sign-up is closed. Ask an admin to invite you.");
-          return;
-        }
-        const { data, error } = await supabase.auth.signUp({
-          email: ep.data,
-          password: pp.data,
-          options: {
-            emailRedirectTo: window.location.origin,
-            data: { full_name: fullName.trim() || ep.data.split("@")[0] },
-          },
-        });
-        if (error) throw error;
-        if (!data.session) {
-          setVerifyEmail(ep.data);
-          return;
-        }
-        toast.success("Account created.");
-        navigate({ to: "/dashboard" });
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email: ep.data, password: pp.data });
-        if (error) throw error;
-        navigate({ to: "/dashboard" });
+      // Server-side IP/email brute-force check before credential attempt
+      await checkLoginLimit({ data: { email: cleanEmail, outcome: "attempt" } });
+
+      if (turnstileToken) {
+        await verifyChallenge({ data: { token: turnstileToken } });
       }
-    } catch (err: any) {
-      toast.error(err.message ?? "Authentication failed");
+
+      try {
+        await signInWithPassword(cleanEmail, password);
+        await checkLoginLimit({ data: { email: cleanEmail, outcome: "success" } }).catch(() => {});
+        toast.success("Signed in via Direct Role Authentication.");
+      } catch (loginErr) {
+        await checkLoginLimit({ data: { email: cleanEmail, outcome: "failure" } }).catch(() => {});
+        throw loginErr;
+      }
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Authentication failed");
     } finally {
-      setLoading(false);
+      setLoginLoading(false);
     }
   }
 
-  async function google() {
-    setLoading(true);
+  async function handlePasswordReset(e: React.FormEvent) {
+    e.preventDefault();
+    const cleanEmail = resetEmail.trim().toLowerCase();
+    if (!cleanEmail) return;
+    setLoginLoading(true);
     try {
-      const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-      if (result.error) { toast.error("Google sign-in failed"); return; }
-      if (result.redirected) return;
-      navigate({ to: "/dashboard" });
-    } finally { setLoading(false); }
+      await authClient.requestPasswordReset({
+        email: cleanEmail,
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      setResetSent(true);
+      toast.success("If an account exists for that email, reset instructions were issued.");
+    } catch {
+      setResetSent(true);
+      toast.success("If an account exists for that email, reset instructions were issued.");
+    } finally {
+      setLoginLoading(false);
+    }
   }
-
-  if (verifyEmail) {
-    return (
-      <div className="grid min-h-screen place-items-center bg-background p-6">
-        <div className="w-full max-w-md rounded-xl border bg-card p-8 text-center">
-          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-accent text-accent-foreground">
-            <MailCheck className="h-6 w-6" />
-          </div>
-          <h1 className="font-display text-2xl font-semibold">Check your email</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            We sent a verification link to <span className="font-medium text-foreground">{verifyEmail}</span>.
-            Click it to activate your account, then come back to sign in.
-          </p>
-          <Button className="mt-6 w-full" onClick={() => { setVerifyEmail(null); setMode("signin"); }}>
-            Back to sign in
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  const title =
-    mode === "signin" ? "Sign in" :
-    mode === "signup" ? "Create your account" :
-    "Reset your password";
-  const subtitle =
-    mode === "signin" ? "Access your hotel workspace." :
-    mode === "signup" ? (signupOpen ? "You'll become the Super Admin." : "Public sign-up is closed.") :
-    "We'll email you a link to set a new password.";
 
   return (
-    <div className="grid min-h-screen bg-background lg:grid-cols-2">
-      <div className="hidden bg-primary lg:flex lg:flex-col lg:justify-between lg:p-12 lg:text-primary-foreground">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="grid h-9 w-9 place-items-center rounded-lg bg-accent text-accent-foreground">
-            <Building2 className="h-5 w-5" />
-          </div>
-          <span className="font-display text-lg font-semibold">AI Hotel OS</span>
-        </Link>
+    <main className="hospitality-surface hotel-auth-layout min-h-screen bg-background flex flex-col lg:flex-row">
+      {/* Brand & Security Summary Column */}
+      <aside className="hotel-auth-visual hotel-resort-scene lg:w-1/2 p-8 lg:p-14 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-border">
         <div>
-          <h2 className="font-display text-4xl font-semibold leading-tight">Welcome to the front desk.</h2>
-          <p className="mt-4 max-w-md text-primary-foreground/70">Sign in to manage staff, rooms, guests and reservations across your property.</p>
-        </div>
-        <p className="text-sm text-primary-foreground/60">The first person to sign up becomes the Super Admin. After that, new users are invited by admins.</p>
-      </div>
+          <HospitalityBrand />
+          <div className="hotel-auth-intro mt-12 max-w-lg">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Direct Serverless Authentication</span>
+            </div>
+            <h2 className="text-3xl lg:text-4xl font-serif font-bold text-foreground leading-tight">
+              Welcome to the
+              <br />
+              <em className="text-primary italic">front desk.</em>
+            </h2>
+            <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
+              Sign in directly with verified role credentials backed by cryptographic token verification,
+              rate-limited login protection, auto-bootstrapped serverless PostgreSQL, and automated weekly encrypted backups.
+            </p>
 
-      <div className="flex items-center justify-center p-6 sm:p-10">
-        <div className="w-full max-w-sm">
-          <h1 className="font-display text-2xl font-semibold">{title}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
-
-          {mode !== "forgot" && (
-            <>
-              <Button type="button" variant="outline" className="mt-6 w-full" onClick={google} disabled={loading}>
-                <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-                Continue with Google
-              </Button>
-
-              <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
-                <div className="h-px flex-1 bg-border" /> OR <div className="h-px flex-1 bg-border" />
+            <div className="mt-8 space-y-3">
+              <div className="flex items-center gap-2.5 text-xs text-foreground/80">
+                <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
+                <span>Direct Role Login across Admin, Owner, GM, Front Desk &amp; Operations</span>
               </div>
-            </>
-          )}
+              <div className="flex items-center gap-2.5 text-xs text-foreground/80">
+                <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
+                <span>Zero external OAuth tracker scripts — strict self-hosted CSP &amp; RLS</span>
+              </div>
+              <div className="flex items-center gap-2.5 text-xs text-foreground/80">
+                <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
+                <span>AES-256-GCM weekly automated database backups &amp; brute-force lockout</span>
+              </div>
+            </div>
+          </div>
+        </div>
 
-          {mode === "forgot" && resetSent ? (
-            <div className="mt-6 rounded-lg border bg-muted/40 p-4 text-sm">
-              If an account exists for <span className="font-medium">{email}</span>, we've sent a reset link. Check your inbox.
+        <div className="mt-8 pt-8 border-t border-border/60">
+          <div className="grid grid-cols-2 gap-4 text-xs text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-primary" />
+              <span>Cryptographic JWKS + Cookie Auth</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Building2 className="h-4 w-4 text-primary" />
+              <span>Auto-Bootstrapped Serverless DB</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* Direct Authentication Interaction Column */}
+      <div className="hotel-auth-form flex-1 flex flex-col justify-center items-center p-6 lg:p-12">
+        <div className="w-full max-w-md">
+          <div className="flex items-center p-1 bg-muted rounded-lg mb-6 text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => setTab("login")}
+              className={`flex-1 py-2 text-center rounded-md transition-all ${
+                tab === "login"
+                  ? "bg-card text-foreground shadow-sm font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Direct Role Login
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("reset")}
+              className={`flex-1 py-2 text-center rounded-md transition-all ${
+                tab === "reset"
+                  ? "bg-card text-foreground shadow-sm font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Reset Password
+            </button>
+          </div>
+
+          {tab === "login" ? (
+            <div className="w-full bg-card border border-border rounded-xl p-6 shadow-sm">
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  <KeyRound className="h-4 w-4 text-primary" />
+                  <span>Direct Login</span>
+                </div>
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+                  <Lock className="h-3 w-3" /> Protected
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground mb-4">
+                Select your hospitality role account or enter your verified staff email and password.
+              </p>
+
+              <form onSubmit={handleDirectLogin} className="space-y-4 text-sm">
+                <div>
+                  <label htmlFor="direct-role" className="block text-xs font-medium text-foreground mb-1">
+                    Role account
+                  </label>
+                  <select
+                    id="direct-role"
+                    value={DIRECT_LOGIN_ACCOUNTS.find((account) => account.email === email)?.email ?? ""}
+                    disabled={loginLoading}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setPassword("");
+                    }}
+                    className="w-full h-10 px-3 rounded-lg border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                  >
+                    <option value="">Select a role or enter your email</option>
+                    {DIRECT_LOGIN_ACCOUNTS.map((account) => (
+                      <option key={account.role} value={account.email}>
+                        {account.label} ({account.email})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="direct-email" className="block text-xs font-medium text-foreground mb-1">
+                    Email
+                  </label>
+                  <input
+                    id="direct-email"
+                    name="email"
+                    autoComplete="username"
+                    type="email"
+                    required
+                    disabled={loginLoading}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full h-10 px-3 rounded-lg border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                    placeholder="admin@dscyber.in"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="direct-password" className="block text-xs font-medium text-foreground mb-1">
+                    Password
+                  </label>
+                  <input
+                    id="direct-password"
+                    name="password"
+                    autoComplete="current-password"
+                    type="password"
+                    required
+                    disabled={loginLoading}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full h-10 px-3 rounded-lg border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                    placeholder="••••••••"
+                  />
+                </div>
+
+                <TurnstileWidget onVerify={(tok) => setTurnstileToken(tok)} />
+
+                <button
+                  type="submit"
+                  disabled={loginLoading}
+                  className="w-full h-10 rounded-lg bg-primary text-primary-foreground font-medium text-sm hover:bg-primary/90 transition-colors disabled:opacity-50"
+                >
+                  {loginLoading ? "Verifying credentials…" : "Sign In Directly"}
+                </button>
+              </form>
             </div>
           ) : (
-            <form onSubmit={submit} className="space-y-4">
-              {mode === "signup" && (
-                <div>
-                  <Label htmlFor="fullName">Full name</Label>
-                  <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} placeholder="Jane Doe" />
-                </div>
-              )}
-              <div>
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <div className="w-full bg-card border border-border rounded-xl p-6 shadow-sm">
+              <div className="flex items-center gap-2 mb-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <MailCheck className="h-4 w-4 text-primary" />
+                <span>Password Recovery</span>
               </div>
-              {mode !== "forgot" && (
+              <p className="text-xs text-muted-foreground mb-4">
+                Enter your registered staff email to request a signed password reset link.
+              </p>
+              <form onSubmit={handlePasswordReset} className="space-y-4 text-sm">
                 <div>
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="password">Password</Label>
-                    {mode === "signin" && (
-                      <button type="button" className="text-xs text-muted-foreground hover:text-foreground"
-                        onClick={() => { setMode("forgot"); setResetSent(false); }}>
-                        Forgot?
-                      </button>
-                    )}
-                  </div>
-                  <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
+                  <label htmlFor="reset-email" className="block text-xs font-medium text-foreground mb-1">
+                    Staff Email
+                  </label>
+                  <input
+                    id="reset-email"
+                    type="email"
+                    required
+                    disabled={loginLoading}
+                    value={resetEmail}
+                    onChange={(e) => setResetEmail(e.target.value)}
+                    className="w-full h-10 px-3 rounded-lg border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                    placeholder="owner@dscyber.in"
+                  />
                 </div>
-              )}
-              <Button type="submit" className="w-full" disabled={loading || (mode === "signup" && !signupOpen)}>
-                {loading ? "Please wait…" :
-                  mode === "signin" ? "Sign in" :
-                  mode === "signup" ? "Create account" :
-                  "Send reset link"}
-              </Button>
-              {mode === "signup" && !signupOpen && (
-                <p className="text-center text-xs text-muted-foreground">
-                  Sign-up is closed. Ask a Super Admin, Hotel Owner or General Manager to invite you.
-                </p>
-              )}
-            </form>
+                <button
+                  type="submit"
+                  disabled={loginLoading}
+                  className="w-full h-10 rounded-lg bg-primary text-primary-foreground font-medium text-sm hover:bg-primary/90 transition-colors disabled:opacity-50"
+                >
+                  {loginLoading ? "Sending…" : "Send Reset Instructions"}
+                </button>
+                {resetSent && (
+                  <p className="text-xs text-emerald-700 bg-emerald-500/10 border border-emerald-500/20 rounded-md p-2.5">
+                    Reset request processed. Check your inbox or contact your Super Admin.
+                  </p>
+                )}
+              </form>
+            </div>
           )}
 
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            {mode === "signin" && signupOpen && (
-              <>New here?{" "}
-                <button className="font-medium text-primary underline-offset-4 hover:underline"
-                  onClick={() => setMode("signup")}>Create the first account</button>
-              </>
-            )}
-            {mode === "signup" && (
-              <>Already have an account?{" "}
-                <button className="font-medium text-primary underline-offset-4 hover:underline"
-                  onClick={() => setMode("signin")}>Sign in</button>
-              </>
-            )}
-            {mode === "forgot" && (
-              <>Remembered it?{" "}
-                <button className="font-medium text-primary underline-offset-4 hover:underline"
-                  onClick={() => { setMode("signin"); setResetSent(false); }}>Back to sign in</button>
-              </>
-            )}
-          </p>
+          {/* Restricted View-Only Demo Mode */}
+          <div className="mt-6 pt-5 border-t border-border/70">
+            <button
+              type="button"
+              onClick={() => {
+                enterDemoMode();
+                toast.info("Entered View-Only Demo Mode. Actions and edits are disabled.");
+                void navigate({ to: "/dashboard", replace: true });
+              }}
+              className="w-full flex items-center justify-center gap-2 h-9 rounded-lg border border-border bg-background text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            >
+              <Eye className="h-3.5 w-3.5" />
+              Preview Dashboard in Read-Only Demo Mode
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

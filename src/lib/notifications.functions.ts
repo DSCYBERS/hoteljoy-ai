@@ -7,7 +7,10 @@ export const listNotifications = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase.from("notifications")
       .select("*").order("created_at", { ascending: false }).limit(50);
-    if (error) throw error;
+    if (error) {
+      if (error.code === "PGRST205") return [];
+      throw error;
+    }
     return data ?? [];
   });
 
@@ -19,7 +22,10 @@ export const markNotificationRead = createServerFn({ method: "POST" })
     let q = supabase.from("notifications").update({ read_at: new Date().toISOString() } as never).eq("user_id", userId).is("read_at", null);
     if (data.id) q = q.eq("id", data.id);
     const { error } = await q;
-    if (error) throw error;
+    if (error) {
+      if (error.code === "PGRST205") return { ok: true };
+      throw error;
+    }
     return { ok: true };
   });
 

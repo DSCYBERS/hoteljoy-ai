@@ -1,0 +1,107 @@
+version: '3.8'
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: hoteljoy-caddy
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - hoteljoy-public
+      - hoteljoy-app
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hoteljoy-web
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=postgres://${POSTGRES_USER:?POSTGRES_USER must be set}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/${POSTGRES_DB:?POSTGRES_DB must be set}?sslmode=disable
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+    depends_on:
+      - postgres
+    networks:
+      - hoteljoy-app
+      - hoteljoy-db
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hoteljoy-worker
+    command: ["node", "dist/worker.js"]
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - WORKER_CONCURRENCY=10
+      - DATABASE_URL=postgres://${POSTGRES_USER:?POSTGRES_USER must be set}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/${POSTGRES_DB:?POSTGRES_DB must be set}?sslmode=disable
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+    depends_on:
+      - postgres
+    networks:
+      - hoteljoy-app
+      - hoteljoy-db
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: hoteljoy-postgres
+    restart: always
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:?POSTGRES_USER must be set}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      - POSTGRES_DB=${POSTGRES_DB:?POSTGRES_DB must be set}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backup:/var/backups/postgresql
+    networks:
+      - hoteljoy-db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hoteljoy -d hoteljoy_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.95.0
+    container_name: hoteljoy-otel-collector
+    restart: unless-stopped
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml:ro
+    networks:
+      - hoteljoy-app
+      - hoteljoy-monitoring
+
+  prometheus:
+    image: prom/prometheus:v2.50.0
+    container_name: hoteljoy-prometheus
+    restart: unless-stopped
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks:
+      - hoteljoy-monitoring
+
+networks:
+  hoteljoy-public:
+    driver: bridge
+  hoteljoy-app:
+    driver: bridge
+  hoteljoy-db:
+    internal: true
+  hoteljoy-monitoring:
+    driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:
+  postgres_data:
+  prometheus_data:

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { createHash, timingSafeEqual } from "node:crypto";
 
 /**
  * Cron drain endpoint. Called every minute by pg_cron.
@@ -9,9 +10,11 @@ export const Route = createFileRoute("/api/public/hooks/ota-sync")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const key = request.headers.get("apikey");
-        const allowed = [process.env["SUPABASE_ANON_KEY"], process.env["SUPABASE_PUBLISHABLE_KEY"]].filter(Boolean);
-        if (!key || !allowed.includes(key)) {
+        const configuredSecret = process.env["OTA_SYNC_CRON_SECRET"];
+        const suppliedSecret = request.headers.get("x-ota-cron-secret") ?? "";
+        const expected = configuredSecret ? createHash("sha256").update(configuredSecret).digest() : null;
+        const supplied = createHash("sha256").update(suppliedSecret).digest();
+        if (!expected || !timingSafeEqual(expected, supplied)) {
           return new Response(JSON.stringify({ error: "unauthorized" }), {
             status: 401,
             headers: { "Content-Type": "application/json" },

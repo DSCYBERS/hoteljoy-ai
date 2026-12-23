@@ -1,0 +1,28 @@
+{
+  "hotel-operation": {
+    "level": "deep",
+    "steps": ["repository-auditor","systems-architect","security-tenancy","pms-operations","frontend-experience","quality-engineer","integration-release"],
+    "acceptance": ["property setup persists","room state is consistent","reservation creates inventory hold","check-in changes occupancy","housekeeping transitions are valid","checkout closes folio"]
+  },
+  "inventory": {
+    "level": "critical",
+    "steps": ["repository-auditor","systems-architect","security-tenancy","inventory-crs","pms-operations","quality-engineer","devops-observability","integration-release"],
+    "acceptance": ["single source of truth","atomic inventory updates","no negative sellable inventory","rate plans map correctly","concurrency tests pass"]
+  },
+  "ota-connectivity": {
+    "level": "critical",
+    "steps": ["repository-auditor","systems-architect","security-tenancy","inventory-crs","ota-channel-manager","quality-engineer","devops-observability","integration-release"],
+    "providers": ["Booking.com","Expedia","Agoda","Airbnb","MakeMyTrip","Goibibo","Trip.com","Google Hotels"],
+    "acceptance": ["sandbox and live states are distinct","credentials are encrypted","ARI sync is idempotent","reservation import deduplicates","retry queue works","reconciliation exposes drift"]
+  },
+  "revenue": {
+    "level": "deep",
+    "steps": ["repository-auditor","systems-architect","pms-operations","inventory-crs","revenue-management","market-intelligence","frontend-experience","quality-engineer","integration-release"],
+    "acceptance": ["occupancy derived from bookings","ADR formula verified","RevPAR formula verified","forecast is traceable","recommendations never silently publish live rates"]
+  },
+  "market-intelligence": {
+    "level": "standard",
+    "steps": ["repository-auditor","systems-architect","market-intelligence","revenue-management","frontend-experience","quality-engineer"],
+    "acceptance": ["source failures visible","data timestamped","duplicates normalized","hotel relevance scored","recommendations cite inputs"]
+  }
+}

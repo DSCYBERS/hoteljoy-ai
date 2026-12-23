@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -29,8 +29,14 @@ export const Route = createFileRoute("/_authenticated/revenue")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: RevenuePage,
+  component: RevenueRouteShell,
 });
+
+function RevenueRouteShell() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname }).replace(/\/+$/, "") || "/";
+  if (pathname !== "/revenue") return <Outlet />;
+  return <RevenuePage />;
+}
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 
